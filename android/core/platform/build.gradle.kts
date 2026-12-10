@@ -22,6 +22,7 @@ dependencies {
     implementation(project(":core:protocol"))
     implementation(libs.coroutines.android)
     implementation(project(":thirdparty:kadb"))
+    implementation(libs.health.connect)
     testImplementation(platform(libs.junit.bom))
     testImplementation(kotlin("test-junit5"))
     testImplementation(libs.coroutines.test)

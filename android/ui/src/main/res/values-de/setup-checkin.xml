@@ -1,0 +1,9 @@
+<resources>
+    <string name="setup_checkin_option_title">Google-Geräteregistrierung versuchen (optional)</string>
+    <string name="setup_checkin_option_body">Standardmäßig übersprungen. Die Prüfung kann die Internetverbindung der Uhr für die Google-Geräteregistrierung verwenden. Du kannst die Prüfung jederzeit überspringen und mit der lokalen Einrichtung fortfahren.</string>
+    <string name="setup_checkin_action_title">Google-Geräteregistrierung</string>
+    <string name="setup_checkin_step">Google-Geräteregistrierung</string>
+    <string name="setup_checkin_wait_body">Der Status der Google-Geräteregistrierung der Uhr wird geprüft. Du kannst diese Prüfung jetzt überspringen, ohne auf eine Antwort zu warten.</string>
+    <string name="setup_checkin_failed_body">Die Google-Geräteregistrierung wurde nicht bestätigt. Versuche es erneut oder überspringe diese Prüfung und fahre mit der lokalen Einrichtung fort.</string>
+    <string name="setup_checkin_skip">Diese Prüfung überspringen</string>
+</resources>

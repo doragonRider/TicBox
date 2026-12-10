@@ -67,6 +67,7 @@ import dev.ticbox.companion.ui.navigation.AppearanceRoute
 import dev.ticbox.companion.ui.navigation.DataMigrationRoute
 import dev.ticbox.companion.ui.navigation.DiagnosticsRoute
 import dev.ticbox.companion.ui.navigation.GoogleServicesRoute
+import dev.ticbox.companion.ui.navigation.HealthConnectRoute
 import dev.ticbox.companion.ui.navigation.LanguageRoute
 import dev.ticbox.companion.ui.navigation.PrivacyRoute
 
@@ -101,6 +102,7 @@ val AppLanguage.label: Int
         when (this) {
             AppLanguage.SYSTEM -> R.string.language_system
             AppLanguage.ENGLISH -> R.string.language_english
+            AppLanguage.GERMAN -> R.string.language_german
             AppLanguage.SIMPLIFIED_CHINESE -> R.string.language_simplified_chinese
             AppLanguage.TRADITIONAL_CHINESE -> R.string.language_traditional_chinese
         }
@@ -173,6 +175,12 @@ fun SettingsScreen(navigate: (Any) -> Unit) {
                 )
             }
             ListGroup(title = stringResource(R.string.settings_data_group)) {
+                NavigationRow(
+                    stringResource(R.string.health_connect_title),
+                    onClick = { navigate(HealthConnectRoute) },
+                    icon = AppIcons.Link,
+                    summary = stringResource(R.string.health_connect_settings_summary),
+                )
                 NavigationRow(
                     stringResource(R.string.migration_title),
                     onClick = { navigate(DataMigrationRoute) },

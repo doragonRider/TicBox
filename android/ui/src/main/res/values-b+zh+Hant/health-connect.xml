@@ -1,0 +1,28 @@
+<resources>
+    <string name="health_connect_title">Health Connect</string>
+    <string name="health_connect_settings_summary">與這部手機上的其他應用程式分享健康資料</string>
+    <string name="health_connect_intro">將所選手錶健康資料寫入這部手機的 Health Connect。不需要雲端帳號，TicBox 不會上傳這些資料。</string>
+    <string name="health_connect_available">Health Connect 可用。</string>
+    <string name="health_connect_not_installed">Health Connect 未安裝或此 Android 版本不支援。請先從 Play Store 安裝。</string>
+    <string name="health_connect_update_required">Health Connect 需要更新後才能使用。</string>
+    <string name="health_connect_unavailable">Health Connect 目前無法使用。</string>
+    <string name="health_connect_enabled">匯出至 Health Connect</string>
+    <string name="health_connect_enabled_summary">預設關閉。只寫入所選的本地記錄。</string>
+    <string name="health_connect_grant">允許存取 Health Connect</string>
+    <string name="health_connect_categories">要匯出的資料</string>
+    <string name="health_connect_activity">活動</string>
+    <string name="health_connect_activity_summary">步數、距離、熱量和樓層</string>
+    <string name="health_connect_vitals">生命徵象</string>
+    <string name="health_connect_vitals_summary">心率、血氧、呼吸頻率、VO₂max 和體溫</string>
+    <string name="health_connect_sleep">睡眠</string>
+    <string name="health_connect_sleep_summary">睡眠工作階段和已識別的睡眠階段</string>
+    <string name="health_connect_workouts">運動</string>
+    <string name="health_connect_workouts_summary">運動工作階段，不重複寫入活動計數</string>
+    <string name="health_connect_routes">包含 GPS 路線</string>
+    <string name="health_connect_routes_summary">同時寫入運動位置。這需要單獨的 Health Connect 權限。</string>
+    <string name="health_connect_sync">立即同步</string>
+    <string name="health_connect_result">新增：%1$d · 更新：%2$d · 未變：%3$d</string>
+    <string name="health_connect_last_sync">上次同步：%1$s</string>
+    <string name="health_connect_failed">Health Connect 同步失敗（%1$s）。</string>
+    <string name="health_connect_note">其他應用程式需要你的許可才能讀取 Health Connect 資料。TicBox 不會更新或刪除並非由它寫入的記錄。</string>
+</resources>

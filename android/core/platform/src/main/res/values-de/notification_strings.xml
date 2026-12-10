@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_notification_listener">TicBox-Benachrichtigungssynchronisation</string>
+    <string name="service_channel_name">Uhrenverbindung</string>
+    <string name="service_title" translatable="false">TicBox</string>
+    <string name="service_waiting_bluetooth">Warten auf Bluetooth</string>
+    <string name="service_permission_required">Bluetooth-Berechtigung erforderlich</string>
+    <string name="service_pairing_attention">Die Uhrenkopplung erfordert Aufmerksamkeit</string>
+    <string name="service_preparing">Uhrenverbindung wird vorbereitet</string>
+    <string name="service_connecting">Verbindung zur Uhr wird hergestellt</string>
+    <string name="service_connected">Uhr verbunden</string>
+    <string name="service_reconnecting">Verbindung zur Uhr wird wiederhergestellt</string>
+    <string name="service_attention">Die Uhrenverbindung erfordert Aufmerksamkeit</string>
+    <string name="service_find_phone_ringing">Telefonsuche lässt das Telefon klingeln</string>
+    <string name="service_action_stop_ringing">Klingeln stoppen</string>
+</resources>

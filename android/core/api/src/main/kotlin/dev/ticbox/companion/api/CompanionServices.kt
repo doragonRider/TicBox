@@ -35,5 +35,7 @@ interface CompanionServices {
     /** Source-neutral local records; no cloud account is required for a local-user/watch source. */
     val healthRecords: HealthRecordsClient
     val localHealth: LocalHealthSyncClient
+    /** Optional local Health Connect output; no cloud access is implied. */
+    val healthConnect: HealthConnectClient get() = HealthConnectClient.UNAVAILABLE
     val google: GoogleServices
 }

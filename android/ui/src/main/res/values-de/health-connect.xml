@@ -1,0 +1,28 @@
+<resources>
+    <string name="health_connect_title">Health Connect</string>
+    <string name="health_connect_settings_summary">Gesundheitsdaten mit anderen Apps auf diesem Telefon teilen</string>
+    <string name="health_connect_intro">Schreibt ausgewählte Gesundheitsdaten der Uhr in Health Connect auf diesem Telefon. Dafür wird kein Cloud-Konto benötigt und TicBox lädt nichts hoch.</string>
+    <string name="health_connect_available">Health Connect ist verfügbar.</string>
+    <string name="health_connect_not_installed">Health Connect ist nicht installiert oder auf dieser Android-Version nicht verfügbar. Installiere es zuerst aus dem Play Store.</string>
+    <string name="health_connect_update_required">Health Connect muss vor der Verwendung aktualisiert werden.</string>
+    <string name="health_connect_unavailable">Health Connect ist derzeit nicht verfügbar.</string>
+    <string name="health_connect_enabled">Nach Health Connect exportieren</string>
+    <string name="health_connect_enabled_summary">Standardmäßig deaktiviert. Nur ausgewählte lokale Aufzeichnungen werden geschrieben.</string>
+    <string name="health_connect_grant">Health-Connect-Zugriff erlauben</string>
+    <string name="health_connect_categories">Zu exportierende Daten</string>
+    <string name="health_connect_activity">Aktivität</string>
+    <string name="health_connect_activity_summary">Schritte, Distanz, Kalorien und Stockwerke</string>
+    <string name="health_connect_vitals">Vitalwerte</string>
+    <string name="health_connect_vitals_summary">Herzfrequenz, Blutsauerstoff, Atemfrequenz, VO₂max und Körpertemperatur</string>
+    <string name="health_connect_sleep">Schlaf</string>
+    <string name="health_connect_sleep_summary">Schlafsitzungen und erkannte Schlafphasen</string>
+    <string name="health_connect_workouts">Trainings</string>
+    <string name="health_connect_workouts_summary">Trainingseinheiten ohne doppelte Aktivitätszähler</string>
+    <string name="health_connect_routes">GPS-Routen einschließen</string>
+    <string name="health_connect_routes_summary">Schreibt auch Trainingsstandorte. Dafür wird eine separate Health-Connect-Berechtigung benötigt.</string>
+    <string name="health_connect_sync">Jetzt synchronisieren</string>
+    <string name="health_connect_result">Eingefügt: %1$d · Aktualisiert: %2$d · Unverändert: %3$d</string>
+    <string name="health_connect_last_sync">Letzte Synchronisation: %1$s</string>
+    <string name="health_connect_failed">Health-Connect-Synchronisation fehlgeschlagen (%1$s).</string>
+    <string name="health_connect_note">Andere Apps benötigen deine Berechtigung, um Health-Connect-Daten zu lesen. TicBox aktualisiert oder löscht keine Datensätze, die es nicht selbst geschrieben hat.</string>
+</resources>

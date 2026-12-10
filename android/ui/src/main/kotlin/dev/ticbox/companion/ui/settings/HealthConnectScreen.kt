@@ -1,0 +1,191 @@
+package dev.ticbox.companion.ui.settings
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.ticbox.companion.api.HealthConnectAvailability
+import dev.ticbox.companion.api.HealthConnectCategory
+import dev.ticbox.companion.api.HealthConnectState
+import dev.ticbox.companion.api.HealthConnectSyncPhase
+import dev.ticbox.companion.ui.CompanionDependencies
+import dev.ticbox.companion.ui.LocalSystemActions
+import dev.ticbox.companion.ui.R
+import dev.ticbox.companion.ui.common.SessionViewModel
+import dev.ticbox.companion.ui.common.currentLocale
+import dev.ticbox.companion.ui.common.formatDateTime
+import dev.ticbox.companion.ui.companionViewModel
+import dev.ticbox.companion.ui.designsystem.AppIcons
+import dev.ticbox.companion.ui.designsystem.BusyBar
+import dev.ticbox.companion.ui.designsystem.FootnoteText
+import dev.ticbox.companion.ui.designsystem.ListGroup
+import dev.ticbox.companion.ui.designsystem.PageColumn
+import dev.ticbox.companion.ui.designsystem.PageScaffold
+import dev.ticbox.companion.ui.designsystem.SwitchRow
+import kotlinx.coroutines.flow.StateFlow
+
+class HealthConnectViewModel(dependencies: CompanionDependencies) : SessionViewModel(dependencies) {
+    val state: StateFlow<HealthConnectState?> =
+        sessionState(
+            current = { it.services.healthConnect.state.value },
+            updates = { it.services.healthConnect.state },
+        )
+
+    fun setEnabled(enabled: Boolean) =
+        command("enabled") { session ->
+            session.services.healthConnect.setEnabled(enabled)
+            null
+        }
+
+    fun setCategory(category: HealthConnectCategory, enabled: Boolean) =
+        command(category) { session ->
+            session.services.healthConnect.setCategory(category, enabled)
+            null
+        }
+
+    fun setIncludeRoutes(enabled: Boolean) =
+        command("routes") { session ->
+            session.services.healthConnect.setIncludeRoutes(enabled)
+            null
+        }
+
+    fun sync() =
+        command("sync") { session ->
+            session.services.healthConnect.sync()
+            null
+        }
+
+    fun refreshPermissions() =
+        command("permissions") { session ->
+            session.services.healthConnect.refreshPermissions()
+            null
+        }
+}
+
+@Composable
+fun HealthConnectScreen(onBack: () -> Unit) {
+    val viewModel = companionViewModel { HealthConnectViewModel(it) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val pending by viewModel.pending.collectAsStateWithLifecycle()
+    val system = LocalSystemActions.current
+    PageScaffold(stringResource(R.string.health_connect_title), onBack = onBack) { padding ->
+        PageColumn(padding) {
+            val current = state
+            if (current == null) {
+                Text(stringResource(R.string.no_watch_body))
+                return@PageColumn
+            }
+            FootnoteText(stringResource(R.string.health_connect_intro))
+            Text(
+                availabilityText(current.availability),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            SwitchRow(
+                stringResource(R.string.health_connect_enabled),
+                checked = current.settings.enabled,
+                onCheckedChange = viewModel::setEnabled,
+                summary = stringResource(R.string.health_connect_enabled_summary),
+                icon = AppIcons.Link,
+                enabled = "enabled" !in pending,
+            )
+            if (current.phase == HealthConnectSyncPhase.NEEDS_PERMISSION) {
+                Button(
+                    onClick = system::requestHealthConnectPermissions,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = "permissions" !in pending,
+                ) {
+                    Text(stringResource(R.string.health_connect_grant))
+                }
+            }
+            ListGroup(title = stringResource(R.string.health_connect_categories)) {
+                HealthConnectCategory.entries.forEach { category ->
+                    SwitchRow(
+                        stringResource(category.title),
+                        checked = category in current.settings.categories,
+                        onCheckedChange = { enabled -> viewModel.setCategory(category, enabled) },
+                        summary = stringResource(category.summary),
+                        enabled = current.settings.enabled && category !in pending,
+                    )
+                }
+            }
+            SwitchRow(
+                stringResource(R.string.health_connect_routes),
+                checked = current.settings.includeRoutes,
+                onCheckedChange = viewModel::setIncludeRoutes,
+                summary = stringResource(R.string.health_connect_routes_summary),
+                icon = AppIcons.Location,
+                enabled =
+                    current.settings.enabled &&
+                        HealthConnectCategory.WORKOUTS in current.settings.categories &&
+                        "routes" !in pending,
+            )
+            BusyBar(current.phase == HealthConnectSyncPhase.SYNCING)
+            Button(
+                onClick = viewModel::sync,
+                modifier = Modifier.fillMaxWidth(),
+                enabled =
+                    current.settings.enabled &&
+                        current.availability == HealthConnectAvailability.AVAILABLE &&
+                        current.phase != HealthConnectSyncPhase.NEEDS_PERMISSION &&
+                        current.phase != HealthConnectSyncPhase.SYNCING &&
+                        "sync" !in pending,
+            ) {
+                Text(stringResource(R.string.health_connect_sync))
+            }
+            if (current.phase == HealthConnectSyncPhase.COMPLETED) {
+                Text(
+                    stringResource(
+                        R.string.health_connect_result,
+                        current.inserted,
+                        current.updated,
+                        current.skipped,
+                    )
+                )
+            }
+            current.lastSyncAtMillis?.let {
+                Text(
+                    stringResource(
+                        R.string.health_connect_last_sync,
+                        formatDateTime(it, currentLocale()),
+                    )
+                )
+            }
+            current.reason?.let { Text(stringResource(R.string.health_connect_failed, it)) }
+            FootnoteText(stringResource(R.string.health_connect_note))
+        }
+    }
+}
+
+@Composable
+private fun availabilityText(availability: HealthConnectAvailability): String =
+    stringResource(
+        when (availability) {
+            HealthConnectAvailability.AVAILABLE -> R.string.health_connect_available
+            HealthConnectAvailability.NOT_INSTALLED -> R.string.health_connect_not_installed
+            HealthConnectAvailability.UPDATE_REQUIRED -> R.string.health_connect_update_required
+            HealthConnectAvailability.UNAVAILABLE -> R.string.health_connect_unavailable
+        }
+    )
+
+private val HealthConnectCategory.title: Int
+    get() =
+        when (this) {
+            HealthConnectCategory.ACTIVITY -> R.string.health_connect_activity
+            HealthConnectCategory.VITALS -> R.string.health_connect_vitals
+            HealthConnectCategory.SLEEP -> R.string.health_connect_sleep
+            HealthConnectCategory.WORKOUTS -> R.string.health_connect_workouts
+        }
+
+private val HealthConnectCategory.summary: Int
+    get() =
+        when (this) {
+            HealthConnectCategory.ACTIVITY -> R.string.health_connect_activity_summary
+            HealthConnectCategory.VITALS -> R.string.health_connect_vitals_summary
+            HealthConnectCategory.SLEEP -> R.string.health_connect_sleep_summary
+            HealthConnectCategory.WORKOUTS -> R.string.health_connect_workouts_summary
+        }

@@ -51,6 +51,7 @@ import dev.ticbox.companion.ui.settings.AppearanceScreen
 import dev.ticbox.companion.ui.settings.CloudHealthScreen
 import dev.ticbox.companion.ui.settings.DataMigrationScreen
 import dev.ticbox.companion.ui.settings.GoogleServicesScreen
+import dev.ticbox.companion.ui.settings.HealthConnectScreen
 import dev.ticbox.companion.ui.settings.LanguageScreen
 import dev.ticbox.companion.ui.settings.PrivacyScreen
 import dev.ticbox.companion.ui.settings.SettingsScreen
@@ -209,6 +210,7 @@ fun CompanionNavHost(navController: NavHostController, modifier: Modifier = Modi
             page<AppearanceRoute>(motion) { AppearanceScreen(back) }
             page<LanguageRoute>(motion) { LanguageScreen(back) }
             page<DataMigrationRoute>(motion) { DataMigrationScreen(back) }
+            page<HealthConnectRoute>(motion) { HealthConnectScreen(back) }
             page<DiagnosticsRoute>(motion) { DiagnosticsScreen(back, navigate) }
             page<DiagnosticsDetailRoute>(motion) { entry ->
                 DiagnosticsDetailScreen(entry.toRoute<DiagnosticsDetailRoute>().section, back)
