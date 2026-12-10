@@ -1,0 +1,29 @@
+<resources>
+    <string name="phone_transfer_title">Gekoppeltes Telefon wechseln</string>
+    <string name="phone_transfer_intro">Die Übertragung erfolgt auf der Uhr und dem neuen Telefon. Dieses Telefon startet sie nur und löscht ganz am Ende seinen eigenen Eintrag.</string>
+    <string name="phone_transfer_warning">Entkopple die Uhr nicht von diesem Telefon und lösche sie nicht aus dessen Bluetooth-Einstellungen, bevor die Kopplung mit dem neuen Telefon vollständig abgeschlossen ist. Ein zu frühes Löschen kann die Übertragung scheitern lassen oder den Bluetooth-Eintrag dieses Telefons zurücklassen.</string>
+    <string name="phone_transfer_disconnected">Die Uhr ist nicht verbunden. Für die Schritte 1 und 2 muss sie mit diesem Telefon verbunden sein.</string>
+    <string name="phone_transfer_step_check">Zuerst die Uhr prüfen</string>
+    <string name="phone_transfer_step_check_body">Liest die Dienstversion der Uhr und vergleicht sie mit der Version, mit der diese App geprüft wurde. Dabei wird nichts auf der Uhr verändert.</string>
+    <string name="unpair_check_support">Unterstützung der Uhr prüfen</string>
+    <string name="unpair_support_observed">Diese Uhr verwendet die geprüfte Version</string>
+    <string name="unpair_unsupported">Diese Uhr verwendet nicht die geprüfte Version</string>
+    <string name="phone_transfer_unsupported">Wear OS 3.5 kann nicht zu einem neuen Telefon wechseln und dabei die Daten behalten.</string>
+    <string name="unpair_check_interrupted">Die Verbindung zur Uhr hat sich während der Prüfung verändert. Prüfe erneut, sobald sie stabil ist.</string>
+    <string name="unpair_check_timed_out">Die Uhr hat ihre Dienstversion nicht rechtzeitig gemeldet. Versuche es später erneut.</string>
+    <string name="unpair_check_version_unavailable">Die Dienstversion der Uhr konnte nicht gelesen werden. Versuche es später erneut.</string>
+    <string name="phone_transfer_step_transfer">Auf der Uhr und dem neuen Telefon abschließen</string>
+    <string name="phone_transfer_step_transfer_body">Schließe nach dem Öffnen alles auf der Uhr und dem neuen Telefon ab, einschließlich der Bestätigung des Kopplungscodes. Prüfe dann, ob die Uhr wieder ihr Zifferblatt zeigt, das neue Telefon verbunden bleibt und die Gesundheitssynchronisation wieder läuft.</string>
+    <string name="watch_transfer_action">Übertragung auf der Uhr öffnen</string>
+    <string name="watch_transfer_opened">Übertragung auf der Uhr geöffnet. Schließe sie vollständig auf der Uhr und dem neuen Telefon ab.</string>
+    <string name="phone_transfer_step_clear">Dieses Telefon anschließend bereinigen</string>
+    <string name="phone_transfer_step_clear_body">Nachdem die Uhr die Verknüpfung beendet hat, verbindet sich dieses Telefon nicht mehr automatisch, aber sein Bluetooth-Eintrag kann bleiben. Lösche ihn hier; dabei wird nichts an die Uhr gesendet.</string>
+    <string name="phone_transfer_clear_action">Kopplung auf diesem Telefon löschen</string>
+    <string name="phone_transfer_clear_linked">Die Uhr ist noch mit diesem Telefon verbunden, daher ist die Übertragung möglicherweise noch nicht abgeschlossen. Du kannst diesen Schritt ausführen, sobald diese Verbindung endet.</string>
+    <string name="phone_transfer_association_ended">Die Uhr hat die Verknüpfung mit diesem Telefon beendet. Du kannst ihre Kopplung jetzt löschen.</string>
+    <string name="phone_transfer_clear_confirm_offline">Die Uhr ist nicht mit diesem Telefon verbunden, daher wird nichts an sie gesendet. Wenn du fortfährst, werden die automatische Wiederverbindung sowie die Bluetooth-Kopplung und -Verknüpfung dieses Telefons beendet. Gesundheitsdaten auf diesem Telefon bleiben erhalten.\n\nStelle sicher, dass die Uhr die Kopplung mit dem neuen Telefon vollständig abgeschlossen hat, sonst kann die Übertragung scheitern.</string>
+    <string name="phone_transfer_clear_confirm_ended">Die Uhr hat die Verknüpfung mit diesem Telefon beendet. Wenn du fortfährst, werden die automatische Wiederverbindung sowie die Bluetooth-Kopplung und -Verknüpfung dieses Telefons beendet. Es wird nichts an die Uhr gesendet und Gesundheitsdaten auf diesem Telefon bleiben erhalten.</string>
+    <string name="phone_transfer_cleared">Die Kopplung auf diesem Telefon wurde gelöscht.</string>
+    <string name="phone_transfer_clear_refused">Die Kopplung auf diesem Telefon wurde nicht gelöscht. Die Uhr hat sich möglicherweise erneut verbunden; versuche es später noch einmal.</string>
+    <string name="unpair_local_cleanup_failed">Die lokale Bereinigung wurde nicht abgeschlossen. Öffne die Bluetooth-Einstellungen des Systems, lösche diese Uhr und prüfe sie vor einer erneuten Kopplung.</string>
+</resources>

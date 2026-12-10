@@ -1,0 +1,11 @@
+<resources>
+    <string name="sample_title">Lokale Gesundheitsprüfung</string>
+    <string name="sample_explanation">Die SESSION- und SPORT-Prüfungen verwenden den Hintergrundleser erneut und lesen höchstens einen Datensatz. Auf dieser Uhr behalten sie nur Status, Spaltennamen, Typen und Provider-Berechtigungen, keine Gesundheitswerte oder Kennungen. Eine leere Tabelle und eine verweigerte Berechtigung werden getrennt gemeldet. SPORT benötigt möglicherweise eine signaturgeschützte Herstellerberechtigung. Die Rohstichprobe liest höchstens die neuesten 5 POINT-Datensätze. Ihre Datei enthält Gesundheitswerte und Zeiten; wwid und device_id werden entfernt. Nichts davon wird hochgeladen. Deaktiviere zuerst WLAN, Bluetooth und andere Netzwerke auf der Uhr und lasse nur USB verbunden.</string>
+    <string name="sample_offline">Uhrennetzwerk deaktiviert</string>
+    <string name="sample_start">Bis zu 5 Rohdatensätze lesen</string>
+    <string name="session_probe_start">SESSION-Lesen prüfen (nur Metadaten)</string>
+    <string name="sport_probe_start">SPORT-Quelle und -Berechtigung prüfen (nur Metadaten)</string>
+    <string name="sample_running">Wird gelesen …</string>
+    <string name="sample_done">Lesen abgeschlossen: %1$d, Status %2$s. Private Datei: files/%3$s</string>
+    <string name="sample_failed">Stichprobe nicht abgeschlossen: %1$s. Die Diagnose enthält keine Gesundheitswerte.</string>
+</resources>

@@ -20,15 +20,15 @@ import java.util.Locale
 import kotlinx.coroutines.delay
 
 /**
- * The locale used for numbers and dates. The app ships English and Chinese only; any other system
- * language falls back to US English so formatting matches the English text around it.
+ * The locale used for numbers and dates. Any unsupported system language falls back to US English
+ * so formatting matches the English text around it.
  */
 @Composable
 @ReadOnlyComposable
 fun currentLocale(): Locale = contentLocale(LocalConfiguration.current.locales[0])
 
 fun contentLocale(system: Locale?): Locale =
-    system?.takeIf { it.language == "en" || it.language == "zh" } ?: Locale.US
+    system?.takeIf { it.language == "en" || it.language == "de" || it.language == "zh" } ?: Locale.US
 
 fun formatNumber(value: Number, locale: Locale): String =
     NumberFormat.getIntegerInstance(locale).format(value)
