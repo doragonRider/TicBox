@@ -9,6 +9,7 @@ import dev.ticbox.companion.api.DeviceSettingsClient
 import dev.ticbox.companion.api.DndSyncClient
 import dev.ticbox.companion.api.FindDevicesClient
 import dev.ticbox.companion.api.GoogleServices
+import dev.ticbox.companion.api.HealthConnectClient
 import dev.ticbox.companion.api.HealthModuleClient
 import dev.ticbox.companion.api.HealthRecordsClient
 import dev.ticbox.companion.api.LocalHealthSyncClient
@@ -45,6 +46,7 @@ data class WatchUiServices(
     val history: WatchHistoryClient,
     val healthRecords: HealthRecordsClient,
     val localHealth: LocalHealthSyncClient,
+    val healthConnect: HealthConnectClient = HealthConnectClient.UNAVAILABLE,
     val unpair: WatchUnpairClient = WatchUnpairClient.UNAVAILABLE,
     val data: DataSyncClient,
     val calling: CompanionCallingClient,
@@ -77,6 +79,7 @@ fun CompanionServices.forUi() =
         history = history,
         healthRecords = healthRecords,
         localHealth = localHealth,
+        healthConnect = healthConnect,
         unpair = unpair,
         data = data,
         calling = calling,

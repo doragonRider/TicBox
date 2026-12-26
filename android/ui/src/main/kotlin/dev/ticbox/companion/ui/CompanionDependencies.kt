@@ -67,6 +67,9 @@ interface SystemActions {
     /** Which SIMs can be chosen for SMS assistance. Empty until phone state may be read. */
     fun sosSmsSubscriptions(): List<Int>
 
+    /** Shows Health Connect's own write-permission dialog. */
+    fun requestHealthConnectPermissions() = Unit
+
     /** Leaves the app with the shell running and a notification to come back to it from. */
     fun keepShellRunning() = Unit
 }
@@ -88,6 +91,8 @@ val LocalSystemActions =
             override fun requestSosAccess(access: SosAccess) = Unit
 
             override fun sosSmsSubscriptions() = emptyList<Int>()
+
+            override fun requestHealthConnectPermissions() = Unit
         }
     }
 

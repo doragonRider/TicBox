@@ -92,6 +92,10 @@ class AndroidCompanionRuntime internal constructor(
     private val health = MobvoiCloudHealthEngine(account, http, cloudCache, effectiveCloudConfig, diagnostics)
     private val localHealthStore = SQLiteLocalHealthStore(database, diagnostics = diagnostics)
     private val healthRecords = HealthRecordsEngine(deviceRecords = localHealthStore, mobvoiCache = MobvoiCacheHealthRecordReader(cloudCache))
+    private val healthConnectBackend = AndroidHealthConnectBackend(this.context)
+    private val healthConnectExportStore = AndroidHealthConnectExportStore(this.context)
+    private val healthConnect = HealthConnectEngine(worker, healthRecords, AndroidHealthConnectSettingsStore(this.context),
+        healthConnectExportStore, healthConnectBackend, diagnostics)
     private val accountBridge = MobvoiWatchAccountBridge(account, diagnostics)
     val history: WatchObservationStore = SQLiteWatchHistoryStore(database)
     private val data = DataSyncEngine(worker, database, diagnostics = diagnostics)
@@ -334,6 +338,7 @@ class AndroidCompanionRuntime internal constructor(
         override val health: MobvoiCloudHealthClient get() = this@AndroidCompanionRuntime.health
         override val healthRecords: HealthRecordsClient get() = this@AndroidCompanionRuntime.healthRecords
         override val localHealth: LocalHealthSyncClient get() = this@AndroidCompanionRuntime.localHealth
+        override val healthConnect: HealthConnectClient get() = this@AndroidCompanionRuntime.healthConnect
         override val google: GoogleServices get() = this@AndroidCompanionRuntime.google
     }
 
@@ -361,6 +366,11 @@ class AndroidCompanionRuntime internal constructor(
         DeviceSettingsProtocol.REQUESTS.forEach { path -> featureRegistrations += backend.registerRequestHandler(path) { request ->
             deviceSettings.handleLockRequest(request.peer, request.sessionId, request.path, request.payload)
         } }
+        worker.launch {
+            localHealth.state.map { it.phase to it.lastSuccessAtMillis }.distinctUntilChanged().collect { (phase, _) ->
+                if (phase == LocalHealthSyncPhase.COMPLETED || phase == LocalHealthSyncPhase.PARTIAL) healthConnect.sync()
+            }
+        }
         worker.launch { calling.state.collect { status -> capabilities.setPhoneCapability(CallProtocol.FULL_CONTROL_CAPABILITY,
             status.enabled && status.access.canManage) } }
         worker.launch { capabilities.watch.collect { names ->
@@ -500,6 +510,8 @@ class AndroidCompanionRuntime internal constructor(
         unpairObservation.close()
         pairing.close()
         google.close()
+        healthConnect.close()
+        healthConnectExportStore.close()
         localHealth.close()
         healthRecords.close()
         health.close()

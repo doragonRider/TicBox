@@ -74,6 +74,7 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
     implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.health.connect)
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.robolectric)
     testImplementation(libs.junit4)

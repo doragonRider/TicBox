@@ -1,0 +1,28 @@
+<resources>
+    <string name="health_connect_title">Health Connect</string>
+    <string name="health_connect_settings_summary">Share health data with other apps on this phone</string>
+    <string name="health_connect_intro">Writes selected watch health data to Health Connect on this phone. No cloud account is needed and TicBox does not upload it.</string>
+    <string name="health_connect_available">Health Connect is available.</string>
+    <string name="health_connect_not_installed">Health Connect is not installed or not available on this Android version. Install it from the Play Store first.</string>
+    <string name="health_connect_update_required">Health Connect needs an update before it can be used.</string>
+    <string name="health_connect_unavailable">Health Connect is currently unavailable.</string>
+    <string name="health_connect_enabled">Export to Health Connect</string>
+    <string name="health_connect_enabled_summary">Off by default. Only selected local records are written.</string>
+    <string name="health_connect_grant">Allow Health Connect access</string>
+    <string name="health_connect_categories">Data to export</string>
+    <string name="health_connect_activity">Activity</string>
+    <string name="health_connect_activity_summary">Steps, distance, calories and floors</string>
+    <string name="health_connect_vitals">Vitals</string>
+    <string name="health_connect_vitals_summary">Heart rate, blood oxygen, breathing rate, VO₂max and body temperature</string>
+    <string name="health_connect_sleep">Sleep</string>
+    <string name="health_connect_sleep_summary">Sleep sessions and recognized sleep stages</string>
+    <string name="health_connect_workouts">Workouts</string>
+    <string name="health_connect_workouts_summary">Exercise sessions without duplicate activity counters</string>
+    <string name="health_connect_routes">Include GPS routes</string>
+    <string name="health_connect_routes_summary">Also write workout locations. This needs a separate Health Connect permission.</string>
+    <string name="health_connect_sync">Synchronize now</string>
+    <string name="health_connect_result">Inserted: %1$d · Updated: %2$d · Unchanged: %3$d</string>
+    <string name="health_connect_last_sync">Last synchronization: %1$s</string>
+    <string name="health_connect_failed">Health Connect synchronization failed (%1$s).</string>
+    <string name="health_connect_note">Other apps need your permission to read Health Connect data. TicBox does not update or delete records it has not written.</string>
+</resources>

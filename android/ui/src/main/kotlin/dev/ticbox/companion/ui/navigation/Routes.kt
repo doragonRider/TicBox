@@ -112,6 +112,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object DataMigrationRoute
 
+@Serializable data object HealthConnectRoute
+
 @Serializable data object DiagnosticsRoute
 
 @Serializable data class DiagnosticsDetailRoute(val section: DiagnosticsSection)

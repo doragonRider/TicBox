@@ -11,6 +11,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -68,6 +69,18 @@ class CompanionActivity : ComponentActivity(), SystemActions {
     private val shellNotifications =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) {
             leaveShellRunning()
+        }
+
+    private val healthConnectPermissions =
+        registerForActivityResult(PermissionController.createRequestPermissionResultContract()) {
+            val session = app.sessions.state.value.readySession ?: return@registerForActivityResult
+            app.applicationScope.launch {
+                runCatching {
+                    session.services.healthConnect.refreshPermissions()
+                    session.services.healthConnect.sync()
+                }
+                    .onFailure { Log.w(TAG, "Refreshing Health Connect access failed", it) }
+            }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -142,6 +155,18 @@ class CompanionActivity : ComponentActivity(), SystemActions {
             is AndroidCallAuthorizationLaunch.Unavailable,
             null -> app.messages.show(uiText(R.string.error_open_settings))
         }
+    }
+
+    override fun requestHealthConnectPermissions() {
+        val permissions =
+            app.sessions.binder.value
+                ?.services
+                ?.healthConnect
+                ?.state
+                ?.value
+                ?.requiredPermissions
+                .orEmpty()
+        if (permissions.isNotEmpty()) healthConnectPermissions.launch(permissions)
     }
 
     override fun requestSosAccess(access: SosAccess) {

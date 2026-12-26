@@ -67,6 +67,7 @@ import dev.ticbox.companion.ui.navigation.AppearanceRoute
 import dev.ticbox.companion.ui.navigation.DataMigrationRoute
 import dev.ticbox.companion.ui.navigation.DiagnosticsRoute
 import dev.ticbox.companion.ui.navigation.GoogleServicesRoute
+import dev.ticbox.companion.ui.navigation.HealthConnectRoute
 import dev.ticbox.companion.ui.navigation.LanguageRoute
 import dev.ticbox.companion.ui.navigation.PrivacyRoute
 
@@ -164,6 +165,12 @@ fun SettingsScreen(navigate: (Any) -> Unit) {
                 )
             }
             ListGroup(title = stringResource(R.string.settings_data_group)) {
+                NavigationRow(
+                    stringResource(R.string.health_connect_title),
+                    onClick = { navigate(HealthConnectRoute) },
+                    icon = AppIcons.Link,
+                    summary = stringResource(R.string.health_connect_settings_summary),
+                )
                 NavigationRow(
                     stringResource(R.string.migration_title),
                     onClick = { navigate(DataMigrationRoute) },
