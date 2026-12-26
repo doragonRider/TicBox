@@ -4,6 +4,7 @@ import android.app.LocaleManager
 import android.os.LocaleList
 import dev.ticbox.companion.ui.AppLanguage
 import dev.ticbox.companion.ui.common.contentLocale
+import dev.ticbox.companion.ui.common.formatDecimal
 import java.util.Locale
 import kotlin.test.assertEquals
 import org.junit.Test
@@ -85,6 +86,15 @@ class LocaleHostTest {
     fun spanishIsUsedForAppAndLibraryText() {
         assertEquals("Salud", text(healthTab))
         assertEquals("Seleccionar fecha", text(datePickerTitle))
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR")
+    fun brazilianPortugueseIsUsedForAppAndLibraryText() {
+        val locale = RuntimeEnvironment.getApplication().resources.configuration.locales[0]
+        assertEquals("1.234,5", formatDecimal(1234.5, contentLocale(locale)))
+        assertEquals("Saúde", text(healthTab))
+        assertEquals("Selecionar data", text(datePickerTitle))
     }
 
     @Test

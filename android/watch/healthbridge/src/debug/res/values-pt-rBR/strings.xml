@@ -1,0 +1,11 @@
+<resources>
+    <string name="sample_title">Verificação de saúde local</string>
+    <string name="sample_explanation">As verificações SESSION e SPORT usam o leitor em segundo plano e leem no máximo um registro. Só guardam no relógio o status, os nomes das colunas, os tipos e as permissões do provedor, sem valores de saúde nem identificadores. Uma tabela vazia e uma permissão negada são informadas separadamente. SPORT pode exigir uma permissão de assinatura do fabricante. A amostra bruta lê até os 5 registros POINT mais recentes. O arquivo contém valores de saúde e horários, sem wwid nem device_id. Nada é enviado à internet. Primeiro, desative o Wi-Fi, o Bluetooth e outras redes do relógio. Mantenha apenas a conexão USB.</string>
+    <string name="sample_offline">Rede de relógio desligada</string>
+    <string name="sample_start">Ler até 5 registros brutos</string>
+    <string name="session_probe_start">Verificar leitura da SESSÃO (apenas metadados)</string>
+    <string name="sport_probe_start">Verifique a fonte e as permissões de SPORT (apenas metadados)</string>
+    <string name="sample_running">Lendo…</string>
+    <string name="sample_done">Leitura concluída: %1$d, status: %2$s. Arquivo privado: files/%3$s</string>
+    <string name="sample_failed">Exemplo não concluído: %1$s. Os diagnósticos não contêm valores de saúde.</string>
+</resources>

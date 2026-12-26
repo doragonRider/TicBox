@@ -1,0 +1,9 @@
+<resources>
+    <string name="setup_checkin_option_title">Tentar registrar o dispositivo no Google (opcional)</string>
+    <string name="setup_checkin_option_body">Por padrão, esta etapa é pulada. A verificação pode usar a conexão de internet do relógio para registrar o dispositivo no Google. Você pode pular a verificação a qualquer momento e continuar a configuração local.</string>
+    <string name="setup_checkin_action_title">Registro do dispositivo no Google</string>
+    <string name="setup_checkin_step">Registro do dispositivo no Google</string>
+    <string name="setup_checkin_wait_body">Verificando o status de registro do dispositivo do Google no relógio. Você pode pular essa verificação agora sem esperar por uma resposta.</string>
+    <string name="setup_checkin_failed_body">A verificação do dispositivo do Google não foi confirmada. Tente novamente ou pule esta verificação e continue com a configuração local.</string>
+    <string name="setup_checkin_skip">Pular esta verificação</string>
+</resources>

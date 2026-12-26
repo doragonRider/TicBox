@@ -1,0 +1,4 @@
+<resources>
+    <string name="pairing_existing_bond_notice">O novo pareamento remove do celular o pareamento Bluetooth anterior deste relógio. Se as configurações de Bluetooth abrirem, despareie o relógio selecionado e volte aqui. Os registros de saúde salvos no celular serão mantidos.</string>
+    <string name="pairing_phase_clearing_old_bond">Removendo o pareamento Bluetooth anterior. Se as configurações do sistema abrirem, despareie este relógio e volte aqui.</string>
+</resources>

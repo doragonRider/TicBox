@@ -1,0 +1,29 @@
+<resources>
+    <string name="phone_transfer_title">Alterar telefone emparelhado</string>
+    <string name="phone_transfer_intro">A transferência acontece no relógio e no novo celular. Este celular apenas inicia a operação e, no final, apaga seu próprio registro.</string>
+    <string name="phone_transfer_warning">Até terminar o pareamento com o novo celular, não despareie o relógio deste celular nem o remova das configurações de Bluetooth. Fazer isso antes da hora pode causar falha na transferência ou deixar um registro de Bluetooth neste celular.</string>
+    <string name="phone_transfer_disconnected">O relógio não está conectado. Para as etapas 1 e 2, conecte-o a este celular.</string>
+    <string name="phone_transfer_step_check">Verifique o relógio primeiro</string>
+    <string name="phone_transfer_step_check_body">Lê a versão do serviço do relógio e a compara com a versão na qual este aplicativo foi verificado. Nada no relógio muda.</string>
+    <string name="unpair_check_support">Verificar suporte ao relógio</string>
+    <string name="unpair_support_observed">Este relógio executa a versão verificada</string>
+    <string name="unpair_unsupported">Este relógio não tem a versão verificada</string>
+    <string name="phone_transfer_unsupported">O Wear OS 3.5 não pode ser transferido para um novo celular e manter seus dados.</string>
+    <string name="unpair_check_interrupted">A conexão do relógio mudou durante a verificação. Verifique novamente quando estiver estável.</string>
+    <string name="unpair_check_timed_out">O relógio não informou a versão do serviço a tempo. Tente novamente mais tarde.</string>
+    <string name="unpair_check_version_unavailable">Não consegui ler a versão do serviço do relógio. Tente novamente mais tarde.</string>
+    <string name="phone_transfer_step_transfer">Terminar no relógio e no novo celular</string>
+    <string name="phone_transfer_step_transfer_body">Assim que abrir, termine tudo no relógio e no novo celular, incluindo a confirmação do código de emparelhamento. Depois, verifique se o relógio está novamente no mostrador e se o novo celular continua conectado, com a sincronização de saúde retomada.</string>
+    <string name="watch_transfer_action">Transferência aberta no relógio</string>
+    <string name="watch_transfer_opened">A transferência foi iniciada no relógio. Conclua tudo no relógio e no novo celular.</string>
+    <string name="phone_transfer_step_clear">Por fim, limpe o pareamento neste celular</string>
+    <string name="phone_transfer_step_clear_body">Quando o relógio encerra a associação, este celular para de se reconectar, mas o registro de Bluetooth pode permanecer. Apague-o aqui. Nada será enviado ao relógio.</string>
+    <string name="phone_transfer_clear_action">Limpar a conexão deste celular</string>
+    <string name="phone_transfer_clear_linked">O relógio ainda está conectado a esse celular, então a transferência pode não estar concluída. Você pode limpar isso assim que a conexão terminar.</string>
+    <string name="phone_transfer_association_ended">O relógio encerrou sua associação com esse celular. Você pode limpar a conexão agora.</string>
+    <string name="phone_transfer_clear_confirm_offline">O relógio não está conectado a este celular e nada será enviado a ele. Se continuar, este celular deixará de se reconectar e removerá o pareamento Bluetooth e a associação. Os registros de saúde do celular serão mantidos.\n\nVerifique se o pareamento do relógio com o novo celular foi totalmente concluído. Caso contrário, a transferência poderá falhar.</string>
+    <string name="phone_transfer_clear_confirm_ended">O relógio encerrou sua associação com este celular. Continuará a parar a reconexão e removerá o emparelhamento e a associação do Bluetooth deste celular. Nada será enviado para o relógio, e os registros de saúde no celular permanecerão.</string>
+    <string name="phone_transfer_cleared">A conexão deste celular foi cancelada.</string>
+    <string name="phone_transfer_clear_refused">A conexão deste celular não foi limpa. O relógio pode ter se reconectado; tente novamente mais tarde.</string>
+    <string name="unpair_local_cleanup_failed">A limpeza local não foi concluída. Abra as configurações de Bluetooth do sistema, despareie este relógio e verifique-o antes de parear novamente.</string>
+</resources>

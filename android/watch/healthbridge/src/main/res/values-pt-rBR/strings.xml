@@ -1,0 +1,47 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- ISO dates need literal hyphens, not typographic range dashes. -->
+    <string name="app_name">Local Bridge</string>
+    <string name="bridge_enable">Permitir leitura pelo celular</string>
+    <string name="bridge_enable_summary">Dados de saúde por Bluetooth</string>
+    <string name="bridge_permission">Permitir Bluetooth</string>
+    <string name="bridge_explanation">O celular pareado pode ler os registros de saúde em segundo plano apenas por Bluetooth. Não é necessário abrir esta página todos os dias. A busca do relógio funciona com ou sem esta opção. O app não faz login nem se conecta à nuvem de nenhum fabricante.</string>
+    <string name="bridge_root_enable">Ler treinos completos (root)</string>
+    <string name="bridge_root_off">Requer acesso root</string>
+    <string name="bridge_root_requesting">Confirme no Magisk…</string>
+    <string name="bridge_root_granted">Ativado. Sincronize pelo celular.</string>
+    <string name="bridge_root_denied">Acesso root negado</string>
+    <string name="bridge_root_explanation">Também lê treinos, rotas de GPS e detalhes de cada ponto. Ao ativar, autorize a solicitação do Magisk. Uma cópia temporária do banco de dados é criada na pasta privada do app e excluída após a leitura. Os registros originais dos treinos não são alterados. Desativar a opção não afeta a leitura normal dos dados de saúde.</string>
+    <string name="export_open">Exportar saúde em JSON</string>
+    <string name="export_intro">O arquivo é salvo em Download/TicBox e nunca é enviado à internet. Ele contém valores de saúde, IDs de registros e horários. Os pontos detalhados dos treinos incluem também localizações de GPS e ficam desativados por padrão. Verifique a privacidade das rotas antes de compartilhar. Primeiro, ative as fontes com acesso root na página anterior.</string>
+    <string name="export_sources">Fontes</string>
+    <string name="export_table_point">Medições (POINT)</string>
+    <string name="export_table_session">Sessões (SESSION)</string>
+    <string name="export_table_sport">Resumos dos treinos (SPORT)</string>
+    <string name="export_table_fitness_record">Treinos completos (root RECORD)</string>
+    <string name="export_table_fitness_point">Pontos do treino e GPS (root POINT)</string>
+    <string name="export_types">IDs de tipo</string>
+    <string name="export_types_all">Tudo</string>
+    <string name="export_point_types">Oxigênio sanguíneo 28, fases do sono 2</string>
+    <string name="export_session_types">Dormir 100</string>
+    <string name="export_sport_types">Usa seus próprios IDs de treino</string>
+    <string name="export_sleep_oxygen_preset">Usar a predefinição de exemplo de sono e oxigênio</string>
+    <string name="export_range">Intervalo de tempo</string>
+    <string name="export_from">De</string>
+    <string name="export_to">Até</string>
+    <string name="export_range_any">Qualquer</string>
+    <string name="export_range_note" tools:ignore="TypographyDashes">Insira uma data, uma data e hora ou milissegundos da era, como 2026-11-03 ou 2026-11-03 08:30. As horas utilizam o fuso horário do relógio. A data de fim inclui todo o dia.</string>
+    <string name="export_options">Opções</string>
+    <string name="export_maximum">Linhas por fonte</string>
+    <string name="export_maximum_range">1 a 5000</string>
+    <string name="export_redact">Anonimizar os IDs de conta e dispositivo</string>
+    <string name="export_redact_summary">Consistente dentro desta exportação</string>
+    <string name="export_notes">As linhas são lidas na ordem do cursor de origem, então não são necessariamente as mais recentes. A cancelação, os limites de linhas e as consultas rejeitadas são registrados no status do arquivo. Você pode desativar o Wi-Fi e o Bluetooth primeiro e baixar o arquivo apenas via USB.</string>
+    <string name="export_start">Exportar</string>
+    <string name="export_cancel">Cancelar</string>
+    <string name="export_invalid_selection" tools:ignore="TypographyDashes">Selecione pelo menos uma fonte e verifique os IDs de tipo, datas e contagem de linhas. As datas têm a forma de 2026-11-03 e os horários são como 2026-11-03 08:30. O início não pode ser depois do fim.</string>
+    <string name="export_running">Exportando… Cancelar mantém o que foi lido.</string>
+    <string name="export_progress">%1$s\nVerificados: %2$d\nExportados: %3$d</string>
+    <string name="export_done">Linhas salvas: %1$d\nStatus: %2$s\nrunId: %3$s\nLocal: %4$s</string>
+    <string name="export_failed">Exporte falhou: %1$s. As descargas anteriores são mantidas.</string>
+    <string name="export_busy">A última exportação ainda está sendo concluída. Tente novamente em breve.</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="find_watch_title">Encontre relógio</string>
+    <string name="find_watch_preparing">Começando o toque de chamada e a vibração…</string>
+    <string name="find_watch_ringing">Seu celular está procurando esse relógio. O toque de chamada está tocando.</string>
+    <string name="find_watch_vibrating">Seu celular está procurando esse relógio. Ele está vibrando, mas o toque pode não estar disponível.</string>
+    <string name="find_watch_failed">O toque e a vibração não começaram. Você pode fechar esta página.</string>
+    <string name="find_watch_invalid_request">Este pedido de busca está incompleto. Tente novamente no seu celular.</string>
+    <string name="find_watch_stop">Pare</string>
+</resources>
