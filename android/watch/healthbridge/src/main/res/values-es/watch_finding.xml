@@ -1,0 +1,9 @@
+<resources>
+    <string name="find_watch_title">Encuentra reloj</string>
+    <string name="find_watch_preparing">Comienza el tono de llamada y la vibración…</string>
+    <string name="find_watch_ringing">Su teléfono está buscando este reloj. El tono de llamada está sonando.</string>
+    <string name="find_watch_vibrating">Su teléfono está buscando este reloj. Está vibrando, pero el tono de llamada podría no estar disponible.</string>
+    <string name="find_watch_failed">El tono de llamada y la vibración no pudieron iniciarse. Puede cerrar esta página.</string>
+    <string name="find_watch_invalid_request">Esta solicitud de búsqueda está incompleta. Intenta nuevamente desde tu teléfono.</string>
+    <string name="find_watch_stop">Detén</string>
+</resources>

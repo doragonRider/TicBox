@@ -1,0 +1,4 @@
+<resources>
+    <string name="pairing_existing_bond_notice">Al volver a vincular el reloj, se elimina del teléfono la vinculación Bluetooth anterior. Si se abren los ajustes de Bluetooth, desvincula el reloj seleccionado y vuelve aquí. Se conservarán los registros de salud guardados en el teléfono.</string>
+    <string name="pairing_phase_clearing_old_bond">Eliminando la vinculación Bluetooth anterior. Si se abren los ajustes del sistema, desvincula este reloj y vuelve aquí.</string>
+</resources>

@@ -1,0 +1,47 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- ISO dates need literal hyphens, not typographic range dashes. -->
+    <string name="app_name">Local Bridge</string>
+    <string name="bridge_enable">Permitir la lectura desde el teléfono</string>
+    <string name="bridge_enable_summary">Datos de salud por Bluetooth</string>
+    <string name="bridge_permission">Permitir Bluetooth</string>
+    <string name="bridge_explanation">El teléfono vinculado puede leer los registros de salud en segundo plano solo por Bluetooth. No hace falta abrir esta página a diario. Puedes buscar el reloj con o sin esta opción. La aplicación no inicia sesión ni se conecta a la nube de ningún fabricante.</string>
+    <string name="bridge_root_enable">Leer entrenamientos completos (root)</string>
+    <string name="bridge_root_off">Requiere acceso root</string>
+    <string name="bridge_root_requesting">Confirma en Magisk…</string>
+    <string name="bridge_root_granted">Activado. Sincroniza desde el teléfono.</string>
+    <string name="bridge_root_denied">Acceso root denegado</string>
+    <string name="bridge_root_explanation">También lee entrenamientos, rutas GPS y detalles de cada punto. Al activarlo, concede el permiso en Magisk. Se crea una copia temporal de la base de datos en la carpeta privada de la aplicación y se elimina tras la lectura. No se modifican los registros originales. Desactivarlo no afecta a la lectura habitual de los datos de salud.</string>
+    <string name="export_open">Exportar JSON de salud</string>
+    <string name="export_intro">Se guarda en Download/TicBox y nunca se sube a internet. El archivo contiene valores de salud, ID de registros y horas. Los puntos detallados de los entrenamientos también incluyen ubicaciones GPS y están desactivados de forma predeterminada. Revisa la privacidad de las rutas antes de compartir. Primero activa las fuentes con acceso root en la página anterior.</string>
+    <string name="export_sources">Fuentes</string>
+    <string name="export_table_point">Mediciones (POINT)</string>
+    <string name="export_table_session">Sesiones (SESSION)</string>
+    <string name="export_table_sport">Resúmenes de entrenamientos (SPORT)</string>
+    <string name="export_table_fitness_record">Entrenamientos completos (root RECORD)</string>
+    <string name="export_table_fitness_point">Puntos del entrenamiento y GPS (root POINT)</string>
+    <string name="export_types">ID de tipo</string>
+    <string name="export_types_all">Todos</string>
+    <string name="export_point_types">Oxígeno en la sangre: 28, etapas del sueño: 2</string>
+    <string name="export_session_types">Dormir 100</string>
+    <string name="export_sport_types">Utiliza sus propios IDs de entrenamiento</string>
+    <string name="export_sleep_oxygen_preset">Usar el ajuste de ejemplo de sueño y oxígeno</string>
+    <string name="export_range">Rango de tiempo</string>
+    <string name="export_from">Desde</string>
+    <string name="export_to">Hasta</string>
+    <string name="export_range_any">Cualquier</string>
+    <string name="export_range_note" tools:ignore="TypographyDashes">Introduce una fecha, una fecha y hora, o milisegundos de epoch, como 2026-11-03 o 2026-11-03 08:30. Las horas se calculan según el huso horario del reloj. La fecha de finalización incluye todo el día.</string>
+    <string name="export_options">Opciones</string>
+    <string name="export_maximum">Filas por fuente</string>
+    <string name="export_maximum_range">1 a 5000</string>
+    <string name="export_redact">Anonimizar los IDs de cuenta y dispositivo</string>
+    <string name="export_redact_summary">Consistente dentro de esta exportación</string>
+    <string name="export_notes">Las filas se leen en orden del cursor de origen, por lo que no necesariamente son las más recientes. La eliminación de filas, los límites de filas y las consultas rechazadas se registran en el estado del archivo. Puede desactivar el Wi-Fi y el Bluetooth primero y obtener el archivo únicamente por USB.</string>
+    <string name="export_start">Exportar</string>
+    <string name="export_cancel">Cancelar</string>
+    <string name="export_invalid_selection" tools:ignore="TypographyDashes">Elige al menos una fuente y verifica los IDs de tipo, las fechas y el número de filas. Las fechas son de la forma 2026-11-03 y las horas son como 2026-11-03 08:30. El inicio no puede ser después del final.</string>
+    <string name="export_running">Exportando… Cancelar mantiene lo que se ha leído.</string>
+    <string name="export_progress">%1$s\nComprobados: %2$d\nExportados: %3$d</string>
+    <string name="export_done">Filas guardadas: %1$d\nEstado: %2$s\nrunId: %3$s\nUbicación: %4$s</string>
+    <string name="export_failed">Exportación fallida: %1$s. Las descargas anteriores se conservan.</string>
+    <string name="export_busy">La última exportación todavía está finalizando. Intenta de nuevo en breve.</string>
+</resources>

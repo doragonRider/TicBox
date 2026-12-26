@@ -1,0 +1,9 @@
+<resources>
+    <string name="setup_checkin_option_title">Intentar registrar el dispositivo en Google (opcional)</string>
+    <string name="setup_checkin_option_body">Este paso se omite de forma predeterminada. La comprobación puede usar la conexión a Internet del reloj para registrar el dispositivo en Google. Puedes omitirla en cualquier momento y continuar con la configuración local.</string>
+    <string name="setup_checkin_action_title">Registro del dispositivo en Google</string>
+    <string name="setup_checkin_step">Registro del dispositivo en Google</string>
+    <string name="setup_checkin_wait_body">Comprobando el estado de registro del dispositivo de Google del reloj. Puede saltar esta comprobación ahora sin esperar una respuesta.</string>
+    <string name="setup_checkin_failed_body">No se ha confirmado el registro del dispositivo de Google. Intente volver a intentar, o omita este proceso y continúe con la configuración local.</string>
+    <string name="setup_checkin_skip">Omitir esta comprobación</string>
+</resources>
