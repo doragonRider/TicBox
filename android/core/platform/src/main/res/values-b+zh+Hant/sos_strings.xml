@@ -1,0 +1,10 @@
+<resources>
+    <string name="sos_assistance_channel">SOS 緊急聯絡人援助</string>
+    <string name="sos_assistance_title">SOS 緊急聯絡人援助已啟動</string>
+    <string name="sos_assistance_text">正在向緊急聯絡人傳送求助簡訊。可隨時停止。</string>
+    <string name="sos_assistance_stop">停止</string>
+    <string name="sos_assistance_initial">我的 TicWatch 已觸發緊急求助。我可能需要協助，請聯絡我。</string>
+    <string name="sos_assistance_location">TicWatch 緊急求助：我的位置已更新。</string>
+    <string name="sos_assistance_finished">TicWatch 緊急聯絡人援助已達 24 小時上限並結束。</string>
+    <string name="sos_assistance_battery">手機電量：%1$d%%。</string>
+</resources>

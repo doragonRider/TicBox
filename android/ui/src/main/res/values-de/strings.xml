@@ -451,7 +451,7 @@
     <string name="diagnostics_sync_timing_note">„Checkpoint“ lädt den Fortsetzungspunkt; eingerückte Stufen sind Teile von „Open“ oder „Read“ („Watch“ ist die Arbeit der Uhr an den Seiten, „Queued“ sind Anfragen, die warten, während die Uhr die nächsten Zeilen vorausliest, „Transfer“ sind Bluetooth und das Parsen auf diesem Telefon); „Read“, „Save“ und „Ack“ werden über ihre Läufe summiert.</string>
     <string name="diagnostics_sync_started">Gestartet</string>
     <string name="diagnostics_sync_total">Gesamt</string>
-    <string name="diagnostics_sync_timing_empty">Seit dem Start der App wurde keine Synchronisation abgeschlossen.</string>
+    <string name="diagnostics_sync_timing_empty">Seit App-Start wurde keine Synchronisation abgeschlossen.</string>
     <string name="diagnostics_millis">%1$s ms</string>
     <string name="diagnostics_unknown">Unbekannt</string>
     <string name="diagnostics_stored_data">Gespeicherte Daten</string>
@@ -487,7 +487,7 @@
         <item quantity="other">%1$d Messwerte</item>
     </plurals>
     <plurals name="health_days_recorded">
-        <item quantity="one">%1$d von %2$d Tag aufgezeichnet</item>
+        <item quantity="one">%1$d von %2$d Tagen aufgezeichnet</item>
         <item quantity="other">%1$d von %2$d Tagen aufgezeichnet</item>
     </plurals>
     <plurals name="steps_to_go">

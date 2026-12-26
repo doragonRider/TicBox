@@ -1,0 +1,10 @@
+<resources>
+    <string name="sos_assistance_channel">SOS contact assistance</string>
+    <string name="sos_assistance_title">SOS contact assistance active</string>
+    <string name="sos_assistance_text">Emergency-contact SMS assistance is running. You can stop at any time.</string>
+    <string name="sos_assistance_stop">Stop</string>
+    <string name="sos_assistance_initial">My TicWatch has triggered an emergency alert. I may need help. Please contact me.</string>
+    <string name="sos_assistance_location">TicWatch emergency alert: my location has updated.</string>
+    <string name="sos_assistance_finished">TicWatch emergency-contact assistance has reached its 24-hour limit and ended.</string>
+    <string name="sos_assistance_battery">Phone battery: %1$d%%.</string>
+</resources>

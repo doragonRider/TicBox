@@ -37,6 +37,14 @@ class LocaleHostTest {
     }
 
     @Test
+    @Config(qualifiers = "de-rDE")
+    fun germanWeekWithOneRecordedDayUsesPluralForThePeriod() {
+        val resources = RuntimeEnvironment.getApplication().resources
+        val days = dev.ticbox.companion.ui.R.plurals.health_days_recorded
+        assertEquals("1 von 7 Tagen aufgezeichnet", resources.getQuantityString(days, 1, 1, 7))
+    }
+
+    @Test
     @Config(qualifiers = "zh-rCN")
     fun simplifiedChineseIsUsedForAppAndLibraryText() {
         assertEquals("健康", text(healthTab))

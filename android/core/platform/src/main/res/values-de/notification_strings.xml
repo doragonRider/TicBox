@@ -2,7 +2,6 @@
 <resources>
     <string name="watch_notification_listener">TicBox-Benachrichtigungssynchronisation</string>
     <string name="service_channel_name">Uhrenverbindung</string>
-    <string name="service_title" translatable="false">TicBox</string>
     <string name="service_waiting_bluetooth">Warten auf Bluetooth</string>
     <string name="service_permission_required">Bluetooth-Berechtigung erforderlich</string>
     <string name="service_pairing_attention">Die Uhrenkopplung erfordert Aufmerksamkeit</string>

@@ -166,6 +166,23 @@ class AndroidSosAssistanceTest {
         shadowOf(app).denyPermissions(Manifest.permission.SEND_SMS)
         assertFailsWith<SosPlatformFailure> { device.send(7, "+1234", SosSmsKind.INITIAL, null) }
     }
+    @Test
+    @Config(sdk = [35], qualifiers = "de-rDE")
+    fun germanNotificationsAndTextKeepMapCoordinatesLocaleIndependent() {
+        val service = Robolectric.buildService(StubService::class.java).create().get()
+        val device = AndroidSosDevice(service)
+        device.foreground(true)
+        val notification = assertNotNull(shadowOf(service).lastForegroundNotification)
+        assertEquals("SOS-Hilfe per SMS aktiv", notification.extras.getString(Notification.EXTRA_TITLE))
+        assertEquals("Stopp", notification.actions.single().title.toString())
+        val fix = SosLocationSample(51.5, -0.1, now)
+        val initial = device.sosSmsText(SosSmsKind.INITIAL, fix, 12)
+        assertTrue(initial.contains("Akkustand des Telefons: 12 %."))
+        assertTrue(initial.endsWith("https://maps.google.com/?q=@51.500000,-0.100000"))
+        assertEquals("TicWatch SOS: Mein Standort wurde aktualisiert.", device.sosSmsText(SosSmsKind.LOCATION, null, 12))
+        assertTrue(device.sosSmsText(SosSmsKind.FINISHED, null, null).contains("24 Stunden"))
+    }
+
     @Test fun foregroundNotificationOwnsOnlyItsAlertAndOffersExplicitStop() {
         val app = RuntimeEnvironment.getApplication()
         val notifications = app.getSystemService(NotificationManager::class.java)

@@ -137,16 +137,16 @@ internal class AndroidSosDevice(private val service: Service) : SosAssistanceDev
     override fun foreground(active: Boolean, location: Boolean) {
         if (!active) { service.stopForeground(Service.STOP_FOREGROUND_REMOVE); service.stopSelf(); return }
         val manager = service.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, if (chinese()) "SOS 紧急联系人援助" else "SOS contact assistance", NotificationManager.IMPORTANCE_LOW))
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, service.getString(R.string.sos_assistance_channel), NotificationManager.IMPORTANCE_LOW))
         val stop = PendingIntent.getService(service, 0, Intent(service, SosAssistanceService::class.java).setAction(SosAssistanceService.ACTION_STOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = Notification.Builder(service, CHANNEL)
             .setSmallIcon(R.drawable.ic_backend_watch)
-            .setContentTitle(if (chinese()) "SOS 紧急联系人援助已启动" else "SOS contact assistance active")
-            .setContentText(if (chinese()) "紧急联系人短信援助正在运行。可随时停止。" else "Emergency-contact SMS assistance is running. You can stop at any time.")
+            .setContentTitle(service.getString(R.string.sos_assistance_title))
+            .setContentText(service.getString(R.string.sos_assistance_text))
             .setCategory(Notification.CATEGORY_SERVICE).setOnlyAlertOnce(true).setOngoing(true)
             .setVisibility(Notification.VISIBILITY_SECRET)
-            .addAction(Notification.Action.Builder(null, if (chinese()) "停止" else "Stop", stop).build()).build()
+            .addAction(Notification.Action.Builder(null, service.getString(R.string.sos_assistance_stop), stop).build()).build()
         service.startForeground(NOTIFICATION, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or
             if (location) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0)
     }
@@ -155,22 +155,22 @@ internal class AndroidSosDevice(private val service: Service) : SosAssistanceDev
         val level = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
         return level.takeIf { !battery.isCharging && it in 0..19 }
     }
-    private fun chinese() = service.resources.configuration.locales[0]?.language == "zh"
     internal fun sosSmsText(kind: SosSmsKind, location: SosLocationSample?, lowBattery: Int?): String {
-        val text = if (chinese()) when (kind) {
-            SosSmsKind.INITIAL -> "我的 TicWatch 已触发紧急求助。我可能需要帮助，请联系我。"
-            SosSmsKind.LOCATION -> "TicWatch 紧急求助：我的位置已更新。"
-            SosSmsKind.FINISHED -> "TicWatch 紧急联系人援助已达到 24 小时上限并结束。"
-        } else when (kind) {
-            SosSmsKind.INITIAL -> "My TicWatch has triggered an emergency alert. I may need help. Please contact me."
-            SosSmsKind.LOCATION -> "TicWatch emergency alert: my location has updated."
-            SosSmsKind.FINISHED -> "TicWatch emergency-contact assistance has reached its 24-hour limit and ended."
+        val message = when (kind) {
+            SosSmsKind.INITIAL -> R.string.sos_assistance_initial
+            SosSmsKind.LOCATION -> R.string.sos_assistance_location
+            SosSmsKind.FINISHED -> R.string.sos_assistance_finished
         }
-        val battery = if (kind == SosSmsKind.INITIAL && lowBattery != null) {
-            if (chinese()) " 手机电量：$lowBattery%。" else " Phone battery: $lowBattery%."
-        } else ""
-        val map = location?.let { String.format(Locale.US, " https://maps.google.com/?q=@%.6f,%.6f", it.latitude, it.longitude) }.orEmpty()
-        return text + battery + map
+        return buildString {
+            append(service.getString(message))
+            if (kind == SosSmsKind.INITIAL && lowBattery != null) {
+                append(' ').append(service.getString(R.string.sos_assistance_battery, lowBattery))
+            }
+            // A localized decimal comma would change the coordinates in the map link.
+            location?.let {
+                append(String.format(Locale.US, " https://maps.google.com/?q=@%.6f,%.6f", it.latitude, it.longitude))
+            }
+        }
     }
     private companion object { const val CHANNEL = "sos_assistance"; const val NOTIFICATION = 109 }
 }
