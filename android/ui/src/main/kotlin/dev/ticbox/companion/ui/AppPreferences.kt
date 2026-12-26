@@ -39,6 +39,7 @@ enum class AppLanguage(
     ENGLISH("en", R.string.language_english, "en-US", R.string.preferences_language_en),
     GERMAN("de", R.string.language_german, "de-DE"),
     JAPANESE("ja", R.string.language_japanese, "ja-JP"),
+    FRENCH("fr", R.string.language_french, "fr-FR"),
     SIMPLIFIED_CHINESE("zh-Hans", R.string.language_simplified_chinese, "zh-CN"),
     TRADITIONAL_CHINESE("zh-Hant", R.string.language_traditional_chinese, "zh-TW");
 

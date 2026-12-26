@@ -1,0 +1,9 @@
+<resources>
+    <string name="setup_checkin_option_title">Essayer d’enregistrer l’appareil auprès de Google (facultatif)</string>
+    <string name="setup_checkin_option_body">Cette étape est ignorée par défaut. La vérification peut utiliser la connexion Internet de la montre pour enregistrer l’appareil auprès de Google. Vous pouvez l’ignorer à tout moment et poursuivre la configuration locale.</string>
+    <string name="setup_checkin_action_title">Enregistrement de l’appareil auprès de Google</string>
+    <string name="setup_checkin_step">Enregistrement de l’appareil auprès de Google</string>
+    <string name="setup_checkin_wait_body">Vérifiant l’état de registration du appareil Google de la montre. Vous pouvez ignorer cette vérification maintenant sans attendre une réponse.</string>
+    <string name="setup_checkin_failed_body">Le vérification du appareil Google n’a pas été confirmée. Réessayer, ou ignorer cette vérification et continuer la configuration locale.</string>
+    <string name="setup_checkin_skip">Ignorer cette vérification</string>
+</resources>

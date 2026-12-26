@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demo_watch_name">Démonstration montre</string>
+    <string name="demo_watch_model">TicWatch Pro 5 Enduro (démonstration)</string>
+    <string name="demo_face_essential">Essential</string>
+    <string name="demo_face_sport">Sport</string>
+    <string name="demo_face_daylight">Daylight</string>
+    <string name="demo_face_field">Field</string>
+    <string name="demo_media_app">Exemple de joueur</string>
+    <string name="demo_media_title">Période de promenade du matin</string>
+    <string name="demo_media_artist">Artiste de exemple</string>
+    <string name="demo_app_weather">Météo</string>
+    <string name="demo_app_timer">Temps réglé</string>
+    <string name="demo_app_compass">Compas</string>
+    <string name="demo_face_photo">Photo</string>
+    <string name="demo_account_nickname">Utilisateur de démonstration</string>
+    <string name="demo_audio_earpiece">Bouchon de casque</string>
+    <string name="demo_audio_speaker">Microphone</string>
+    <string name="demo_sos_contact">Sam Rivera</string>
+</resources>

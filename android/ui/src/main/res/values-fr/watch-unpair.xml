@@ -1,0 +1,29 @@
+<resources>
+    <string name="phone_transfer_title">Changer le téléphone associé</string>
+    <string name="phone_transfer_intro">La transférence se fait sur la montre et le nouveau téléphone. Ce téléphone ne fait que l’activer, et à la fin, efface son propre registre.</string>
+    <string name="phone_transfer_warning">Avant la fin de l’appairage avec le nouveau téléphone, ne dissociez pas la montre de ce téléphone et ne la supprimez pas de ses paramètres Bluetooth. Cela pourrait faire échouer le transfert ou laisser une entrée Bluetooth sur ce téléphone.</string>
+    <string name="phone_transfer_disconnected">La montre n’est pas connectée. Pour les étapes 1 et 2, connectez-la à ce téléphone.</string>
+    <string name="phone_transfer_step_check">Vérifiez d’abord votre montre</string>
+    <string name="phone_transfer_step_check_body">Lire la version de service de la montre et la comparer avec la version sur laquelle cette application a été vérifiée. Rien ne change sur la montre.</string>
+    <string name="unpair_check_support">Vérifier le support de la montre</string>
+    <string name="unpair_support_observed">Cette montre utilise la version vérifiée</string>
+    <string name="unpair_unsupported">Cette montre ne fonctionne pas avec la version vérifiée</string>
+    <string name="phone_transfer_unsupported">Wear OS 3.5 ne peut pas être transféré sur un nouveau téléphone et conserver ses données.</string>
+    <string name="unpair_check_interrupted">La connexion de la montre a changé pendant le contrôle. Vérifiez à nouveau une fois que cela est stable.</string>
+    <string name="unpair_check_timed_out">La montre n’a pas indiqué sa version de service à temps. Réessayez plus tard.</string>
+    <string name="unpair_check_version_unavailable">Je n’ai pas pu lire la version de service de la montre. Réessayez plus tard.</string>
+    <string name="phone_transfer_step_transfer">Terminer sur la montre et le nouveau téléphone</string>
+    <string name="phone_transfer_step_transfer_body">Une fois la page ouverte, terminez les étapes sur la montre et le nouveau téléphone, y compris la confirmation du code d’appairage. Vérifiez ensuite que le cadran réapparaît, que le nouveau téléphone reste connecté et que la synchronisation des données de santé reprend.</string>
+    <string name="watch_transfer_action">Ouvrir la transfert sur la montre</string>
+    <string name="watch_transfer_opened">La transfert a été ouvert sur la montre. Termine tout cela sur la montre et sur le nouveau téléphone.</string>
+    <string name="phone_transfer_step_clear">Enfin, effacez l’appairage sur ce téléphone</string>
+    <string name="phone_transfer_step_clear_body">Lorsque la montre met fin à l’association, ce téléphone cesse de se reconnecter. L’appairage Bluetooth peut subsister. Effacez-le ici. Rien ne sera envoyé à la montre.</string>
+    <string name="phone_transfer_clear_action">Supprimer le paramétrage de ce téléphone</string>
+    <string name="phone_transfer_clear_linked">La montre est toujours connectée à ce téléphone. Le transfert est peut-être encore en cours. Vous pourrez effacer l’appairage à la fin de cette connexion.</string>
+    <string name="phone_transfer_association_ended">La montre a terminé son association avec ce téléphone. Vous pouvez effacer sa mise en correspondance maintenant.</string>
+    <string name="phone_transfer_clear_confirm_offline">La montre n’est pas connectée à ce téléphone. Rien ne lui sera envoyé. Si vous continuez, ce téléphone cessera de se reconnecter et supprimera l’appairage Bluetooth et l’association. Les données de santé du téléphone seront conservées.\n\nVérifiez que l’appairage avec le nouveau téléphone est entièrement terminé, sinon le transfert risque d’échouer.</string>
+    <string name="phone_transfer_clear_confirm_ended">La montre a terminé sa relation avec ce téléphone. La poursuite de l’opération arrête la reconnexion et supprime le paramétrage Bluetooth et l’association de ce téléphone. Rien n’est envoyé à la montre, et les données de santé sur ce téléphone restent intactes.</string>
+    <string name="phone_transfer_cleared">L’association de ce téléphone a été annulée.</string>
+    <string name="phone_transfer_clear_refused">L’authentification de cet téléphone n’a pas été annulée. La montre pourrait avoir reconnecté ; réessayez plus tard.</string>
+    <string name="unpair_local_cleanup_failed">Le nettoyage local n’a pas abouti. Dans les paramètres Bluetooth du système, dissociez cette montre, puis vérifiez-la avant de l’associer à nouveau.</string>
+</resources>

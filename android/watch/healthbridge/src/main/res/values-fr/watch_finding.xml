@@ -1,0 +1,9 @@
+<resources>
+    <string name="find_watch_title">Trouver la montre</string>
+    <string name="find_watch_preparing">Démarrage du son de notification et des vibrations…</string>
+    <string name="find_watch_ringing">Votre téléphone cherche cette montre. Le son de vibration est en train de jouer.</string>
+    <string name="find_watch_vibrating">Votre téléphone cherche cette montre. Elle vibre, mais le son de notification pourrait ne pas être disponible.</string>
+    <string name="find_watch_failed">Le son de notification et les vibrations ne fonctionnent pas. Vous pouvez fermer cette page.</string>
+    <string name="find_watch_invalid_request">Cette demande de recherche est incomplète. Réessayez sur votre téléphone.</string>
+    <string name="find_watch_stop">Arrêtez</string>
+</resources>

@@ -1,0 +1,47 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- ISO dates need literal hyphens, not typographic range dashes. -->
+    <string name="app_name">Local Bridge</string>
+    <string name="bridge_enable">Autoriser la lecture par le téléphone</string>
+    <string name="bridge_enable_summary">Données de santé via Bluetooth</string>
+    <string name="bridge_permission">Autoriser le Bluetooth</string>
+    <string name="bridge_explanation">Votre téléphone associé peut lire les données de santé en arrière-plan, uniquement via Bluetooth. Inutile d’ouvrir cette page chaque jour. La recherche de la montre fonctionne dans les deux cas. Cette application ne se connecte à aucun compte ni à aucun cloud de fabricant.</string>
+    <string name="bridge_root_enable">Lire les entraînements complets (root)</string>
+    <string name="bridge_root_off">Accès root requis</string>
+    <string name="bridge_root_requesting">Confirmez dans Magisk…</string>
+    <string name="bridge_root_granted">Activé. Lancez la synchronisation depuis le téléphone.</string>
+    <string name="bridge_root_denied">Accès root non accordé</string>
+    <string name="bridge_root_explanation">Lit aussi les entraînements, les tracés GPS et le détail de chaque point. À l’activation, accordez l’autorisation dans Magisk. Une copie temporaire de la base de données est créée dans le dossier privé de l’application et supprimée après lecture. Les entraînements d’origine restent intacts. La désactivation n’affecte pas la lecture habituelle des données de santé.</string>
+    <string name="export_open">Exporter le JSON de santé</string>
+    <string name="export_intro">Le fichier est enregistré dans Download/TicBox, jamais envoyé en ligne. Il contient des mesures de santé, des identifiants d’enregistrements et des horodatages. Les points détaillés des entraînements, désactivés par défaut, incluent aussi des positions GPS. Vérifiez la confidentialité des trajets avant tout partage. Activez d’abord les sources root sur la page précédente.</string>
+    <string name="export_sources">Sources</string>
+    <string name="export_table_point">Mesures (POINT)</string>
+    <string name="export_table_session">Sessions (SESSION)</string>
+    <string name="export_table_sport">Résumés d’entraînement (SPORT)</string>
+    <string name="export_table_fitness_record">Entraînements complets (root RECORD)</string>
+    <string name="export_table_fitness_point">Points d’entraînement et GPS (root POINT)</string>
+    <string name="export_types">Identifiants de type</string>
+    <string name="export_types_all">Tout</string>
+    <string name="export_point_types">Oxygène sanguin 28, états de sommeil 2</string>
+    <string name="export_session_types">Sommeil 100</string>
+    <string name="export_sport_types">Utilise ses propres IDs d’entraînement</string>
+    <string name="export_sleep_oxygen_preset">Utiliser le préréglage sommeil et oxygène</string>
+    <string name="export_range">Plage de temps</string>
+    <string name="export_from">Du</string>
+    <string name="export_to">Au</string>
+    <string name="export_range_any">N’importe quel</string>
+    <string name="export_range_note" tools:ignore="TypographyDashes">Entrez une date, une date et heure, ou des millisecondes de l’époque, comme 2026-11-03 ou 2026-11-03 08:30. Les horaires utilisent la zone horaire de la montre. Une date de fin inclut toute la journée.</string>
+    <string name="export_options">Options</string>
+    <string name="export_maximum">Nombres de lignes par source</string>
+    <string name="export_maximum_range">1 à 5000</string>
+    <string name="export_redact">Anonymiser les identifiants d’account et de appareil</string>
+    <string name="export_redact_summary">Consistant dans cette export</string>
+    <string name="export_notes">Les lignes sont lues dans l’ordre du curseur source, donc elles ne sont pas nécessairement les plus récentes. Les suppressions, les limites de lignes et les requêtes rejetées sont enregistrés dans le statut du fichier. Vous pouvez d’abord désactiver le Wi-Fi et le Bluetooth, puis télécharger le fichier uniquement par USB.</string>
+    <string name="export_start">Exporter</string>
+    <string name="export_cancel">Annuler</string>
+    <string name="export_invalid_selection" tools:ignore="TypographyDashes">Choisissez au moins une source, et vérifiez les IDs de type, les dates et le nombre de lignes. Les dates ont l’air de 2026-11-03 et les heures de 2026-11-03 08:30. Le début ne peut pas être après la fin.</string>
+    <string name="export_running">Exporter… Annuler conserve ce qui a été lu.</string>
+    <string name="export_progress">%1$s\nVérifiés : %2$d\nExportés : %3$d</string>
+    <string name="export_done">Lignes enregistrées : %1$d\nÉtat : %2$s\nrunId : %3$s\nEmplacement : %4$s</string>
+    <string name="export_failed">Échec de l’exportation : %1$s. Les téléchargements précédents sont conservés.</string>
+    <string name="export_busy">La dernière export est en cours de finalisation. Réessayez bientôt.</string>
+</resources>

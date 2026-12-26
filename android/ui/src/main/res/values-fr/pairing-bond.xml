@@ -1,0 +1,4 @@
+<resources>
+    <string name="pairing_existing_bond_notice">Un nouvel appairage supprime l’ancien appairage Bluetooth de cette montre sur votre téléphone. Si les paramètres Bluetooth s’ouvrent, dissociez la montre sélectionnée, puis revenez ici. Les données de santé enregistrées sur le téléphone sont conservées.</string>
+    <string name="pairing_phase_clearing_old_bond">Suppression de l’ancien appairage Bluetooth. Si les paramètres système s’ouvrent, dissociez cette montre et revenez ici.</string>
+</resources>

@@ -74,6 +74,13 @@ class LocaleHostTest {
     }
 
     @Test
+    @Config(qualifiers = "fr-rFR")
+    fun frenchIsUsedForAppAndLibraryText() {
+        assertEquals("Santé", text(healthTab))
+        assertEquals("Sélectionner une date", text(datePickerTitle))
+    }
+
+    @Test
     @Config(qualifiers = "zh-rCN")
     fun simplifiedChineseIsUsedForAppAndLibraryText() {
         assertEquals("健康", text(healthTab))

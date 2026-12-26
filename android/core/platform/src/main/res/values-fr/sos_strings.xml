@@ -1,0 +1,10 @@
+<resources>
+    <string name="sos_assistance_channel">SOS aux contacts d’urgence</string>
+    <string name="sos_assistance_title">Envoi de SMS SOS activé</string>
+    <string name="sos_assistance_text">Vos contacts d’urgence reçoivent des SMS. Vous pouvez arrêter l’envoi à tout moment.</string>
+    <string name="sos_assistance_stop">Arrêter</string>
+    <string name="sos_assistance_initial">Ma TicWatch a déclenché une alerte SOS. J’ai peut-être besoin d’aide. Merci de me contacter.</string>
+    <string name="sos_assistance_location">SOS TicWatch : ma position a été mise à jour.</string>
+    <string name="sos_assistance_finished">TicWatch : l’envoi de SMS SOS a pris fin après 24 heures.</string>
+    <string name="sos_assistance_battery">Batterie du téléphone : %1$d %%.</string>
+</resources>

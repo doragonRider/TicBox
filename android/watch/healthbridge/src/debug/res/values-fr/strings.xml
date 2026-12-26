@@ -1,0 +1,11 @@
+<resources>
+    <string name="sample_title">Vérification sanitaire locale</string>
+    <string name="sample_explanation">Les tests SESSION et SPORT utilisent le lecteur en arrière-plan et lisent au plus un enregistrement. Seuls l’état, les noms des colonnes, les types et les autorisations du fournisseur sont conservés sur la montre, sans mesure de santé ni identifiant. Une table vide et un refus d’autorisation sont signalés séparément. SPORT peut exiger une autorisation liée à la signature du fabricant. L’échantillon brut lit au maximum les 5 derniers enregistrements POINT. Le fichier contient les mesures de santé et les heures, sans wwid ni device_id. Rien n’est envoyé en ligne. Désactivez d’abord le Wi-Fi, le Bluetooth et les autres réseaux de la montre. Gardez uniquement la connexion USB.</string>
+    <string name="sample_offline">L’application de watch est éteinte</string>
+    <string name="sample_start">Lire jusqu’à 5 enregistrements bruts</string>
+    <string name="session_probe_start">Vérifier la lecture de la SESSION (seulement les métadonnées)</string>
+    <string name="sport_probe_start">Vérifier la source SPORT et les permissions (seulement les métadonnées)</string>
+    <string name="sample_running">Lire…</string>
+    <string name="sample_done">Lecture terminée : %1$d, état : %2$s. Fichier privé : files/%3$s</string>
+    <string name="sample_failed">Exemple non terminé : %1$s. Les diagnostics ne contiennent aucune valeur de santé.</string>
+</resources>
