@@ -129,6 +129,7 @@ interface WatchClient : AutoCloseable {
 | `network` | Flow15 代理状态 | LISTENING 是本机监听，ACTIVE 是代理握手完成 |
 | `history` | 本机收到的电量和步数观察 | 时间是手机接收时间 |
 | `localHealth` | 本地健康同步、取消、状态和变更日志 | 见[本地桥接协议](../spec/local-bridge.md) |
+| `healthConnect` | 向手机 Health Connect 导出选定类别 | 按本地档案和手表分别授权，见[导出和真机验证](health.md#8-health-connect) |
 | `healthRecords` | 原始行、结构化的点、睡眠、运动的查询 | 只读手机缓存，不联网；未采集过的来源返回 `SOURCE_UNAVAILABLE` |
 | `account`、`health` | Mobvoi 账号与健康云 | 见[账号与云](../spec/cloud.md) |
 | `google` | 账号复制、云同步设置、诊断设置 | 以 GMS 回调为准 |
@@ -152,7 +153,7 @@ interface WatchClient : AutoCloseable {
 |---|---|
 | 手表 | 手表示意图（屏幕内为当前表盘预览）、连接和电量、今日步数；表盘、通知；手表偏好（设备信息、应用、屏幕锁、健康监测、设置页）、查找、媒体、电话、紧急求助、连接、高级（工具箱） |
 | 健康 | 日期和同步状态、步数 / 心率 / 睡眠 / 血氧卡片、步数目标；运动记录；其他活动和身体指标；记录页和手表资料 |
-| 设置 | 隐私、Mobvoi 账号与云、Google 服务、语言、外观、连接通知、诊断 |
+| 设置 | 隐私、Mobvoi 账号与云、Google 服务、语言、外观、Health Connect、连接通知、诊断 |
 
 未配对时手表页显示欢迎页（添加手表 / 试用演示手表）。协议细节集中在“设置 → 诊断”，包括会话、协议版本、计数、恢复原因、健康同步各阶段的耗时，以及“收到的读数”和“已保存的健康记录”两个原始数据页。
 

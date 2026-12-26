@@ -183,6 +183,12 @@ After that, day-to-day use doesn't need wireless debugging, so you can turn it o
 
 To read everything again later, use Settings → Diagnostics → "Sync all health records now".
 
+### Optional Health Connect export
+
+Under **Settings → Health Connect**, choose the categories to share, turn on export, grant write access and tap “Synchronize now”. Export is off by default and configured separately for each watch. The first export includes the current watch's history already stored on this phone. Later watch syncs also trigger export.
+
+Workouts and GPS routes require full workout records from the watch, which need root access on the watch. Routes are off by default and require separate permission. Turning off export leaves previously exported data in place. Manage permissions and delete records in Health Connect.
+
 ## Everyday use
 
 - **Watch tab**: watch faces and notifications; under Manage: watch preferences (with Do Not Disturb sync, watch apps, screen lock and health monitoring), finding devices, media controls, phone calls, SOS, advanced tools and the connection.
