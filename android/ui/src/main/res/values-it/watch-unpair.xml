@@ -1,0 +1,29 @@
+<resources>
+    <string name="phone_transfer_title">Cambia telefono associato</string>
+    <string name="phone_transfer_intro">La trasferimento avviene sull’orologio e sul telefono nuovo. Questo telefono solo lo attiva e, alla fine, cancella il proprio registro.</string>
+    <string name="phone_transfer_warning">Finché l’abbinamento con il nuovo telefono non è completato, non dissociare l’orologio da questo telefono e non rimuoverlo dalle impostazioni Bluetooth. Farlo troppo presto può causare un errore nel trasferimento o lasciare una voce Bluetooth su questo telefono.</string>
+    <string name="phone_transfer_disconnected">L’orologio non è connesso. Per i passaggi 1 e 2, collegalo a questo telefono.</string>
+    <string name="phone_transfer_step_check">Controlla prima l’orologio</string>
+    <string name="phone_transfer_step_check_body">Legge la versione del servizio dell’orologio e la confronta con la versione su cui è stata verificata questa app. Niente sull’orologio cambia.</string>
+    <string name="unpair_check_support">Verifica il supporto per l’orologio</string>
+    <string name="unpair_support_observed">Questo orologio utilizza la versione verificata</string>
+    <string name="unpair_unsupported">Questo orologio non funziona con la versione verificata</string>
+    <string name="phone_transfer_unsupported">Wear OS 3.5 non può trasferire su un nuovo telefono e mantenere i dati.</string>
+    <string name="unpair_check_interrupted">La connessione dell’orologio è cambiata durante il controllo. Controlla di nuovo quando sarà stabile.</string>
+    <string name="unpair_check_timed_out">L’orologio non ha riportato la versione del servizio in tempo. Provate di nuovo più tardi.</string>
+    <string name="unpair_check_version_unavailable">Non sono riuscito a leggere la versione del servizio dell’orologio. Provi di nuovo più tardi.</string>
+    <string name="phone_transfer_step_transfer">Completare sull’orologio e sul nuovo telefono</string>
+    <string name="phone_transfer_step_transfer_body">Quando è aperto, completare tutto sull’orologio e sul nuovo telefono, incluso confermare il codice di abbinamento. Poi verificare che l’orologio sia di nuovo sul quadrante e che il nuovo telefono rimanga connesso, con il ripristino della sincronizzazione della salute.</string>
+    <string name="watch_transfer_action">Trasferimento aperto sull’orologio</string>
+    <string name="watch_transfer_opened">La trasferimento è stato aperto sull’orologio. Completare tutto sull’orologio e sul nuovo telefono.</string>
+    <string name="phone_transfer_step_clear">Infine, elimina l’abbinamento su questo telefono</string>
+    <string name="phone_transfer_step_clear_body">Quando l’orologio termina l’associazione, il telefono smette di riconnettersi. Potrebbe restare l’abbinamento Bluetooth. Eliminalo qui. Non verrà inviato nulla all’orologio.</string>
+    <string name="phone_transfer_clear_action">Elimina il abbinamento di questo telefono</string>
+    <string name="phone_transfer_clear_linked">L’orologio è ancora collegato a questo telefono, quindi la trasferimento potrebbe non essere completato. Puoi cancellare questo stato una volta che la connessione si interrompe.</string>
+    <string name="phone_transfer_association_ended">L’orologio ha terminato la sua associazione con questo telefono. Puoi cancellare il suo abbinamento ora.</string>
+    <string name="phone_transfer_clear_confirm_offline">L’orologio non è connesso a questo telefono e non riceverà nulla. Se continui, il telefono smetterà di riconnettersi e rimuoverà l’abbinamento Bluetooth e l’associazione. I dati sanitari sul telefono verranno conservati.\n\nVerifica che l’orologio abbia completato l’abbinamento con il nuovo telefono, altrimenti il trasferimento potrebbe non riuscire.</string>
+    <string name="phone_transfer_clear_confirm_ended">L’orologio ha terminato la sua connessione con questo telefono. Continuare significa interrompere la ricombinazione e rimuove il abbinamento e la connessione Bluetooth del telefono. Niente viene inviato all’orologio, e i dati di salute sul telefono rimangono.</string>
+    <string name="phone_transfer_cleared">La connessione di questo telefono è stata cancellata.</string>
+    <string name="phone_transfer_clear_refused">La connessione di questo telefono non è stata cancellata. L’orologio potrebbe essersi ricollegato; prova di nuovo più tardi.</string>
+    <string name="unpair_local_cleanup_failed">Pulizia locale incompleta. Apri le impostazioni Bluetooth di sistema, dissocia l’orologio e controllalo prima di abbinarlo di nuovo.</string>
+</resources>

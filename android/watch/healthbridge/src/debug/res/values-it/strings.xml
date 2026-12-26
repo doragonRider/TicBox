@@ -1,0 +1,11 @@
+<resources>
+    <string name="sample_title">Controllo sanitario locale</string>
+    <string name="sample_explanation">Le verifiche SESSION e SPORT usano il lettore in background e leggono al massimo un record. Sull’orologio conservano solo stato, nomi delle colonne, tipi e autorizzazioni del provider, senza valori sanitari né identificativi. Una tabella vuota e un’autorizzazione negata vengono segnalate separatamente. SPORT può richiedere un’autorizzazione legata alla firma del produttore. Il campione grezzo legge al massimo i 5 record POINT più recenti. Il file contiene valori sanitari e orari, senza wwid né device_id. Nulla viene caricato online. Prima disattiva Wi-Fi, Bluetooth e le altre reti dell’orologio. Mantieni solo la connessione USB.</string>
+    <string name="sample_offline">Rete dell’orologio disattivata</string>
+    <string name="sample_start">Leggi fino a 5 record grezzi</string>
+    <string name="session_probe_start">Verifica la lettura della SESSION (solo metadati)</string>
+    <string name="sport_probe_start">Verifica la sorgente SPORT e i permessi (solo metadati)</string>
+    <string name="sample_running">Leggendo…</string>
+    <string name="sample_done">Lettura completata: %1$d, stato: %2$s. File privato: files/%3$s</string>
+    <string name="sample_failed">Esempio non completato: %1$s. I diagnostici non contengono valori di salute.</string>
+</resources>

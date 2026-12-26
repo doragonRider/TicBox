@@ -1,0 +1,9 @@
+<resources>
+    <string name="setup_checkin_option_title">Prova a registrare il dispositivo su Google (facoltativo)</string>
+    <string name="setup_checkin_option_body">Questo passaggio viene saltato per impostazione predefinita. La verifica può usare la connessione Internet dell’orologio per registrare il dispositivo su Google. Puoi saltarla in qualsiasi momento e continuare la configurazione locale.</string>
+    <string name="setup_checkin_action_title">Registrazione del dispositivo su Google</string>
+    <string name="setup_checkin_step">Registrazione del dispositivo su Google</string>
+    <string name="setup_checkin_wait_body">Verificando lo stato di registrazione del dispositivo Google dell’orologio. Puoi saltare questa verifica ora senza aspettare una risposta.</string>
+    <string name="setup_checkin_failed_body">La verifica del dispositivo di Google non è stata confermata. Prova nuovamente, oppure salta questa verifica e continua con la configurazione locale.</string>
+    <string name="setup_checkin_skip">Salta la verifica</string>
+</resources>

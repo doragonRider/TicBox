@@ -1,0 +1,4 @@
+<resources>
+    <string name="pairing_existing_bond_notice">Un nuovo abbinamento rimuove dal telefono l’abbinamento Bluetooth precedente di questo orologio. Se si aprono le impostazioni Bluetooth, dissocia l’orologio selezionato e torna qui. I dati sanitari salvati sul telefono verranno conservati.</string>
+    <string name="pairing_phase_clearing_old_bond">Rimozione dell’abbinamento Bluetooth precedente. Se si aprono le impostazioni di sistema, dissocia questo orologio e torna qui.</string>
+</resources>

@@ -1,0 +1,47 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- ISO dates need literal hyphens, not typographic range dashes. -->
+    <string name="app_name">Local Bridge</string>
+    <string name="bridge_enable">Consenti lettura dal telefono</string>
+    <string name="bridge_enable_summary">Dati sanitari via Bluetooth</string>
+    <string name="bridge_permission">Consenti Bluetooth</string>
+    <string name="bridge_explanation">Il telefono abbinato può leggere i dati sanitari in background solo via Bluetooth. Non serve aprire questa pagina ogni giorno. Puoi trovare l’orologio anche se l’opzione è disattivata. L’app non accede ad alcun account né si collega al cloud di alcun produttore.</string>
+    <string name="bridge_root_enable">Leggi allenamenti completi (root)</string>
+    <string name="bridge_root_off">Richiede root</string>
+    <string name="bridge_root_requesting">Conferma in Magisk…</string>
+    <string name="bridge_root_granted">Attivo. Sincronizza dal telefono.</string>
+    <string name="bridge_root_denied">Accesso root negato</string>
+    <string name="bridge_root_explanation">Legge anche gli allenamenti, i percorsi GPS e i dettagli dei singoli punti. All’attivazione, autorizza la richiesta di Magisk. Una copia temporanea del database viene creata nella cartella privata dell’app ed eliminata dopo la lettura. Gli allenamenti originali restano invariati. Disattivare l’opzione non influisce sulla normale lettura dei dati sanitari.</string>
+    <string name="export_open">Esporta JSON per la salute</string>
+    <string name="export_intro">Il file viene salvato in Download/TicBox e non viene mai caricato online. Contiene valori sanitari, ID dei record e orari. I punti dettagliati degli allenamenti includono anche posizioni GPS e sono disattivati per impostazione predefinita. Controlla la privacy dei percorsi prima della condivisione. Attiva prima le origini con accesso root nella pagina precedente.</string>
+    <string name="export_sources">Origini</string>
+    <string name="export_table_point">Misurazioni (POINT)</string>
+    <string name="export_table_session">Sessioni (SESSION)</string>
+    <string name="export_table_sport">Riepiloghi degli allenamenti (SPORT)</string>
+    <string name="export_table_fitness_record">Allenamenti completi (root RECORD)</string>
+    <string name="export_table_fitness_point">Punti di allenamento e GPS (root POINT)</string>
+    <string name="export_types">ID tipo</string>
+    <string name="export_types_all">Tutti</string>
+    <string name="export_point_types">Ossigeno sanguigno 28, fasi del sonno 2</string>
+    <string name="export_session_types">Sono in sonno 100</string>
+    <string name="export_sport_types">Utilizza i propri ID di allenamento</string>
+    <string name="export_sleep_oxygen_preset">Usa il modello di esempio per sonno e ossigeno</string>
+    <string name="export_range">Periodo di tempo</string>
+    <string name="export_from">Da</string>
+    <string name="export_to">A</string>
+    <string name="export_range_any">Qualsiasi</string>
+    <string name="export_range_note" tools:ignore="TypographyDashes">Inserisci una data, una data e ora, o millisecondi dell’epoca, come ad esempio 2026-11-03 o 2026-11-03 08:30. Le ore utilizzano il fuso orario dell’orologio. La data di fine include l’intero giorno.</string>
+    <string name="export_options">Opzioni</string>
+    <string name="export_maximum">Rieche per sorgente</string>
+    <string name="export_maximum_range">1 a 5000</string>
+    <string name="export_redact">Anonimizzare i ID dell’account e del dispositivo</string>
+    <string name="export_redact_summary">Coerente con questa esportazione</string>
+    <string name="export_notes">Le righe vengono lette nell’ordine del cursore di origine, quindi non sono necessariamente le più recenti. La cancellazione, i limiti di righe e le query rifiutate vengono registrati nello stato del file. È possibile disattivare prima il Wi-Fi e il Bluetooth e caricare il file soltanto tramite USB.</string>
+    <string name="export_start">Esporta</string>
+    <string name="export_cancel">Annulla</string>
+    <string name="export_invalid_selection" tools:ignore="TypographyDashes">Scegli almeno un’origine, e verifica i tipi di ID, le date e il numero di righe. Le date sono del tipo 2026-11-03 e gli orari sono del tipo 2026-11-03 08:30. L’inizio non può essere dopo la fine.</string>
+    <string name="export_running">Esportando… Annullare conserva ciò che è stato letto.</string>
+    <string name="export_progress">%1$s\nVerificati: %2$d\nEsportati: %3$d</string>
+    <string name="export_done">Righe salvate: %1$d\nStato: %2$s\nrunId: %3$s\nPercorso: %4$s</string>
+    <string name="export_failed">Esportazione fallita: %1$s. Le download precedenti sono conservate.</string>
+    <string name="export_busy">L’ultima esportazione è ancora in fase di completamento. Provate di nuovo tra poco.</string>
+</resources>

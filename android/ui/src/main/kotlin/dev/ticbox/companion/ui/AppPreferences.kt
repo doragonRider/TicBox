@@ -42,6 +42,7 @@ enum class AppLanguage(
     FRENCH("fr", R.string.language_french, "fr-FR"),
     SPANISH("es", R.string.language_spanish, "es-ES"),
     BRAZILIAN_PORTUGUESE("pt-BR", R.string.language_brazilian_portuguese, "pt-BR"),
+    ITALIAN("it", R.string.language_italian, "it-IT"),
     SIMPLIFIED_CHINESE("zh-Hans", R.string.language_simplified_chinese, "zh-CN"),
     TRADITIONAL_CHINESE("zh-Hant", R.string.language_traditional_chinese, "zh-TW");
 

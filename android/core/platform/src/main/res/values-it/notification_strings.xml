@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_notification_listener">Sincronizzazione notifiche TicBox</string>
+    <string name="service_channel_name">Connessione orologio</string>
+    <string name="service_waiting_bluetooth">In attesa del Bluetooth</string>
+    <string name="service_permission_required">Autorizzazione Bluetooth richiesta</string>
+    <string name="service_pairing_attention">Controlla l’abbinamento dell’orologio</string>
+    <string name="service_preparing">Preparazione della connessione all’orologio</string>
+    <string name="service_connecting">Connessione all’orologio in corso</string>
+    <string name="service_connected">Orologio connesso</string>
+    <string name="service_reconnecting">Riconnessione all’orologio in corso</string>
+    <string name="service_attention">Controlla la connessione all’orologio</string>
+    <string name="service_find_phone_ringing">Trova telefono sta facendo squillare il dispositivo</string>
+    <string name="service_action_stop_ringing">Interrompi suoneria</string>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <string name="sos_assistance_channel">SOS ai contatti di emergenza</string>
+    <string name="sos_assistance_title">Invio di SMS di emergenza attivo</string>
+    <string name="sos_assistance_text">I tuoi contatti di emergenza ricevono SMS. Puoi interrompere l’invio in qualsiasi momento.</string>
+    <string name="sos_assistance_stop">Interrompi</string>
+    <string name="sos_assistance_initial">Il mio TicWatch ha attivato un avviso SOS. Potrei aver bisogno di aiuto. Contattami.</string>
+    <string name="sos_assistance_location">SOS TicWatch: la mia posizione è stata aggiornata.</string>
+    <string name="sos_assistance_finished">TicWatch: l’invio di SMS di emergenza è terminato dopo aver raggiunto il limite di 24 ore.</string>
+    <string name="sos_assistance_battery">Batteria del telefono: %1$d%%.</string>
+</resources>
