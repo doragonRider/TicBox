@@ -1,0 +1,29 @@
+<resources>
+    <string name="phone_transfer_title">ペアリングしたスマートフォンを変更</string>
+    <string name="phone_transfer_intro">転送はウォッチと新しいスマートフォンで行われます。このスマートフォンは転送を開始するだけで、最後に自分の記録を削除します。</string>
+    <string name="phone_transfer_warning">ウォッチと新しいスマートフォンのペア設定が完全に終わるまでは、このスマートフォンや Bluetooth 設定でウォッチのペア設定を解除しないでください。早く解除すると移行が失敗したり、このスマートフォンに Bluetooth の記録が残ったりする場合があります。</string>
+    <string name="phone_transfer_disconnected">ウォッチが接続されていません。手順 1 と 2 では、このスマートフォンに接続してください。</string>
+    <string name="phone_transfer_step_check">まずウォッチを確認する</string>
+    <string name="phone_transfer_step_check_body">ウォッチのサービスバージョンを読み取り、このアプリが検証されたバージョンと比較します。ウォッチの内容に変更はありません。</string>
+    <string name="unpair_check_support">ウォッチのサポートを確認する</string>
+    <string name="unpair_support_observed">このウォッチは検証済みバージョンを実行します</string>
+    <string name="unpair_unsupported">このウォッチは認証済みバージョンでは動作しない</string>
+    <string name="phone_transfer_unsupported">Wear OS 3.5では、新しいスマートフォンに移行してもデータを保持できません。</string>
+    <string name="unpair_check_interrupted">チェック中にウォッチの接続が変わりました。安定したら再確認してください。</string>
+    <string name="unpair_check_timed_out">ウォッチはサービスバージョンを適切に報告できませんでした。後で再試行してください。</string>
+    <string name="unpair_check_version_unavailable">ウォッチのサービスバージョンが読めませんでした。後で再試行してください。</string>
+    <string name="phone_transfer_step_transfer">ウォッチで完了し、新しいスマートフォンを使う</string>
+    <string name="phone_transfer_step_transfer_body">開いたら、ウォッチと新しいスマートフォンで全ての作業を完了し、ペアリングコードの確認も行います。次に、ウォッチが文字盤に戻り、新しいスマートフォンが接続状態を維持し、健康データの同期が再開されていることを確認します。</string>
+    <string name="watch_transfer_action">ウォッチで送金を開く</string>
+    <string name="watch_transfer_opened">ウォッチで送金が開始されました。ウォッチと新しいスマートフォンで全てを完了してください。</string>
+    <string name="phone_transfer_step_clear">最後にこのスマートフォンのペア設定を削除</string>
+    <string name="phone_transfer_step_clear_body">ウォッチが関連付けを解除すると、このスマートフォンは再接続を停止します。Bluetooth の記録が残っている場合はここで削除してください。ウォッチには何も送信されません。</string>
+    <string name="phone_transfer_clear_action">このスマートフォンのペアリングを解除する</string>
+    <string name="phone_transfer_clear_linked">ウォッチはまだこのスマートフォンに接続されているため、転送が完了していない可能性があります。接続が切れると、これを消去できます。</string>
+    <string name="phone_transfer_association_ended">ウォッチはこのスマートフォンとの接続を終了しました。今すぐペアリングを解除できます。</string>
+    <string name="phone_transfer_clear_confirm_offline">ウォッチはこのスマートフォンに接続されていないため、ウォッチには何も送信されません。続行すると再接続が停止し、このスマートフォンの Bluetooth ペア設定と関連付けが解除されます。スマートフォンの健康記録は残ります。\n\n新しいスマートフォンとのペア設定が完全に完了したことを確認してください。完了していないと移行が失敗する場合があります。</string>
+    <string name="phone_transfer_clear_confirm_ended">ウォッチはこのスマートフォンとの関連を終了しました。続行すると再接続が停止し、このスマートフォンのBluetoothペアリングと関連も解除されます。ウォッチには何も送信されず、このスマートフォンの健康記録は保持されます。</string>
+    <string name="phone_transfer_cleared">このスマートフォンのペアリングが解除されました。</string>
+    <string name="phone_transfer_clear_refused">このスマートフォンのペアリングが解除されませんでした。ウォッチが再接続した可能性があります。後で再試行してください。</string>
+    <string name="unpair_local_cleanup_failed">スマートフォン側の削除が完了しませんでした。システムの Bluetooth 設定でこのウォッチのペア設定を解除し、ウォッチを確認してからもう一度ペア設定してください。</string>
+</resources>

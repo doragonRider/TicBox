@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_notification_listener">TicBox 通知同期</string>
+    <string name="service_channel_name">ウォッチの接続</string>
+    <string name="service_waiting_bluetooth">Bluetooth の有効化を待機中</string>
+    <string name="service_permission_required">Bluetooth の権限が必要です</string>
+    <string name="service_pairing_attention">ウォッチのペア設定を確認してください</string>
+    <string name="service_preparing">ウォッチとの接続を準備中</string>
+    <string name="service_connecting">ウォッチに接続中</string>
+    <string name="service_connected">ウォッチに接続済み</string>
+    <string name="service_reconnecting">ウォッチに再接続中</string>
+    <string name="service_attention">ウォッチの接続を確認してください</string>
+    <string name="service_find_phone_ringing">「スマートフォンを探す」で着信音を再生中</string>
+    <string name="service_action_stop_ringing">着信音を停止</string>
+</resources>

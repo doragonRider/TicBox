@@ -1,0 +1,11 @@
+<resources>
+    <string name="sample_title">地域の健康チェック</string>
+    <string name="sample_explanation">SESSION と SPORT の確認ではバックグラウンド読み取り機能を使用し、最大 1 件の記録を読み取ります。ウォッチに保存するのは状態、列名、型、プロバイダの権限のみで、健康測定値や識別子は含みません。空のテーブルと権限拒否は別々に報告されます。SPORT にはメーカーの署名権限が必要な場合があります。生データのサンプルは最新の POINT を最大 5 件読み取ります。ファイルには健康測定値と時刻が含まれ、wwid と device_id は削除されます。何もアップロードされません。先にウォッチの Wi-Fi、Bluetooth、その他のネットワークをオフにし、USB のみ接続してください。</string>
+    <string name="sample_offline">ウォッチネットワークがオフになりました</string>
+    <string name="sample_start">最大5件の生データレコードを読み込む</string>
+    <string name="session_probe_start">セッション読み取りの確認（メタデータのみ）</string>
+    <string name="sport_probe_start">SPORTのソースと権限を確認する（メタデータのみ）</string>
+    <string name="sample_running">読書…</string>
+    <string name="sample_done">読み取り完了：%1$d 件、状態：%2$s。非公開ファイル：files/%3$s</string>
+    <string name="sample_failed">サンプルは完成していません：%1$s。診断結果には健康値が含まれていません。</string>
+</resources>

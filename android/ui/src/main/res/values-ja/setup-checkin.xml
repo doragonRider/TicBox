@@ -1,0 +1,9 @@
+<resources>
+    <string name="setup_checkin_option_title">Google デバイスのチェックインを試す（任意）</string>
+    <string name="setup_checkin_option_body">初期設定ではスキップされます。確認時に Google へのデバイス登録のため、ウォッチがインターネットに接続する場合があります。いつでも確認をスキップしてローカル設定を続けられます。</string>
+    <string name="setup_checkin_action_title">Google デバイスのチェックイン</string>
+    <string name="setup_checkin_step">Google デバイスのチェックイン</string>
+    <string name="setup_checkin_wait_body">ウォッチのGoogleデバイス登録状況を確認中です。応答を待たずに、このチェックをスキップすることができます。</string>
+    <string name="setup_checkin_failed_body">Googleデバイスのチェックインが確認できません。再試行するか、このチェックをスキップしてローカル設定を続行してください。</string>
+    <string name="setup_checkin_skip">確認をスキップ</string>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <string name="sos_assistance_channel">SOS 緊急連絡先への通知</string>
+    <string name="sos_assistance_title">SOS の SMS 通知が有効です</string>
+    <string name="sos_assistance_text">緊急連絡先に SMS を送信中です。いつでも停止できます。</string>
+    <string name="sos_assistance_stop">停止</string>
+    <string name="sos_assistance_initial">私の TicWatch で緊急 SOS が作動しました。助けが必要かもしれません。私に連絡してください。</string>
+    <string name="sos_assistance_location">TicWatch 緊急 SOS：現在地が更新されました。</string>
+    <string name="sos_assistance_finished">TicWatch：24 時間の上限に達したため、緊急連絡先への SOS 通知を終了しました。</string>
+    <string name="sos_assistance_battery">スマートフォンの電池残量：%1$d%%。</string>
+</resources>

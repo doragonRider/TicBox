@@ -1,0 +1,47 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- ISO dates need literal hyphens, not typographic range dashes. -->
+    <string name="app_name">Local Bridge</string>
+    <string name="bridge_enable">スマートフォンからの読み取りを許可</string>
+    <string name="bridge_enable_summary">Bluetooth 経由で健康記録を読み取ります</string>
+    <string name="bridge_permission">Bluetooth を許可</string>
+    <string name="bridge_explanation">ペア設定済みのスマートフォンが Bluetooth 経由でのみ、バックグラウンドで健康記録を読み取れます。通常はこのページを開く必要はありません。設定にかかわらずウォッチを探せます。このアプリはログインもメーカーのクラウドへの接続も行いません。</string>
+    <string name="bridge_root_enable">ワークアウトの詳細を読み取る（root）</string>
+    <string name="bridge_root_off">root 権限が必要です</string>
+    <string name="bridge_root_requesting">Magisk で承認してください…</string>
+    <string name="bridge_root_granted">有効です。スマートフォンから同期してください。</string>
+    <string name="bridge_root_denied">root 権限がありません</string>
+    <string name="bridge_root_explanation">ワークアウト、GPS ルート、各測定点の詳細も読み取ります。オンにするときは Magisk の確認画面で許可してください。アプリの非公開フォルダにデータベースの一時コピーを作成し、読み取り後に削除します。元のワークアウト記録は変更しません。オフでも通常の健康記録の読み取りに影響はありません。</string>
+    <string name="export_open">健康情報のJSONをエクスポート</string>
+    <string name="export_intro">Download/TicBox に保存し、アップロードは一切行いません。ファイルには健康測定値、記録 ID、時刻が含まれます。ワークアウトの詳細な測定点には GPS 位置情報も含まれるため、初期設定ではオフです。共有前に経路の公開範囲を確認してください。まず前の画面で root が必要なデータソースを有効にしてください。</string>
+    <string name="export_sources">データソース</string>
+    <string name="export_table_point">測定値（POINT）</string>
+    <string name="export_table_session">セッション（SESSION）</string>
+    <string name="export_table_sport">ワークアウトの概要（SPORT）</string>
+    <string name="export_table_fitness_record">ワークアウトの詳細（root RECORD）</string>
+    <string name="export_table_fitness_point">ワークアウトの測定点と GPS（root POINT）</string>
+    <string name="export_types">タイプ ID</string>
+    <string name="export_types_all">すべて</string>
+    <string name="export_point_types">血中酸素濃度 28、睡眠段階 2</string>
+    <string name="export_session_types">睡眠 100</string>
+    <string name="export_sport_types">自身のワークアウトIDを使用する</string>
+    <string name="export_sleep_oxygen_preset">睡眠と血中酸素のサンプル設定を使用</string>
+    <string name="export_range">時間範囲</string>
+    <string name="export_from">開始</string>
+    <string name="export_to">終了</string>
+    <string name="export_range_any">任意</string>
+    <string name="export_range_note" tools:ignore="TypographyDashes">日付、日時、またはエポックミリ秒を入力します。例えば 2026-11-03 や 2026-11-03 08:30 などです。日時はウォッチのタイムゾーンを使用します。終了日にはその一日全体が含まれます。</string>
+    <string name="export_options">オプション</string>
+    <string name="export_maximum">ソースごとの行数</string>
+    <string name="export_maximum_range">1から5000まで</string>
+    <string name="export_redact">アカウントとデバイスIDを匿名化する</string>
+    <string name="export_redact_summary">このエクスポート内では同じ ID に同じ仮名を使用します</string>
+    <string name="export_notes">行はソースカーソルの順序で読み込まれるため、必ずしも最新のものではありません。削除された行や行の制限、拒否されたクエリはファイルのステータスに記録されます。まずWi-FiとBluetoothをオフにして、USB経由でのファイルの取得を行うことができます。</string>
+    <string name="export_start">エクスポート</string>
+    <string name="export_cancel">キャンセル</string>
+    <string name="export_invalid_selection" tools:ignore="TypographyDashes">少なくとも1つのソースを選択し、タイプID、日付、行数を確認してください。日付は2026-11-03のように、時間は2026-11-03 08:30のように表示されます。開始時刻は終了時刻の後ではありません。</string>
+    <string name="export_running">エクスポート中…キャンセルすると、既に読んだ内容が保持されます。</string>
+    <string name="export_progress">%1$s\n確認済み：%2$d\nエクスポート済み：%3$d</string>
+    <string name="export_done">保存した行数：%1$d\n状態：%2$s\nrunId：%3$s\n保存先：%4$s</string>
+    <string name="export_failed">エクスポートに失敗しました：%1$s。以前のダウンロードは保持されます。</string>
+    <string name="export_busy">最後のエクスポートがまだ完了していません。すぐに再試行してください。</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="pairing_existing_bond_notice">再ペア設定すると、スマートフォンからこのウォッチの古い Bluetooth ペア設定が削除されます。Bluetooth 設定が開いたら、選択したウォッチのペア設定を解除してから戻ってください。スマートフォンに保存済みの健康記録は残ります。</string>
+    <string name="pairing_phase_clearing_old_bond">以前の Bluetooth ペア設定を削除しています。システム設定が開いたら、このウォッチのペア設定を解除して戻ってください。</string>
+</resources>

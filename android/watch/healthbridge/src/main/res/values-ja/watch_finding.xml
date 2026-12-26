@@ -1,0 +1,9 @@
+<resources>
+    <string name="find_watch_title">ウォッチを見つける</string>
+    <string name="find_watch_preparing">着信ベルと振動が始まる…</string>
+    <string name="find_watch_ringing">スマートフォンがこのウォッチを探しています。着信音が鳴っています。</string>
+    <string name="find_watch_vibrating">お使いのスマートフォンがこのウォッチを探しています。振動していますが、着信音が利用できないかもしれません。</string>
+    <string name="find_watch_failed">着信音と振動が起動できません。このページを閉じることができます。</string>
+    <string name="find_watch_invalid_request">この検索要求は不完全です。スマートフォンで再試行してください。</string>
+    <string name="find_watch_stop">停止</string>
+</resources>
