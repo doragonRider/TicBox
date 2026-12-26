@@ -232,8 +232,6 @@
     <string name="preferences_24_hour">24 Stunden</string>
     <string name="preferences_12_hour">12 Stunden</string>
     <string name="preferences_language">Uhrensprache</string>
-    <string name="preferences_language_zh">简体中文</string>
-    <string name="preferences_language_en">English (US)</string>
     <string name="preferences_language_on_watch">Weitere Sprachen auf der Uhr</string>
     <string name="preferences_apply_note">Änderungen werden bei der nächsten Verbindung deiner Uhr angewendet, falls sie gerade nicht verbunden ist.</string>
     <string name="preferences_open_on_watch">Auf der Uhr öffnen</string>
@@ -426,10 +424,6 @@
     <string name="app_icon_face_unsupported">Dieser Launcher kann keine Verknüpfungen hinzufügen</string>
     <string name="language_title">Sprache</string>
     <string name="language_system">Systemstandard</string>
-    <string name="language_english">English</string>
-    <string name="language_german">Deutsch</string>
-    <string name="language_simplified_chinese">简体中文</string>
-    <string name="language_traditional_chinese">繁體中文</string>
     <string name="language_note">Du kannst dies auch in den Android-Einstellungen unter „Apps › Sprache“ ändern.</string>
     <string name="diagnostics_title">Diagnose</string>
     <string name="diagnostics_connection">Verbindung</string>

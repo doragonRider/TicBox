@@ -23,8 +23,8 @@ class LocaleHostTest {
     private val healthTab = dev.ticbox.companion.ui.R.string.tab_health
 
     @Test
-    @Config(qualifiers = "fr-rFR")
-    fun frenchSystemShowsEnglishEverywhere() {
+    @Config(qualifiers = "nl-rNL")
+    fun unsupportedSystemShowsEnglishEverywhere() {
         assertEquals("Health", text(healthTab))
         assertEquals("Select date", text(datePickerTitle))
     }

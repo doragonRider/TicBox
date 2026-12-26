@@ -232,8 +232,6 @@
     <string name="preferences_24_hour">24 小時制</string>
     <string name="preferences_12_hour">12 小時制</string>
     <string name="preferences_language">手錶語言</string>
-    <string name="preferences_language_zh">简体中文</string>
-    <string name="preferences_language_en">English (US)</string>
     <string name="preferences_language_on_watch">在手錶上選擇更多語言</string>
     <string name="preferences_apply_note">如果手錶目前未連線，變更會在下次連線時生效。</string>
     <string name="preferences_open_on_watch">在手錶上開啟</string>
@@ -425,10 +423,6 @@
     <string name="app_icon_face_unsupported">這個桌面不支援新增捷徑</string>
     <string name="language_title">語言</string>
     <string name="language_system">跟隨系統</string>
-    <string name="language_english">English</string>
-    <string name="language_german">Deutsch</string>
-    <string name="language_simplified_chinese">简体中文</string>
-    <string name="language_traditional_chinese">繁體中文</string>
     <string name="language_note">也可以在 Android「設定 › 應用程式 › 語言」中變更。</string>
     <string name="diagnostics_title">診斷</string>
     <string name="diagnostics_connection">連線</string>

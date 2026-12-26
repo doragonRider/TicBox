@@ -1,5 +1,6 @@
 package dev.ticbox.companion.ui
 
+import androidx.annotation.StringRes
 import dev.ticbox.companion.ui.toolbox.RemoteScreenSettings
 import java.util.Locale
 import kotlinx.coroutines.flow.StateFlow
@@ -27,26 +28,39 @@ data class AppearanceSettings(
     val appIcon: AppIconStyle = AppIconStyle.WARM_WHITE,
 )
 
-enum class AppLanguage(val languageTag: String) {
-    SYSTEM(""),
-    ENGLISH("en"),
-    GERMAN("de"),
-    SIMPLIFIED_CHINESE("zh-Hans"),
-    TRADITIONAL_CHINESE("zh-Hant");
+/** The app selects a language. The independent watch setting sends a concrete regional tag. */
+enum class AppLanguage(
+    val languageTag: String,
+    @param:StringRes val label: Int,
+    val watchTag: String?,
+    @param:StringRes val watchLabel: Int = label,
+) {
+    SYSTEM("", R.string.language_system, null, R.string.preferences_follow_phone),
+    ENGLISH("en", R.string.language_english, "en-US", R.string.preferences_language_en),
+    GERMAN("de", R.string.language_german, "de-DE"),
+    SIMPLIFIED_CHINESE("zh-Hans", R.string.language_simplified_chinese, "zh-CN"),
+    TRADITIONAL_CHINESE("zh-Hant", R.string.language_traditional_chinese, "zh-TW");
 
     companion object {
-        fun fromTag(tag: String?): AppLanguage {
-            if (tag.isNullOrBlank()) return SYSTEM
-            val locale = Locale.forLanguageTag(tag)
-            return when {
-                locale.language == "en" -> ENGLISH
-                locale.language == "de" -> GERMAN
-                locale.language != "zh" -> SYSTEM
-                locale.script == "Hant" || locale.country in setOf("TW", "HK", "MO") ->
-                    TRADITIONAL_CHINESE
-                else -> SIMPLIFIED_CHINESE
-            }
-        }
+        private val byLanguage =
+            entries
+                .filter { it != SYSTEM }
+                .associateBy {
+                    Locale.forLanguageTag(it.languageTag).language
+                }
+
+        fun fromTag(tag: String?): AppLanguage =
+            if (tag.isNullOrBlank()) SYSTEM else fromLocale(Locale.forLanguageTag(tag))
+
+        fun fromLocale(locale: Locale): AppLanguage =
+            if (locale.language == "zh") {
+                when {
+                    locale.script == "Hans" -> SIMPLIFIED_CHINESE
+                    locale.script == "Hant" || locale.country in setOf("TW", "HK", "MO") ->
+                        TRADITIONAL_CHINESE
+                    else -> SIMPLIFIED_CHINESE
+                }
+            } else byLanguage[locale.language] ?: SYSTEM
     }
 }
 

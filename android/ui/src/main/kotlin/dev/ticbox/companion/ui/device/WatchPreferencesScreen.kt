@@ -14,6 +14,7 @@ import dev.ticbox.companion.api.DeviceCommandStatus
 import dev.ticbox.companion.api.DeviceSettingsIssueKind
 import dev.ticbox.companion.api.DeviceSettingsState
 import dev.ticbox.companion.api.WatchSettingsScreen
+import dev.ticbox.companion.ui.AppLanguage
 import dev.ticbox.companion.ui.CompanionDependencies
 import dev.ticbox.companion.ui.R
 import dev.ticbox.companion.ui.common.SessionViewModel
@@ -161,19 +162,14 @@ fun WatchPreferencesScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
             }
             ListGroup(title = stringResource(R.string.preferences_language)) {
                 Column(Modifier.selectableGroup()) {
-                    listOf(
-                            null to R.string.preferences_follow_phone,
-                            "zh-CN" to R.string.preferences_language_zh,
-                            "en-US" to R.string.preferences_language_en,
+                    AppLanguage.entries.forEach { option ->
+                        RadioRow(
+                            stringResource(option.watchLabel),
+                            selected = preferences.languageTags == option.watchTag,
+                            onClick = { viewModel.setLanguage(option.watchTag) },
+                            enabled = ready && WatchPreferencesViewModel.LANGUAGE !in pending,
                         )
-                        .forEach { (value, label) ->
-                            RadioRow(
-                                stringResource(label),
-                                selected = preferences.languageTags == value,
-                                onClick = { viewModel.setLanguage(value) },
-                                enabled = ready && WatchPreferencesViewModel.LANGUAGE !in pending,
-                            )
-                        }
+                    }
                 }
                 NavigationRow(
                     stringResource(R.string.preferences_language_on_watch),

@@ -1,5 +1,6 @@
 import com.android.build.api.dsl.ApplicationExtension
 import java.util.Properties
+import javax.xml.parsers.DocumentBuilderFactory
 
 plugins {
     alias(libs.plugins.android.application) apply false
@@ -29,6 +30,26 @@ val companionVersion = Properties().apply {
 }
 extra["companionVersionName"] = companionVersion.getProperty("versionName")
 extra["companionVersionCode"] = companionVersion.getProperty("versionCode").toInt()
+
+// Both APKs must keep the same locales, including translations in their library resources.
+// Android's locale config uses BCP 47 tags, while localeFilters takes resource qualifiers.
+val localeConfig = file("app/src/main/res/xml/locales_config.xml")
+val localeNodes = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(localeConfig)
+    .getElementsByTagName("locale")
+val packagedLocales = (0 until localeNodes.length).flatMap { index ->
+    when (val tag = localeNodes.item(index).attributes.getNamedItem("android:name").nodeValue) {
+        "zh-Hans" -> listOf("zh", "zh-rCN")
+        "zh-Hant" -> listOf("b+zh+Hant", "zh-rTW", "zh-rHK")
+        else -> listOf(tag.replace("-", "-r"))
+    }
+}
+subprojects {
+    pluginManager.withPlugin("com.android.application") {
+        extensions.configure<ApplicationExtension> {
+            androidResources.localeFilters += packagedLocales
+        }
+    }
+}
 
 // Both installations share one injected key. Explicit debug builds can use Gradle's debug key.
 val signingVariableNames = listOf("TICBOX_SIGNING_STORE_FILE", "TICBOX_SIGNING_STORE_PASSWORD", "TICBOX_SIGNING_KEY_ALIAS", "TICBOX_SIGNING_KEY_PASSWORD")

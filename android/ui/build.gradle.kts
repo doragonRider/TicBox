@@ -64,3 +64,20 @@ dependencies {
     testRuntimeOnly(libs.junit.engine)
     testRuntimeOnly(libs.junit.launcher)
 }
+
+// StringResourcesTest reads source XML directly, including the watch debug strings.
+tasks.withType<Test>().configureEach {
+    inputs
+        .files(
+            rootProject.fileTree(".") {
+                include(
+                    "app/src/main/res/xml/locales_config.xml",
+                    "ui/src/main/res/values*/*.xml",
+                    "core/platform/src/main/res/values*/*.xml",
+                    "demo/src/main/res/values*/*.xml",
+                    "watch/healthbridge/src/*/res/values*/*.xml",
+                )
+            }
+        )
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}

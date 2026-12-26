@@ -232,8 +232,6 @@
     <string name="preferences_24_hour">24-hour</string>
     <string name="preferences_12_hour">12-hour</string>
     <string name="preferences_language">Watch language</string>
-    <string name="preferences_language_zh">简体中文</string>
-    <string name="preferences_language_en">English (US)</string>
     <string name="preferences_language_on_watch">More languages on watch</string>
     <string name="preferences_apply_note">Changes apply the next time your watch connects, if it isn\'t connected now.</string>
     <string name="preferences_open_on_watch">Open on watch</string>
@@ -426,10 +424,6 @@
     <string name="app_icon_face_unsupported">This launcher can\'t add shortcuts</string>
     <string name="language_title">Language</string>
     <string name="language_system">System default</string>
-    <string name="language_english">English</string>
-    <string name="language_german">Deutsch</string>
-    <string name="language_simplified_chinese">简体中文</string>
-    <string name="language_traditional_chinese">繁體中文</string>
     <string name="language_note">You can also change this in Android Settings › Apps › Language.</string>
     <string name="diagnostics_title">Diagnostics</string>
     <string name="diagnostics_connection">Connection</string>

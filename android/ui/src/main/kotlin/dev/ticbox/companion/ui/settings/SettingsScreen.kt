@@ -96,16 +96,6 @@ class AppSettingsViewModel(
     fun setLanguage(language: AppLanguage) = preferences.setLanguage(language)
 }
 
-val AppLanguage.label: Int
-    get() =
-        when (this) {
-            AppLanguage.SYSTEM -> R.string.language_system
-            AppLanguage.ENGLISH -> R.string.language_english
-            AppLanguage.GERMAN -> R.string.language_german
-            AppLanguage.SIMPLIFIED_CHINESE -> R.string.language_simplified_chinese
-            AppLanguage.TRADITIONAL_CHINESE -> R.string.language_traditional_chinese
-        }
-
 private val ThemeMode.label: Int
     get() =
         when (this) {
