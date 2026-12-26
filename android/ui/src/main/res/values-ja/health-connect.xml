@@ -1,0 +1,32 @@
+<resources>
+    <string name="health_connect_title">Health Connect</string>
+    <string name="health_connect_settings_summary">このスマートフォンの他のアプリと健康データを共有</string>
+    <string name="health_connect_intro">ウォッチの健康データのうち、選択した項目をこのスマートフォンの Health Connect に書き込みます。クラウドアカウントは不要です。TicBox がこのデータをアップロードすることはありません。</string>
+    <string name="health_connect_available">Health Connect を利用できます。</string>
+    <string name="health_connect_not_installed">この端末では Health Connect を利用できません。システムアップデートがないか確認してください。</string>
+    <string name="health_connect_update_required">Health Connect を利用するにはアップデートが必要です。</string>
+    <string name="health_connect_unavailable">現在、Health Connect を利用できません。</string>
+    <string name="health_connect_enabled">Health Connect にエクスポート</string>
+    <string name="health_connect_enabled_summary">初期設定ではオフです。現在のウォッチが対象で、このスマートフォンに保存されている履歴も含まれます。ウォッチとの同期後、または「今すぐ同期」をタップしたときにエクスポートします。</string>
+    <string name="health_connect_grant">Health Connect へのアクセスを許可</string>
+    <string name="health_connect_categories">エクスポートするデータ</string>
+    <string name="health_connect_activity">アクティビティ</string>
+    <string name="health_connect_activity_summary">歩数、距離、消費カロリー、上った階数</string>
+    <string name="health_connect_vitals">バイタルサイン</string>
+    <string name="health_connect_vitals_summary">心拍数、血中酸素濃度、呼吸数、最大酸素摂取量（VO₂max）、体温</string>
+    <string name="health_connect_sleep">睡眠</string>
+    <string name="health_connect_sleep_summary">睡眠の記録と検出された睡眠ステージ</string>
+    <string name="health_connect_workouts">ワークアウト</string>
+    <string name="health_connect_workouts_summary">アクティビティの数値を二重に計上せずにワークアウトを記録します</string>
+    <string name="health_connect_routes">GPS ルートを含める</string>
+    <string name="health_connect_routes_summary">ワークアウト中の位置情報も書き込みます。Health Connect で別途許可が必要です。</string>
+    <string name="health_connect_sync">今すぐ同期</string>
+    <string name="health_connect_result">追加 %1$d 件 · 更新 %2$d 件 · 変更なし %3$d 件</string>
+    <string name="health_connect_last_sync">前回の同期：%1$s</string>
+    <string name="health_connect_failed">Health Connect との同期に失敗しました（%1$s）。</string>
+    <string name="health_connect_note">他のアプリが Health Connect のデータを読み取るには、あなたの許可が必要です。エクスポートをオフにすると、以降の書き込みは停止します。アクセス許可の取り消しやエクスポート済みデータの削除は Health Connect で行えます。</string>
+    <string name="health_connect_privacy">TicBox での Health Connect の利用について</string>
+    <string name="health_connect_storage">TicBox が求めるのは書き込み権限のみです。重複してエクスポートしないよう、このスマートフォンにインデックスを保存します。GPS ルートのエクスポートは初期設定ではオフで、別途許可が必要です。</string>
+    <string name="health_connect_no_watch">Health Connect を設定する前にウォッチを選択してください。</string>
+    <string name="health_connect_choose_category">エクスポートするカテゴリを 1 つ以上選択してください。</string>
+</resources>

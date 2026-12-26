@@ -1,0 +1,32 @@
+<resources>
+    <string name="health_connect_title">Health Connect</string>
+    <string name="health_connect_settings_summary">Compartir datos de salud con otras aplicaciones de este teléfono</string>
+    <string name="health_connect_intro">Los datos de salud que elijas exportar desde el reloj se guardan en Health Connect en este teléfono. No necesitas una cuenta en la nube y TicBox no sube estos datos a Internet.</string>
+    <string name="health_connect_available">Health Connect está disponible.</string>
+    <string name="health_connect_not_installed">Health Connect no está disponible en este dispositivo. Comprueba si hay actualizaciones del sistema.</string>
+    <string name="health_connect_update_required">Actualiza Health Connect para poder usarlo.</string>
+    <string name="health_connect_unavailable">Health Connect no está disponible en este momento.</string>
+    <string name="health_connect_enabled">Exportar a Health Connect</string>
+    <string name="health_connect_enabled_summary">La exportación está desactivada de forma predeterminada. Se aplica al reloj actual e incluye su historial local. Se ejecuta después de sincronizar el reloj o al tocar «Sincronizar ahora».</string>
+    <string name="health_connect_grant">Permitir el acceso a Health Connect</string>
+    <string name="health_connect_categories">Datos que se exportarán</string>
+    <string name="health_connect_activity">Actividad</string>
+    <string name="health_connect_activity_summary">Pasos, distancia, calorías y pisos subidos</string>
+    <string name="health_connect_vitals">Signos vitales</string>
+    <string name="health_connect_vitals_summary">Frecuencia cardíaca, oxígeno en sangre, frecuencia respiratoria, VO₂ máx. y temperatura corporal</string>
+    <string name="health_connect_sleep">Sueño</string>
+    <string name="health_connect_sleep_summary">Sesiones de sueño y fases detectadas</string>
+    <string name="health_connect_workouts">Entrenamientos</string>
+    <string name="health_connect_workouts_summary">Sesiones de entrenamiento sin contabilizar dos veces la actividad</string>
+    <string name="health_connect_routes">Incluir rutas GPS</string>
+    <string name="health_connect_routes_summary">Guarda también las ubicaciones registradas durante los entrenamientos. Requiere un permiso adicional de Health Connect.</string>
+    <string name="health_connect_sync">Sincronizar ahora</string>
+    <string name="health_connect_result">Añadidos: %1$d · Actualizados: %2$d · Sin cambios: %3$d</string>
+    <string name="health_connect_last_sync">Última sincronización: %1$s</string>
+    <string name="health_connect_failed">Error al sincronizar con Health Connect (%1$s).</string>
+    <string name="health_connect_note">Las demás aplicaciones necesitan tu permiso para leer los datos de Health Connect. Si desactivas la exportación, no se escribirán más datos. Puedes revocar el acceso y eliminar los datos exportados en Health Connect.</string>
+    <string name="health_connect_privacy">Cómo usa TicBox Health Connect</string>
+    <string name="health_connect_storage">TicBox solo solicita permiso de escritura. Guarda un índice en este teléfono para evitar exportar datos duplicados. La exportación de rutas GPS está desactivada de forma predeterminada y requiere un permiso aparte.</string>
+    <string name="health_connect_no_watch">Selecciona un reloj antes de configurar Health Connect.</string>
+    <string name="health_connect_choose_category">Elige al menos una categoría para exportar.</string>
+</resources>

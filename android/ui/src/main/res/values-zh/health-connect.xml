@@ -3,11 +3,11 @@
     <string name="health_connect_settings_summary">与这部手机上的其他应用共享健康数据</string>
     <string name="health_connect_intro">将所选的手表健康数据写入这部手机上的 Health Connect。无需云账号，TicBox 不会上传这些数据。</string>
     <string name="health_connect_available">Health Connect 可用。</string>
-    <string name="health_connect_not_installed">Health Connect 未安装或此 Android 版本不支持。请先从 Play Store 安装。</string>
+    <string name="health_connect_not_installed">此设备无法使用 Health Connect。请检查系统更新。</string>
     <string name="health_connect_update_required">Health Connect 需要更新后才能使用。</string>
     <string name="health_connect_unavailable">Health Connect 当前不可用。</string>
     <string name="health_connect_enabled">导出到 Health Connect</string>
-    <string name="health_connect_enabled_summary">默认关闭。只写入所选的本地记录。</string>
+    <string name="health_connect_enabled_summary">默认关闭。启用后会导出当前手表的本地历史记录。手表同步后自动导出，也可以点“立即同步”。</string>
     <string name="health_connect_grant">允许访问 Health Connect</string>
     <string name="health_connect_categories">要导出的数据</string>
     <string name="health_connect_activity">活动</string>
@@ -24,5 +24,9 @@
     <string name="health_connect_result">新增：%1$d · 更新：%2$d · 未变：%3$d</string>
     <string name="health_connect_last_sync">上次同步：%1$s</string>
     <string name="health_connect_failed">Health Connect 同步失败（%1$s）。</string>
-    <string name="health_connect_note">其他应用需要你的许可才能读取 Health Connect 数据。TicBox 不会更新或删除并非由它写入的记录。</string>
+    <string name="health_connect_note">其他应用需要你的许可才能读取 Health Connect 数据。关闭导出会停止后续写入。你可以在 Health Connect 中撤销授权和删除已导出的数据。</string>
+    <string name="health_connect_privacy">TicBox 如何使用 Health Connect</string>
+    <string name="health_connect_storage">TicBox 只请求写入权限，在这部手机上保存索引以避免重复导出。GPS 路线默认关闭，需要单独授权。</string>
+    <string name="health_connect_no_watch">请先选择手表，再设置 Health Connect。</string>
+    <string name="health_connect_choose_category">请至少选择一类要导出的数据。</string>
 </resources>

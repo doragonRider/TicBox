@@ -1,0 +1,32 @@
+<resources>
+    <string name="health_connect_title">Health Connect</string>
+    <string name="health_connect_settings_summary">이 휴대전화의 다른 앱과 건강 데이터 공유</string>
+    <string name="health_connect_intro">워치의 건강 데이터 중 선택한 항목을 이 휴대전화의 Health Connect에 저장합니다. 클라우드 계정이 필요하지 않으며 TicBox는 이 데이터를 업로드하지 않습니다.</string>
+    <string name="health_connect_available">Health Connect를 사용할 수 있습니다.</string>
+    <string name="health_connect_not_installed">이 기기에서는 Health Connect를 사용할 수 없습니다. 시스템 업데이트가 있는지 확인하세요.</string>
+    <string name="health_connect_update_required">Health Connect를 사용하려면 업데이트가 필요합니다.</string>
+    <string name="health_connect_unavailable">현재 Health Connect를 사용할 수 없습니다.</string>
+    <string name="health_connect_enabled">Health Connect로 내보내기</string>
+    <string name="health_connect_enabled_summary">기본적으로 꺼져 있습니다. 현재 워치에 적용되며 휴대전화에 저장된 이 워치의 이전 기록도 포함됩니다. 워치와 동기화한 후 또는 ‘지금 동기화’를 탭하면 데이터를 내보냅니다.</string>
+    <string name="health_connect_grant">Health Connect 액세스 허용</string>
+    <string name="health_connect_categories">내보낼 데이터</string>
+    <string name="health_connect_activity">활동</string>
+    <string name="health_connect_activity_summary">걸음 수, 거리, 칼로리, 오른 층수</string>
+    <string name="health_connect_vitals">활력 징후</string>
+    <string name="health_connect_vitals_summary">심박수, 혈중 산소 포화도, 호흡수, 최대 산소 섭취량(VO₂max), 체온</string>
+    <string name="health_connect_sleep">수면</string>
+    <string name="health_connect_sleep_summary">수면 기록 및 감지된 수면 단계</string>
+    <string name="health_connect_workouts">운동</string>
+    <string name="health_connect_workouts_summary">활동량을 중복 집계하지 않고 운동 세션을 기록합니다</string>
+    <string name="health_connect_routes">GPS 경로 포함</string>
+    <string name="health_connect_routes_summary">운동 중 기록한 위치도 저장합니다. 별도의 Health Connect 권한이 필요합니다.</string>
+    <string name="health_connect_sync">지금 동기화</string>
+    <string name="health_connect_result">추가 %1$d건 · 업데이트 %2$d건 · 변경 없음 %3$d건</string>
+    <string name="health_connect_last_sync">마지막 동기화: %1$s</string>
+    <string name="health_connect_failed">Health Connect와 동기화하지 못했습니다(%1$s).</string>
+    <string name="health_connect_note">다른 앱에서 Health Connect 데이터를 읽으려면 사용자의 허가가 필요합니다. 내보내기를 끄면 이후에는 데이터를 쓰지 않습니다. Health Connect에서 액세스 권한을 취소하고 내보낸 데이터를 삭제할 수 있습니다.</string>
+    <string name="health_connect_privacy">TicBox의 Health Connect 사용 방식</string>
+    <string name="health_connect_storage">TicBox는 쓰기 권한만 요청합니다. 중복 내보내기를 방지하기 위해 이 휴대전화에 색인을 저장합니다. GPS 경로 내보내기는 기본적으로 꺼져 있으며 별도의 권한이 필요합니다.</string>
+    <string name="health_connect_no_watch">Health Connect를 설정하기 전에 워치를 선택하세요.</string>
+    <string name="health_connect_choose_category">내보낼 카테고리를 하나 이상 선택하세요.</string>
+</resources>
