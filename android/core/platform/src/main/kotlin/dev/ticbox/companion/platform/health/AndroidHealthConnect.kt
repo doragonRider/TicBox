@@ -35,10 +35,11 @@ class AndroidHealthConnectBackend(context: Context) : HealthConnectBackend {
     override suspend fun grantedPermissions(): Set<String> = writer.client().permissionController.getGrantedPermissions()
 
     override fun requiredPermissions(settings: HealthConnectSettings): Set<String> = buildSet {
+        if (!settings.enabled) return@buildSet
         if (HealthConnectCategory.ACTIVITY in settings.categories) {
             add(HealthPermission.getWritePermission(StepsRecord::class))
             add(HealthPermission.getWritePermission(DistanceRecord::class))
-            add(HealthPermission.getWritePermission(TotalCaloriesBurnedRecord::class))
+            add(HealthPermission.getWritePermission(ActiveCaloriesBurnedRecord::class))
             add(HealthPermission.getWritePermission(FloorsClimbedRecord::class))
         }
         if (HealthConnectCategory.VITALS in settings.categories) {
@@ -63,20 +64,14 @@ class AndroidHealthConnectWriter(private val context: Context) : HealthConnectWr
     fun client(): HealthConnectClient = healthConnect
 
     override suspend fun insert(items: List<HealthConnectWriteItem>): List<String> =
-        items.chunked(CHUNK_SIZE).flatMap { chunk ->
-            healthConnect.insertRecords(chunk.map { healthConnectRecord(it) }).recordIdsList
-        }
+        healthConnect.insertRecords(items.map(::healthConnectRecord)).recordIdsList
 
     override suspend fun update(items: List<HealthConnectWriteItem>) {
-        items.chunked(CHUNK_SIZE).forEach { chunk ->
-            healthConnect.updateRecords(chunk.map { healthConnectRecord(it) })
-        }
+        healthConnect.updateRecords(items.map(::healthConnectRecord))
     }
-
-    private companion object { const val CHUNK_SIZE = 100 }
 }
 
-private fun healthConnectRecord(item: HealthConnectWriteItem): Record {
+internal fun healthConnectRecord(item: HealthConnectWriteItem): Record {
     val record = item.record
     val device = Device(Device.TYPE_WATCH, "Mobvoi", null)
     val id = item.healthConnectId
@@ -93,7 +88,7 @@ private fun healthConnectRecord(item: HealthConnectWriteItem): Record {
             record.count?.takeIf { it > 0 } ?: error("Step count must be positive"), metadata)
         HealthConnectExportKind.DISTANCE -> DistanceRecord(start, offset(start), end, offset(end),
             Length.meters(record.value ?: 0.0), metadata)
-        HealthConnectExportKind.CALORIES -> TotalCaloriesBurnedRecord(start, offset(start), end, offset(end),
+        HealthConnectExportKind.CALORIES -> ActiveCaloriesBurnedRecord(start, offset(start), end, offset(end),
             Energy.kilocalories(record.value ?: 0.0), metadata)
         HealthConnectExportKind.FLOORS -> FloorsClimbedRecord(start, offset(start), end, offset(end), record.value ?: 0.0, metadata)
         HealthConnectExportKind.HEART_RATE -> HeartRateRecord(start, offset(start), end, offset(end),
@@ -134,18 +129,18 @@ private fun instant(value: Long): Instant = Instant.ofEpochMilli(value)
 private fun offset(value: Instant): ZoneOffset = ZoneId.systemDefault().rules.getOffset(value)
 
 private fun exerciseType(code: Long?): Int = when (code) {
-    0L, 5L, 6L, 7L, 132L -> ExerciseSessionRecord.EXERCISE_TYPE_RUNNING
-    2L -> ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL
-    1L, 8L, 135L -> ExerciseSessionRecord.EXERCISE_TYPE_WALKING
-    3L, 10L -> ExerciseSessionRecord.EXERCISE_TYPE_BIKING
-    12L -> ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY
-    9L, 64L -> ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL
-    11L, 55L -> ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER
+    0L, 6L, 7L -> ExerciseSessionRecord.EXERCISE_TYPE_RUNNING
+    2L, 132L -> ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL
+    1L, 5L, 8L -> ExerciseSessionRecord.EXERCISE_TYPE_WALKING
+    3L, 10L, 133L -> ExerciseSessionRecord.EXERCISE_TYPE_BIKING
+    12L, 23L -> ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY
+    9L -> ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL
+    55L -> ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER
     13L -> ExerciseSessionRecord.EXERCISE_TYPE_ROWING_MACHINE
     14L -> ExerciseSessionRecord.EXERCISE_TYPE_ELLIPTICAL
     15L -> ExerciseSessionRecord.EXERCISE_TYPE_YOGA
     17L, 107L, 108L, 109L -> ExerciseSessionRecord.EXERCISE_TYPE_ROCK_CLIMBING
-    18L, 133L -> ExerciseSessionRecord.EXERCISE_TYPE_HIKING
+    135L -> ExerciseSessionRecord.EXERCISE_TYPE_HIKING
     20L -> ExerciseSessionRecord.EXERCISE_TYPE_GYMNASTICS
     21L -> ExerciseSessionRecord.EXERCISE_TYPE_SOCCER
     22L -> ExerciseSessionRecord.EXERCISE_TYPE_BASKETBALL
@@ -160,20 +155,23 @@ private fun exerciseType(code: Long?): Int = when (code) {
     58L, 120L -> ExerciseSessionRecord.EXERCISE_TYPE_VOLLEYBALL
     59L -> ExerciseSessionRecord.EXERCISE_TYPE_CRICKET
     60L -> ExerciseSessionRecord.EXERCISE_TYPE_RUGBY
-    61L, 97L -> ExerciseSessionRecord.EXERCISE_TYPE_ICE_HOCKEY
+    97L -> ExerciseSessionRecord.EXERCISE_TYPE_ICE_HOCKEY
     62L -> ExerciseSessionRecord.EXERCISE_TYPE_DANCING
     77L -> ExerciseSessionRecord.EXERCISE_TYPE_ROWING
     96L -> ExerciseSessionRecord.EXERCISE_TYPE_GOLF
     98L -> ExerciseSessionRecord.EXERCISE_TYPE_SQUASH
     100L, 116L, 142L, 143L, 144L -> ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING
-    101L, 78L -> ExerciseSessionRecord.EXERCISE_TYPE_PADDLING
+    101L, 78L, 134L -> ExerciseSessionRecord.EXERCISE_TYPE_PADDLING
     102L -> ExerciseSessionRecord.EXERCISE_TYPE_SAILING
     103L -> ExerciseSessionRecord.EXERCISE_TYPE_SURFING
     119L -> ExerciseSessionRecord.EXERCISE_TYPE_WATER_POLO
-    122L, 123L, 124L, 125L, 126L, 127L, 128L, 131L, 137L, 138L, 139L, 141L, 146L, 147L, 148L ->
+    122L, 124L, 125L, 127L, 128L, 131L, 137L, 141L, 146L, 147L, 148L ->
         ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING
     140L -> ExerciseSessionRecord.EXERCISE_TYPE_EXERCISE_CLASS
-    129L -> ExerciseSessionRecord.EXERCISE_TYPE_ICE_SKATING
+    111L -> ExerciseSessionRecord.EXERCISE_TYPE_FENCING
+    139L -> ExerciseSessionRecord.EXERCISE_TYPE_BOXING
+    138L -> ExerciseSessionRecord.EXERCISE_TYPE_STAIR_CLIMBING_MACHINE
+    129L, 155L -> ExerciseSessionRecord.EXERCISE_TYPE_ICE_SKATING
     154L -> ExerciseSessionRecord.EXERCISE_TYPE_SKIING
     156L -> ExerciseSessionRecord.EXERCISE_TYPE_FOOTBALL_AMERICAN
     157L -> ExerciseSessionRecord.EXERCISE_TYPE_FOOTBALL_AUSTRALIAN

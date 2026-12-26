@@ -19,6 +19,7 @@ data class HealthConnectSettings(
 
 data class HealthConnectState(
     val settings: HealthConnectSettings = HealthConnectSettings(),
+    val hasSource: Boolean = false,
     val availability: HealthConnectAvailability = HealthConnectAvailability.UNAVAILABLE,
     val grantedPermissions: Set<String> = emptySet(),
     val requiredPermissions: Set<String> = emptySet(),

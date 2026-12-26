@@ -8,10 +8,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class AndroidHealthConnectSettingsStore(context: Context) : HealthConnectSettingsStore {
-    private val preferences = context.applicationContext
-        .getSharedPreferences("health-connect", Context.MODE_PRIVATE)
+    private val app = context.applicationContext
+    private fun preferences(sourceKey: String) =
+        app.getSharedPreferences("health-connect-$sourceKey", Context.MODE_PRIVATE)
 
-    override suspend fun load(): HealthConnectSettings = withContext(Dispatchers.IO) {
+    override suspend fun load(sourceKey: String): HealthConnectSettings = withContext(Dispatchers.IO) {
+        val preferences = preferences(sourceKey)
         val categories = preferences.getStringSet(CATEGORIES, null)
             ?.mapNotNull { value -> HealthConnectCategory.entries.firstOrNull { it.name == value } }?.toSet()
             ?: HealthConnectCategory.entries.toSet()
@@ -22,8 +24,8 @@ class AndroidHealthConnectSettingsStore(context: Context) : HealthConnectSetting
         )
     }
 
-    override suspend fun save(settings: HealthConnectSettings) = withContext(Dispatchers.IO) {
-        check(preferences.edit()
+    override suspend fun save(sourceKey: String, settings: HealthConnectSettings) = withContext(Dispatchers.IO) {
+        check(preferences(sourceKey).edit()
             .putBoolean(ENABLED, settings.enabled)
             .putStringSet(CATEGORIES, settings.categories.mapTo(mutableSetOf(), HealthConnectCategory::name))
             .putBoolean(INCLUDE_ROUTES, settings.includeRoutes)
