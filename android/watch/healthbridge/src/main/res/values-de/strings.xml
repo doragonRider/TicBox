@@ -1,0 +1,47 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- ISO dates need literal hyphens, not typographic range dashes. -->
+    <string name="app_name">Local Bridge</string>
+    <string name="bridge_enable">Telefon das Lesen erlauben</string>
+    <string name="bridge_enable_summary">Gesundheitsdaten über Bluetooth</string>
+    <string name="bridge_permission">Bluetooth erlauben</string>
+    <string name="bridge_explanation">Dein gekoppeltes Telefon kann Gesundheitsdaten im Hintergrund ausschließlich über Bluetooth lesen. Im Alltag musst du diese Seite nicht öffnen. Die Uhrensuche funktioniert in beiden Fällen. Diese App meldet sich nicht an und verbindet sich mit keiner Hersteller-Cloud.</string>
+    <string name="bridge_root_enable">Vollständige Trainings lesen (Root)</string>
+    <string name="bridge_root_off">Root erforderlich</string>
+    <string name="bridge_root_requesting">In Magisk bestätigen …</string>
+    <string name="bridge_root_granted">Ein. Synchronisiere von deinem Telefon.</string>
+    <string name="bridge_root_denied">Root nicht gewährt</string>
+    <string name="bridge_root_explanation">Liest außerdem Trainings, GPS-Routen und Details pro Messpunkt. Erlaube beim Einschalten die Magisk-Abfrage. Dabei wird ein temporärer Datenbank-Snapshot im privaten Ordner dieser App erstellt und nach dem Lesen gelöscht. Die vorhandenen Trainingsdaten werden nicht verändert. Das normale Lesen von Gesundheitsdaten bleibt davon unberührt, wenn dies deaktiviert ist.</string>
+    <string name="export_open">Gesundheitsdaten als JSON exportieren</string>
+    <string name="export_intro">Wird unter Download/TicBox gespeichert und niemals hochgeladen. Die Datei enthält Gesundheitswerte, Datensatz-IDs und Zeiten. Vollständige Trainingspunkte enthalten außerdem GPS-Standorte und sind standardmäßig deaktiviert; prüfe daher den Datenschutz der Routen vor dem Teilen. Aktiviere Root-Quellen zuerst auf der vorherigen Seite.</string>
+    <string name="export_sources">Quellen</string>
+    <string name="export_table_point">Messwerte (POINT)</string>
+    <string name="export_table_session">Sitzungen (SESSION)</string>
+    <string name="export_table_sport">Trainingsübersichten (SPORT)</string>
+    <string name="export_table_fitness_record">Vollständige Trainings (Root RECORD)</string>
+    <string name="export_table_fitness_point">Trainingspunkte und GPS (Root POINT)</string>
+    <string name="export_types">Typ-IDs</string>
+    <string name="export_types_all">Alle</string>
+    <string name="export_point_types">Blutsauerstoff 28, Schlafphasen 2</string>
+    <string name="export_session_types">Schlaf 100</string>
+    <string name="export_sport_types">Verwendet eigene Trainings-IDs</string>
+    <string name="export_sleep_oxygen_preset">Voreinstellung für Schlaf- und Sauerstoffmessungen verwenden</string>
+    <string name="export_range">Zeitraum</string>
+    <string name="export_from">Von</string>
+    <string name="export_to">Bis</string>
+    <string name="export_range_any">Beliebig</string>
+    <string name="export_range_note" tools:ignore="TypographyDashes">Gib ein Datum, Datum und Uhrzeit oder Epoch-Millisekunden ein, zum Beispiel 2026-11-03 oder 2026-11-03 08:30. Zeiten verwenden die Zeitzone der Uhr. Ein Enddatum schließt den gesamten Tag ein.</string>
+    <string name="export_options">Optionen</string>
+    <string name="export_maximum">Zeilen pro Quelle</string>
+    <string name="export_maximum_range">1 bis 5000</string>
+    <string name="export_redact">Konto- und Geräte-IDs anonymisieren</string>
+    <string name="export_redact_summary">Innerhalb dieses Exports konsistent</string>
+    <string name="export_notes">Zeilen werden in der Cursor-Reihenfolge der Quelle gelesen und sind daher nicht unbedingt die neuesten. Abbrüche, Zeilenlimits und verweigerte Abfragen werden im Status der Datei vermerkt. Du kannst vorher WLAN und Bluetooth deaktivieren und die Datei nur über USB abrufen.</string>
+    <string name="export_start">Exportieren</string>
+    <string name="export_cancel">Abbrechen</string>
+    <string name="export_invalid_selection" tools:ignore="TypographyDashes">Wähle mindestens eine Quelle und prüfe Typ-IDs, Daten und Zeilenanzahl. Daten sehen wie 2026-11-03 und Zeiten wie 2026-11-03 08:30 aus. Der Beginn darf nicht nach dem Ende liegen.</string>
+    <string name="export_running">Export läuft … Beim Abbrechen bleiben bereits gelesene Daten erhalten.</string>
+    <string name="export_progress">%1$s\nGeprüft: %2$d\nExportiert: %3$d</string>
+    <string name="export_done">Gespeicherte Zeilen: %1$d\nStatus: %2$s\nLauf-ID: %3$s\nGespeichert unter: %4$s</string>
+    <string name="export_failed">Export fehlgeschlagen: %1$s. Frühere Downloads bleiben erhalten.</string>
+    <string name="export_busy">Der letzte Export wird noch abgeschlossen. Versuche es gleich erneut.</string>
+</resources>

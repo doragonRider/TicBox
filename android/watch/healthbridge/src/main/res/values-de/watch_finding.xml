@@ -1,0 +1,9 @@
+<resources>
+    <string name="find_watch_title">Uhr suchen</string>
+    <string name="find_watch_preparing">Klingelton und Vibration werden gestartet …</string>
+    <string name="find_watch_ringing">Dein Telefon sucht diese Uhr. Der Klingelton wird abgespielt.</string>
+    <string name="find_watch_vibrating">Dein Telefon sucht diese Uhr. Sie vibriert, aber der Klingelton ist möglicherweise nicht verfügbar.</string>
+    <string name="find_watch_failed">Klingelton und Vibration konnten nicht gestartet werden. Du kannst diese Seite schließen.</string>
+    <string name="find_watch_invalid_request">Diese Suchanfrage ist unvollständig. Versuche es auf deinem Telefon erneut.</string>
+    <string name="find_watch_stop">Stopp</string>
+</resources>

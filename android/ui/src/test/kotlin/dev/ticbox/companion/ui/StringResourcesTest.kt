@@ -10,7 +10,7 @@ import org.w3c.dom.Element
 /** Every language has the same keys and the same format arguments, so no text is assembled. */
 class StringResourcesTest {
     private val res = File("src/main/res")
-    private val languages = listOf("values", "values-zh", "values-b+zh+Hant")
+    private val languages = listOf("values", "values-de", "values-zh", "values-b+zh+Hant")
 
     private fun load(folder: String): Map<String, List<String>> {
         val document =

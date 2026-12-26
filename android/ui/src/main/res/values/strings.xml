@@ -427,6 +427,7 @@
     <string name="language_title">Language</string>
     <string name="language_system">System default</string>
     <string name="language_english">English</string>
+    <string name="language_german">Deutsch</string>
     <string name="language_simplified_chinese">简体中文</string>
     <string name="language_traditional_chinese">繁體中文</string>
     <string name="language_note">You can also change this in Android Settings › Apps › Language.</string>

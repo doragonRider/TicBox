@@ -56,12 +56,12 @@ android {
         jniLibs { useLegacyPackaging = true }
     }
     lint { lintConfig = rootProject.file("lint-toolbox.xml") }
-    // Only English and Chinese are packaged, also for libraries such as Material, so an
+    // Only supported languages are packaged, also for libraries such as Material, so an
     // unsupported system language shows English everywhere instead of a mix of languages.
     androidResources {
-        localeFilters += listOf("en", "zh", "zh-rCN", "zh-rTW", "zh-rHK", "b+zh+Hant")
+        localeFilters += listOf("en", "de", "zh", "zh-rCN", "zh-rTW", "zh-rHK", "b+zh+Hant")
     }
-    // Both languages remain available when an unsupported OS locale falls back to English.
+    // All languages remain available when an unsupported OS locale falls back to English.
     bundle { language { enableSplit = false } }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

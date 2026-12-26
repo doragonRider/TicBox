@@ -29,7 +29,7 @@ android {
     buildFeatures { compose = true }
     sourceSets["main"].assets.srcDir(rootProject.file("toolbox-resources"))
     // Match the phone's supported languages; dependency translations need not fill the watch APK.
-    androidResources { localeFilters += listOf("en", "zh", "zh-rCN", "zh-rTW", "zh-rHK", "b+zh+Hant") }
+    androidResources { localeFilters += listOf("en", "de", "zh", "zh-rCN", "zh-rTW", "zh-rHK", "b+zh+Hant") }
     packaging { dex { useLegacyPackaging = true } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     testOptions {

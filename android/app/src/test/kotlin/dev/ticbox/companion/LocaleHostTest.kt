@@ -1,5 +1,8 @@
 package dev.ticbox.companion
 
+import dev.ticbox.companion.ui.AppLanguage
+import dev.ticbox.companion.ui.common.contentLocale
+import java.util.Locale
 import kotlin.test.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -8,8 +11,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * Only English and Chinese resources are packaged (localeFilters), so an unsupported system
- * language falls back to English for both app text and library text such as Material dialogs.
+ * Only supported languages are packaged (localeFilters), so an unsupported system language falls
+ * back to English for both app text and library text such as Material dialogs.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = android.app.Application::class)
@@ -27,6 +30,13 @@ class LocaleHostTest {
     }
 
     @Test
+    @Config(qualifiers = "de-rDE")
+    fun germanIsUsedForAppAndLibraryText() {
+        assertEquals("Gesundheit", text(healthTab))
+        assertEquals("Datum auswählen", text(datePickerTitle))
+    }
+
+    @Test
     @Config(qualifiers = "zh-rCN")
     fun simplifiedChineseIsUsedForAppAndLibraryText() {
         assertEquals("健康", text(healthTab))
@@ -38,5 +48,11 @@ class LocaleHostTest {
     fun traditionalChineseHasItsOwnTranslation() {
         assertEquals("健康", text(healthTab))
         assertEquals("設定", text(dev.ticbox.companion.ui.R.string.tab_settings))
+    }
+
+    @Test
+    fun germanLanguageAndFormattingAreRecognized() {
+        assertEquals(AppLanguage.GERMAN, AppLanguage.fromTag("de-DE"))
+        assertEquals(Locale.GERMANY, contentLocale(Locale.GERMANY))
     }
 }

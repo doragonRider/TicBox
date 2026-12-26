@@ -1,0 +1,4 @@
+<resources>
+    <string name="pairing_existing_bond_notice">Beim erneuten Koppeln wird die alte Bluetooth-Kopplung dieser Uhr auf deinem Telefon gelöscht. Falls sich die Bluetooth-Einstellungen öffnen, lösche dort die ausgewählte Uhr und kehre zurück. Die auf deinem Telefon gespeicherten Gesundheitsdaten bleiben erhalten.</string>
+    <string name="pairing_phase_clearing_old_bond">Die alte Bluetooth-Kopplung wird gelöscht. Falls sich die Systemeinstellungen öffnen, lösche dort diese Uhr und kehre zurück.</string>
+</resources>

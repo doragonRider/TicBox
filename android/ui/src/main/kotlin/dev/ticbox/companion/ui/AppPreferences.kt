@@ -30,6 +30,7 @@ data class AppearanceSettings(
 enum class AppLanguage(val languageTag: String) {
     SYSTEM(""),
     ENGLISH("en"),
+    GERMAN("de"),
     SIMPLIFIED_CHINESE("zh-Hans"),
     TRADITIONAL_CHINESE("zh-Hant");
 
@@ -39,6 +40,7 @@ enum class AppLanguage(val languageTag: String) {
             val locale = Locale.forLanguageTag(tag)
             return when {
                 locale.language == "en" -> ENGLISH
+                locale.language == "de" -> GERMAN
                 locale.language != "zh" -> SYSTEM
                 locale.script == "Hant" || locale.country in setOf("TW", "HK", "MO") ->
                     TRADITIONAL_CHINESE
