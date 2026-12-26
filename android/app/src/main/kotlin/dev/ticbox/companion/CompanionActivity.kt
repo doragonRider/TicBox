@@ -75,11 +75,7 @@ class CompanionActivity : ComponentActivity(), SystemActions {
         registerForActivityResult(PermissionController.createRequestPermissionResultContract()) {
             val session = app.sessions.state.value.readySession ?: return@registerForActivityResult
             app.applicationScope.launch {
-                runCatching {
-                    session.services.healthConnect.refreshPermissions()
-                    session.services.healthConnect.sync()
-                }
-                    .onFailure { Log.w(TAG, "Refreshing Health Connect access failed", it) }
+                session.services.healthConnect.refreshPermissions()
             }
         }
 
@@ -158,15 +154,15 @@ class CompanionActivity : ComponentActivity(), SystemActions {
     }
 
     override fun requestHealthConnectPermissions() {
-        val permissions =
-            app.sessions.binder.value
-                ?.services
-                ?.healthConnect
-                ?.state
-                ?.value
-                ?.requiredPermissions
-                .orEmpty()
-        if (permissions.isNotEmpty()) healthConnectPermissions.launch(permissions)
+        val state = app.sessions.binder.value?.services?.healthConnect?.state?.value ?: return
+        val missing = state.requiredPermissions - state.grantedPermissions
+        if (state.settings.enabled && missing.isNotEmpty()) {
+            try {
+                healthConnectPermissions.launch(missing)
+            } catch (_: ActivityNotFoundException) {
+                app.messages.show(uiText(R.string.error_open_settings))
+            }
+        }
     }
 
     override fun requestSosAccess(access: SosAccess) {

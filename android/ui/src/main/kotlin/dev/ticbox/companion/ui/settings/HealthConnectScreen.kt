@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ticbox.companion.api.HealthConnectAvailability
 import dev.ticbox.companion.api.HealthConnectCategory
@@ -73,11 +74,15 @@ fun HealthConnectScreen(onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val pending by viewModel.pending.collectAsStateWithLifecycle()
     val system = LocalSystemActions.current
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refreshPermissions()
+        onPauseOrDispose {}
+    }
     PageScaffold(stringResource(R.string.health_connect_title), onBack = onBack) { padding ->
         PageColumn(padding) {
             val current = state
-            if (current == null) {
-                Text(stringResource(R.string.no_watch_body))
+            if (current == null || !current.hasSource) {
+                Text(stringResource(R.string.health_connect_no_watch))
                 return@PageColumn
             }
             FootnoteText(stringResource(R.string.health_connect_intro))
@@ -109,7 +114,7 @@ fun HealthConnectScreen(onBack: () -> Unit) {
                         checked = category in current.settings.categories,
                         onCheckedChange = { enabled -> viewModel.setCategory(category, enabled) },
                         summary = stringResource(category.summary),
-                        enabled = current.settings.enabled && category !in pending,
+                        enabled = category !in pending,
                     )
                 }
             }
@@ -124,14 +129,19 @@ fun HealthConnectScreen(onBack: () -> Unit) {
                         HealthConnectCategory.WORKOUTS in current.settings.categories &&
                         "routes" !in pending,
             )
+            if (current.settings.enabled && current.settings.categories.isEmpty()) {
+                FootnoteText(stringResource(R.string.health_connect_choose_category))
+            }
             BusyBar(current.phase == HealthConnectSyncPhase.SYNCING)
             Button(
                 onClick = viewModel::sync,
                 modifier = Modifier.fillMaxWidth(),
                 enabled =
                     current.settings.enabled &&
+                        current.settings.categories.isNotEmpty() &&
                         current.availability == HealthConnectAvailability.AVAILABLE &&
-                        current.phase != HealthConnectSyncPhase.NEEDS_PERMISSION &&
+                        current.requiredPermissions.isNotEmpty() &&
+                        current.grantedPermissions.containsAll(current.requiredPermissions) &&
                         current.phase != HealthConnectSyncPhase.SYNCING &&
                         "sync" !in pending,
             ) {
@@ -156,6 +166,7 @@ fun HealthConnectScreen(onBack: () -> Unit) {
                 )
             }
             current.reason?.let { Text(stringResource(R.string.health_connect_failed, it)) }
+            FootnoteText(stringResource(R.string.health_connect_storage))
             FootnoteText(stringResource(R.string.health_connect_note))
         }
     }
@@ -189,3 +200,25 @@ private val HealthConnectCategory.summary: Int
             HealthConnectCategory.SLEEP -> R.string.health_connect_sleep_summary
             HealthConnectCategory.WORKOUTS -> R.string.health_connect_workouts_summary
         }
+
+// The system can open this page without a watch, a bound service or any permissions.
+@Composable
+fun HealthConnectPrivacyScreen(onBack: () -> Unit) {
+    PageScaffold(stringResource(R.string.health_connect_privacy), onBack = onBack) { padding ->
+        PageColumn(padding) {
+            Text(stringResource(R.string.health_connect_intro))
+            Text(stringResource(R.string.health_connect_enabled_summary))
+            Text(stringResource(R.string.health_connect_storage))
+            HealthConnectCategory.entries.forEach { category ->
+                Text(stringResource(category.title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(category.summary))
+            }
+            Text(
+                stringResource(R.string.health_connect_routes),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(stringResource(R.string.health_connect_routes_summary))
+            Text(stringResource(R.string.health_connect_note))
+        }
+    }
+}
