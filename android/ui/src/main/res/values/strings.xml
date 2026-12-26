@@ -1428,7 +1428,7 @@
     <string name="screen_value_encoder_capped">The encoder goes up to %1$s, so the stream uses %1$s</string>
     <string name="screen_h265_unavailable">The mirrored device has no H265 encoder</string>
     <string name="screen_codec_options">Encoder options (experimental)</string>
-    <string name="screen_codec_options_hint">Added after the app\'s own, so a key given here wins. For example video-qp-max=35,bitrate-mode=1</string>
+    <string name="screen_codec_options_hint">Added after the app\'s own, so a key given here wins. For example %1$s</string>
     <string name="screen_codec_options_invalid">Use key=value or key:type=value, separated by commas. Types: int, long, float, string</string>
     <string name="screen_codec_options_unsupported">The connected device\'s toolbox can\'t take encoder options, so they aren\'t sent</string>
     <string name="screen_smooth_playback">Smoothness first</string>

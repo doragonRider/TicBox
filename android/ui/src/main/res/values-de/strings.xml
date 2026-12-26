@@ -1428,7 +1428,7 @@
     <string name="screen_value_encoder_capped">Der Encoder unterstützt bis zu %1$s, daher verwendet der Stream %1$s</string>
     <string name="screen_h265_unavailable">Das übertragene Gerät hat keinen H265-Encoder</string>
     <string name="screen_codec_options">Encoder-Optionen (experimentell)</string>
-    <string name="screen_codec_options_hint">Werden hinter den eigenen Optionen der App angefügt, daher gewinnt ein hier vergebener Schlüssel. Zum Beispiel video-qp-max=35,bitrate-mode=1</string>
+    <string name="screen_codec_options_hint">Werden hinter den eigenen Optionen der App angefügt, daher gewinnt ein hier vergebener Schlüssel. Zum Beispiel %1$s</string>
     <string name="screen_codec_options_invalid">Verwende key=value oder key:type=value, durch Kommas getrennt. Typen: int, long, float, string</string>
     <string name="screen_codec_options_unsupported">Die Toolbox des verbundenen Geräts akzeptiert keine Encoder-Optionen, daher werden sie nicht gesendet</string>
     <string name="screen_smooth_playback">Flüssigkeit zuerst</string>

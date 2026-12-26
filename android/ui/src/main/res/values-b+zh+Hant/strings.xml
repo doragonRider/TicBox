@@ -1407,7 +1407,7 @@
     <string name="screen_value_encoder_capped">編碼器最高 %1$s，將按 %1$s 執行</string>
     <string name="screen_h265_unavailable">受控端沒有 H265 編碼器</string>
     <string name="screen_codec_options">編碼器參數（實驗）</string>
-    <string name="screen_codec_options_hint">附加在 App 自身的參數之後，同名參數以這裡為準，例如 video-qp-max=35,bitrate-mode=1</string>
+    <string name="screen_codec_options_hint">附加在 App 自身的參數之後，同名參數以這裡為準，例如 %1$s</string>
     <string name="screen_codec_options_invalid">格式為 鍵=值 或 鍵:類型=值，用英文逗號分隔；類型可為 int、long、float、string</string>
     <string name="screen_codec_options_unsupported">目前連線的工具箱不支援編碼器參數，不會傳送</string>
     <string name="screen_smooth_playback">流暢優先</string>

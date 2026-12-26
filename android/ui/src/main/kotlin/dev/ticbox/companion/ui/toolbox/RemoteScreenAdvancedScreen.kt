@@ -334,13 +334,15 @@ private fun CodecOptionsField(saved: String, supported: Boolean, onValue: (Strin
         label = { Text(stringResource(R.string.screen_codec_options)) },
         supportingText = {
             Text(
-                stringResource(
-                    when {
-                        !valid -> R.string.screen_codec_options_invalid
-                        !supported -> R.string.screen_codec_options_unsupported
-                        else -> R.string.screen_codec_options_hint
-                    }
-                )
+                when {
+                    !valid -> stringResource(R.string.screen_codec_options_invalid)
+                    !supported -> stringResource(R.string.screen_codec_options_unsupported)
+                    else ->
+                        stringResource(
+                            R.string.screen_codec_options_hint,
+                            "video-qp-max=35,bitrate-mode=1",
+                        )
+                }
             )
         },
         isError = !valid,
