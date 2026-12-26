@@ -1,0 +1,9 @@
+<resources>
+    <string name="setup_checkin_option_title">嘗試進行 Google 裝置檢查（選用）</string>
+    <string name="setup_checkin_option_body">預設會略過此步驟。檢查時可能會使用手錶的網路連線向 Google 註冊裝置。你可以隨時略過檢查，繼續進行本機設定。</string>
+    <string name="setup_checkin_action_title">Google 裝置檢查</string>
+    <string name="setup_checkin_step">Google 裝置檢查</string>
+    <string name="setup_checkin_wait_body">正在檢查手錶的 Google 裝置註冊狀態。你可以立即略過，無需等候回應。</string>
+    <string name="setup_checkin_failed_body">尚未確認 Google 裝置檢查是否完成。你可以重試，或略過檢查並繼續進行本機設定。</string>
+    <string name="setup_checkin_skip">略過這項檢查</string>
+</resources>

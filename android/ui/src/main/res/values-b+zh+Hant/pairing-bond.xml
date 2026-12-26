@@ -1,0 +1,4 @@
+<resources>
+    <string name="pairing_existing_bond_notice">重新配對會清除手機上這支手錶原有的藍牙配對記錄。如果系統開啟藍牙設定，請先取消所選手錶的配對再返回。手機上已儲存的健康記錄會保留。</string>
+    <string name="pairing_phase_clearing_old_bond">正在清除舊的藍牙配對記錄。如果系統開啟設定，請先取消這支手錶的配對再返回。</string>
+</resources>
