@@ -1,0 +1,9 @@
+<resources>
+    <string name="find_watch_title">워치 찾기</string>
+    <string name="find_watch_preparing">벨소리와 진동이 시작됩니다…</string>
+    <string name="find_watch_ringing">휴대전화가 이 워치를 찾고 있습니다. 벨소리가 재생 중입니다.</string>
+    <string name="find_watch_vibrating">휴대전화가 이 워치를 찾고 있습니다. 진동이 나지만 벨소리가 사용할 수 없을 수도 있습니다.</string>
+    <string name="find_watch_failed">벨소리와 진동이 작동하지 않아요. 이 페이지를 닫으세요.</string>
+    <string name="find_watch_invalid_request">이 검색 요청은 불완전합니다. 휴대전화에서 다시 시도해 주세요.</string>
+    <string name="find_watch_stop">중단</string>
+</resources>

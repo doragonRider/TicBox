@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_notification_listener">TicBox 알림 동기화</string>
+    <string name="service_channel_name">워치 연결</string>
+    <string name="service_waiting_bluetooth">블루투스 대기 중</string>
+    <string name="service_permission_required">블루투스 권한 필요</string>
+    <string name="service_pairing_attention">워치 페어링 확인 필요</string>
+    <string name="service_preparing">워치 연결 준비 중</string>
+    <string name="service_connecting">워치에 연결 중</string>
+    <string name="service_connected">워치 연결됨</string>
+    <string name="service_reconnecting">워치에 다시 연결 중</string>
+    <string name="service_attention">워치 연결 확인 필요</string>
+    <string name="service_find_phone_ringing">휴대전화 찾기 벨소리 재생 중</string>
+    <string name="service_action_stop_ringing">벨소리 중지</string>
+</resources>

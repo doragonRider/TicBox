@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demo_watch_name">데모 워치</string>
+    <string name="demo_watch_model">TicWatch Pro 5 Enduro (데모)</string>
+    <string name="demo_face_essential">Essential</string>
+    <string name="demo_face_sport">Sport</string>
+    <string name="demo_face_daylight">Daylight</string>
+    <string name="demo_face_field">Field</string>
+    <string name="demo_media_app">데모 플레이어</string>
+    <string name="demo_media_title">아침 산책</string>
+    <string name="demo_media_artist">샘플 아티스트</string>
+    <string name="demo_app_weather">날씨</string>
+    <string name="demo_app_timer">타이머</string>
+    <string name="demo_app_compass">컴퍼스</string>
+    <string name="demo_face_photo">사진</string>
+    <string name="demo_account_nickname">데모 사용자</string>
+    <string name="demo_audio_earpiece">헤드폰</string>
+    <string name="demo_audio_speaker">스피커</string>
+    <string name="demo_sos_contact">Sam Rivera</string>
+</resources>

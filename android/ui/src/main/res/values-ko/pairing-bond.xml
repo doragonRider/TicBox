@@ -1,0 +1,4 @@
+<resources>
+    <string name="pairing_existing_bond_notice">다시 페어링하면 휴대전화에서 이 워치의 기존 블루투스 페어링이 삭제됩니다. 블루투스 설정이 열리면 선택한 워치의 등록을 해제하고 돌아오세요. 휴대전화에 저장된 건강 기록은 유지됩니다.</string>
+    <string name="pairing_phase_clearing_old_bond">기존 블루투스 페어링을 삭제하는 중입니다. 시스템 설정이 열리면 이 워치의 등록을 해제하고 돌아오세요.</string>
+</resources>

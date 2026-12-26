@@ -1,0 +1,10 @@
+<resources>
+    <string name="sos_assistance_channel">SOS 긴급 연락처 지원</string>
+    <string name="sos_assistance_title">SOS 문자 전송 중</string>
+    <string name="sos_assistance_text">긴급 연락처에 문자 메시지를 보내고 있습니다. 언제든지 중지할 수 있습니다.</string>
+    <string name="sos_assistance_stop">중지</string>
+    <string name="sos_assistance_initial">제 TicWatch에서 긴급 SOS 알림이 울렸습니다. 도움이 필요할 수 있습니다. 제게 연락해 주세요.</string>
+    <string name="sos_assistance_location">TicWatch 긴급 SOS: 제 위치가 업데이트되었습니다.</string>
+    <string name="sos_assistance_finished">TicWatch: 24시간 제한에 도달하여 긴급 연락처로의 SOS 문자 전송을 종료했습니다.</string>
+    <string name="sos_assistance_battery">휴대전화 배터리: %1$d%%.</string>
+</resources>
