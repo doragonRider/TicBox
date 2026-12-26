@@ -32,6 +32,7 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -88,6 +89,7 @@ import dev.ticbox.companion.ui.navigation.AppManagerRoute
 import dev.ticbox.companion.ui.navigation.ClipboardRoute
 import dev.ticbox.companion.ui.navigation.FileManagerRoute
 import dev.ticbox.companion.ui.navigation.HealthOverviewRoute
+import dev.ticbox.companion.ui.navigation.LanguageRoute
 import dev.ticbox.companion.ui.navigation.LocalBridgeRoute
 import dev.ticbox.companion.ui.navigation.RemoteScreenRoute
 import dev.ticbox.companion.ui.navigation.SplitInstallerRoute
@@ -519,6 +521,21 @@ class ToolboxPagesTest {
                 .onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
                 .getBoundsInRoot()
         text("Back").getBoundsInRoot().top.assertIsEqualTo(pane.top, "first control")
+    }
+
+    @Test
+    fun watchLanguageCanBeChangedIndependentlyOfTheApp() {
+        val nav = show()
+        nav.open(WatchPreferencesRoute)
+        text("Deutsch").performScrollTo().assertIsEnabled().performClick()
+        compose.waitUntil(5_000) {
+            compose
+                .onAllNodes(hasText("Deutsch") and isSelected())
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        nav.open(LanguageRoute)
+        text("System default").assertIsSelected()
     }
 
     @Test

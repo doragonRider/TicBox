@@ -47,8 +47,17 @@ class StringResourcesTest {
     private fun load(dir: File, language: String): Map<String, List<String>> {
         val entries = mutableMapOf<String, List<String>>()
         val quantities =
-            if (language in setOf("zh-Hans", "zh-Hant", "ja", "ko")) setOf("other")
-            else setOf("one", "other")
+            when (language) {
+                "zh-Hans",
+                "zh-Hant",
+                "ja",
+                "ko" -> setOf("other")
+                "fr",
+                "es",
+                "pt-BR",
+                "it" -> setOf("one", "many", "other")
+                else -> setOf("one", "other")
+            }
         for (file in dir.listFiles().orEmpty().filter { it.extension == "xml" }) {
             val nodes = parser.parse(file).documentElement.childNodes
             for (i in 0 until nodes.length) {
