@@ -51,6 +51,12 @@ class BridgeSetupScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "de-rDE-$WATCH")
+    fun germanReadPermissionIsVisibleOnTheFirstScreen() {
+        compose.onNodeWithText("Telefon das Lesen erlauben").assertIsDisplayed()
+    }
+
+    @Test
     @Config(qualifiers = "zh-rCN-$WATCH")
     fun simplifiedChineseHasItsOwnName() {
         compose.onNodeWithText("本地桥接").assertIsDisplayed()

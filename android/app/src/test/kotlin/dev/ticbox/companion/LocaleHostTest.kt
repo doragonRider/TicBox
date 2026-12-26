@@ -1,5 +1,7 @@
 package dev.ticbox.companion
 
+import android.app.LocaleManager
+import android.os.LocaleList
 import dev.ticbox.companion.ui.AppLanguage
 import dev.ticbox.companion.ui.common.contentLocale
 import java.util.Locale
@@ -21,6 +23,26 @@ class LocaleHostTest {
 
     private val datePickerTitle = androidx.compose.material3.R.string.m3c_date_picker_title
     private val healthTab = dev.ticbox.companion.ui.R.string.tab_health
+
+    @Test
+    fun languageChoicesRoundTripThroughAndroidSettings() {
+        val app = RuntimeEnvironment.getApplication()
+        val manager = app.getSystemService(LocaleManager::class.java)
+        val original = manager.applicationLocales
+        val preferences = AndroidAppPreferences(app)
+        try {
+            for (language in AppLanguage.entries) {
+                preferences.setLanguage(language)
+                assertEquals(language.languageTag, manager.applicationLocales.toLanguageTags())
+                assertEquals(language, AndroidAppPreferences(app).language.value)
+            }
+            manager.applicationLocales = LocaleList.getEmptyLocaleList()
+            preferences.refreshLanguage()
+            assertEquals(AppLanguage.SYSTEM, preferences.language.value)
+        } finally {
+            manager.applicationLocales = original
+        }
+    }
 
     @Test
     @Config(qualifiers = "nl-rNL")
