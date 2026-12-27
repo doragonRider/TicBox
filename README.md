@@ -185,9 +185,9 @@ To read everything again later, use Settings → Diagnostics → "Sync all healt
 
 ### Optional Health Connect export
 
-Under **Settings → Health Connect**, choose the categories to share, turn on export, grant write access and tap “Synchronize now”. Export is off by default and configured separately for each watch. The first export includes the current watch's history already stored on this phone. Later watch syncs also trigger export.
+Under **Settings → Health Connect**, choose the categories to share, turn on export, grant write access and tap “Synchronize now”. Export is off by default. The same settings apply to all local profiles and watches. The first export includes all available local watch history in the selected categories. Later watch syncs also trigger export.
 
-Workouts and GPS routes require full workout records from the watch, which need root access on the watch. Routes are off by default and require separate permission. Turning off export leaves previously exported data in place. Manage permissions and delete records in Health Connect.
+Workouts and GPS routes require full workout records from the watch, which need root access on the watch. Routes are off by default and require separate permission. If you turn off export or GPS routes during a sync, you can finish that sync with the previous settings or stop it immediately. Turning off export leaves previously exported data in place. Manage permissions and delete records in Health Connect.
 
 ## Everyday use
 

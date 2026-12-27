@@ -7,7 +7,7 @@
     <string name="health_connect_update_required">Health Connect needs an update before it can be used.</string>
     <string name="health_connect_unavailable">Health Connect is currently unavailable.</string>
     <string name="health_connect_enabled">Export to Health Connect</string>
-    <string name="health_connect_enabled_summary">Off by default. Applies to the current watch and includes its local history. Export runs after a watch sync or when you tap Synchronize now.</string>
+    <string name="health_connect_enabled_summary">Off by default. Includes local history from all watches in TicBox. Export runs after a watch sync or when you tap Synchronize now.</string>
     <string name="health_connect_grant">Allow Health Connect access</string>
     <string name="health_connect_categories">Data to export</string>
     <string name="health_connect_activity">Activity</string>
@@ -24,9 +24,15 @@
     <string name="health_connect_result">Inserted: %1$d · Updated: %2$d · Unchanged: %3$d</string>
     <string name="health_connect_last_sync">Last synchronization: %1$s</string>
     <string name="health_connect_failed">Health Connect synchronization failed (%1$s).</string>
-    <string name="health_connect_note">Other apps need your permission to read Health Connect data. Turning export off stops future writes. You can revoke access and delete exported data in Health Connect.</string>
+    <string name="health_connect_note">Other apps need your permission to read Health Connect data. You can revoke access and delete exported data in Health Connect.</string>
     <string name="health_connect_privacy">How TicBox uses Health Connect</string>
     <string name="health_connect_storage">TicBox requests write access only. It keeps an index on this phone to avoid duplicate exports. GPS routes are off by default and require separate permission.</string>
-    <string name="health_connect_no_watch">Select a watch before setting up Health Connect.</string>
     <string name="health_connect_choose_category">Choose at least one category to export.</string>
+    <string name="health_connect_sync_active">Sync in progress</string>
+    <string name="health_connect_disable_export">If you continue, this sync will finish before export turns off. Stopping now keeps data that has already been written.</string>
+    <string name="health_connect_disable_routes">If you continue, this sync will still export GPS routes. Stop now to turn off route export immediately. Existing routes will be kept.</string>
+    <string name="health_connect_continue_sync">Continue sync</string>
+    <string name="health_connect_stop_sync">Stop now</string>
+    <string name="health_connect_pending_change">This sync is using the previous settings. Changes apply from the next sync.</string>
+    <string name="health_connect_rejected">Records rejected by Health Connect: %1$d</string>
 </resources>

@@ -72,12 +72,11 @@ class AndroidHealthConnectTest {
         }
     }
 
-    @Test fun settingsAndExportIndexStayIsolatedAcrossRestarts() = runBlocking {
+    @Test fun settingsAreGlobalButExportIndexStaysIsolatedAcrossRestarts() = runBlocking {
         val preferences = AndroidHealthConnectSettingsStore(app)
         val settings = HealthConnectSettings(enabled = true, includeRoutes = true)
-        preferences.save("first", settings)
-        assertEquals(settings, AndroidHealthConnectSettingsStore(app).load("first"))
-        assertEquals(HealthConnectSettings(), preferences.load("second"))
+        preferences.save(settings)
+        assertEquals(settings, AndroidHealthConnectSettingsStore(app).load())
         AndroidHealthConnectExportStore(app).use {
             it.save("first", base.kind, "key", "digest", "id", 1)
         }

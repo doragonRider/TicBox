@@ -129,7 +129,7 @@ interface WatchClient : AutoCloseable {
 | `network` | Flow15 代理状态 | LISTENING 是本机监听，ACTIVE 是代理握手完成 |
 | `history` | 本机收到的电量和步数观察 | 时间是手机接收时间 |
 | `localHealth` | 本地健康同步、取消、状态和变更日志 | 见[本地桥接协议](../spec/local-bridge.md) |
-| `healthConnect` | 向手机 Health Connect 导出选定类别 | 按本地档案和手表分别授权，见[导出和真机验证](health.md#8-health-connect) |
+| `healthConnect` | 向手机 Health Connect 导出选定类别 | 所有本地档案和手表共用导出设置，见[导出和真机验证](health.md#8-health-connect) |
 | `healthRecords` | 原始行、结构化的点、睡眠、运动的查询 | 只读手机缓存，不联网；未采集过的来源返回 `SOURCE_UNAVAILABLE` |
 | `account`、`health` | Mobvoi 账号与健康云 | 见[账号与云](../spec/cloud.md) |
 | `google` | 账号复制、云同步设置、诊断设置 | 以 GMS 回调为准 |

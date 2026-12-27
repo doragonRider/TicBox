@@ -16,8 +16,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 interface HealthConnectSettingsStore {
-    suspend fun load(sourceKey: String): HealthConnectSettings
-    suspend fun save(sourceKey: String, settings: HealthConnectSettings)
+    suspend fun load(): HealthConnectSettings
+    suspend fun save(settings: HealthConnectSettings)
 }
 
 interface HealthConnectBackend {
@@ -40,30 +40,27 @@ class HealthConnectEngine(
     override val state: StateFlow<HealthConnectState> = mutableState.asStateFlow()
     private val changes = Mutex()
     private val closed = AtomicBoolean()
-    private var selected: HealthRecordSource.LocalDevice? = null
     @Volatile private var active: Job? = null
 
-    // The archive may include other profiles and watches. Consent belongs to one source.
-    suspend fun selectSource(source: HealthRecordSource.LocalDevice?) = changes.withLock {
-        if (selected == source || closed.get()) return@withLock
-        cancelExport()
-        selected = source
-        mutableState.value = HealthConnectState()
-        if (source == null) return@withLock
+    init {
+        scope.launch { refreshPermissions() }
+    }
+
+    // Also called by commands in case a manual or automatic sync races service startup.
+    private suspend fun loadLocked() {
+        if (state.value.initialized) return
         val settings = try {
-            settingsStore.load(HealthConnectConverter.sourceKey(source))
+            settingsStore.load()
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (problem: Exception) {
             log("settings_restore_failed", problem)
             HealthConnectSettings()
         }
-        mutableState.value = HealthConnectState(settings = settings, hasSource = true)
-        scope.launch { refreshPermissions() }
-        Unit
+        mutableState.value = HealthConnectState(settings = settings, initialized = true)
     }
 
-    override suspend fun setEnabled(enabled: Boolean) = change {
+    override suspend fun setEnabled(enabled: Boolean, timing: HealthConnectChangeTiming) = change(timing) {
         it.copy(enabled = enabled, includeRoutes = enabled && it.includeRoutes)
     }
 
@@ -72,35 +69,44 @@ class HealthConnectEngine(
         it.copy(categories = next, includeRoutes = it.includeRoutes && HealthConnectCategory.WORKOUTS in next)
     }
 
-    override suspend fun setIncludeRoutes(enabled: Boolean) = change {
+    override suspend fun setIncludeRoutes(enabled: Boolean, timing: HealthConnectChangeTiming) = change(timing) {
         it.copy(includeRoutes = enabled && it.enabled && HealthConnectCategory.WORKOUTS in it.categories)
     }
 
-    private suspend fun change(update: (HealthConnectSettings) -> HealthConnectSettings) = changes.withLock {
+    private suspend fun change(
+        timing: HealthConnectChangeTiming = HealthConnectChangeTiming.STOP_NOW,
+        update: (HealthConnectSettings) -> HealthConnectSettings,
+    ) = changes.withLock {
         alive()
-        val source = selected ?: return@withLock
-        val current = mutableState.value.settings
-        val next = update(current)
-        if (next == current) return@withLock
-        cancelExport()
+        loadLocked()
+        val current = state.value
+        val next = update(current.settings)
+        if (next == current.settings) return@withLock
+        val finish = current.running != null && timing == HealthConnectChangeTiming.AFTER_SYNC
+        if (!finish) cancelExport()
         try {
-            settingsStore.save(HealthConnectConverter.sourceKey(source), next)
+            // Save immediately so a process restart never restores consent the user withdrew.
+            settingsStore.save(next)
         } catch (problem: Exception) {
-            mutableState.value = HealthConnectState(hasSource = true, reason = "settings_save_failed")
+            cancelExport()
+            mutableState.value = HealthConnectState(initialized = true, reason = "settings_save_failed")
             throw problem
         }
-        mutableState.value = HealthConnectState(settings = next, hasSource = true)
+        mutableState.value = if (finish) current.copy(settings = next)
+            else HealthConnectState(settings = next, initialized = true, lastSyncAtMillis = current.lastSyncAtMillis)
         refreshLocked()
     }
 
     override suspend fun refreshPermissions() = changes.withLock {
-        if (!closed.get() && selected != null) refreshLocked()
+        if (closed.get()) return@withLock
+        loadLocked()
+        refreshLocked()
     }
 
     private suspend fun refreshLocked() {
-        val current = mutableState.value
-        val settings = current.settings
+        val current = state.value
         val availability = backend.availability
+        val settings = current.running?.settings ?: current.settings
         val required = if (settings.enabled) backend.requiredPermissions(settings) else emptySet()
         val granted = if (required.isNotEmpty() && availability == HealthConnectAvailability.AVAILABLE)
             try { backend.grantedPermissions() } catch (cancelled: CancellationException) {
@@ -109,53 +115,82 @@ class HealthConnectEngine(
                 log("permission_read_failed", problem)
                 emptySet()
             } else emptySet()
-        val next = phase(settings, availability, required, granted)
-        if (next != HealthConnectSyncPhase.IDLE) cancelExport()
+        // Continuing the current run never overrides a system permission revocation.
+        if (current.running != null && (availability != HealthConnectAvailability.AVAILABLE ||
+                !granted.containsAll(required))) cancelExport()
+        val running = current.running.takeIf { active != null }
+        val effective = running?.settings ?: current.settings
+        val permissions = when {
+            effective == settings -> required
+            effective.enabled -> backend.requiredPermissions(effective)
+            else -> emptySet()
+        }
+        val next = phase(effective, availability, permissions, granted)
         mutableState.value = current.copy(
-            availability = availability, grantedPermissions = granted, requiredPermissions = required,
-            phase = if (next == HealthConnectSyncPhase.IDLE && current.phase in setOf(
-                    HealthConnectSyncPhase.SYNCING, HealthConnectSyncPhase.COMPLETED, HealthConnectSyncPhase.FAILED,
-                )) current.phase else next,
+            availability = availability, grantedPermissions = granted, requiredPermissions = permissions,
+            running = running,
+            phase = when {
+                running != null -> HealthConnectSyncPhase.SYNCING
+                next == HealthConnectSyncPhase.IDLE && current.phase in setOf(
+                    HealthConnectSyncPhase.COMPLETED, HealthConnectSyncPhase.FAILED) -> current.phase
+                else -> next
+            },
         )
     }
 
-    override suspend fun sync() = syncAfterWatch(null)
-
-    suspend fun syncAfterWatch(expected: HealthRecordSource.LocalDevice?) {
+    override suspend fun sync() {
         val job = changes.withLock {
             if (closed.get() || active != null) return
-            val source = selected ?: return
-            if (expected != null && expected != source) return
-            val settings = mutableState.value.settings
+            loadLocked()
+            val settings = state.value.settings
             if (!settings.enabled || settings.categories.isEmpty()) return
             refreshLocked()
-            val ready = mutableState.value
+            val ready = state.value
             if (ready.availability != HealthConnectAvailability.AVAILABLE ||
                 ready.requiredPermissions.isEmpty() || !ready.grantedPermissions.containsAll(ready.requiredPermissions)) return
-            mutableState.value = ready.copy(phase = HealthConnectSyncPhase.SYNCING,
-                inserted = 0, updated = 0, skipped = 0, reason = null)
-            scope.launch(start = CoroutineStart.LAZY) {
-                val result = try {
-                    val summary = exportSource(source, settings, HealthConnectExporter(exportStore, backend.writer()))
-                    ready.copy(phase = HealthConnectSyncPhase.COMPLETED,
-                        inserted = summary.inserted, updated = summary.updated, skipped = summary.skipped,
-                        lastSyncAtMillis = clock(), reason = null)
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (problem: Exception) {
-                    log("sync_failed", problem)
-                    ready.copy(phase = HealthConnectSyncPhase.FAILED, reason = "sync_${problem.javaClass.simpleName}")
-                }
-                changes.withLock {
-                    if (active === currentCoroutineContext()[Job] && !closed.get()) {
-                        active = null
-                        mutableState.value = result
-                        if (result.phase == HealthConnectSyncPhase.FAILED) refreshLocked()
-                    }
-                }
-            }.also { active = it }
+            val run = HealthConnectRun(settings)
+            mutableState.value = ready.copy(phase = HealthConnectSyncPhase.SYNCING, running = run,
+                inserted = 0, updated = 0, skipped = 0, rejected = 0, reason = null)
+            scope.launch(start = CoroutineStart.LAZY) { export(run) }.also { active = it }
         }
         job.join()
+    }
+
+    private suspend fun export(run: HealthConnectRun) {
+        var summary = HealthConnectExportSummary()
+        val failure = try {
+            val exporter = HealthConnectExporter(exportStore, backend.writer())
+            // One app-wide switch, but keep the watch in the identity of every record.
+            val sources = records.sources().filterIsInstance<HealthRecordSource.LocalDevice>().distinct()
+            var readable = false
+            for (source in sources) {
+                currentCoroutineContext().ensureActive()
+                val result = exportSource(source, run.settings, exporter) ?: continue
+                readable = true
+                summary += result
+            }
+            check(readable) { "health_connect_source_unavailable" }
+            null
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (problem: Exception) {
+            log("sync_failed", problem)
+            "sync_${problem.javaClass.simpleName}"
+        }
+        changes.withLock {
+            val current = state.value
+            if (current.running !== run || active == null || closed.get()) return
+            active = null
+            // Keep any settings saved while this run was finishing.
+            mutableState.value = current.copy(
+                running = null,
+                phase = if (failure == null) HealthConnectSyncPhase.COMPLETED else HealthConnectSyncPhase.FAILED,
+                inserted = summary.inserted, updated = summary.updated, skipped = summary.skipped,
+                rejected = summary.rejected, reason = failure,
+                lastSyncAtMillis = if (failure == null) clock() else current.lastSyncAtMillis,
+            )
+            if (failure != null || current.settings != run.settings) refreshLocked()
+        }
     }
 
     private fun cancelExport() {
@@ -167,7 +202,7 @@ class HealthConnectEngine(
         source: HealthRecordSource.LocalDevice,
         settings: HealthConnectSettings,
         exporter: HealthConnectExporter,
-    ): HealthConnectExportSummary {
+    ): HealthConnectExportSummary? {
         var summary = HealthConnectExportSummary()
         var readable = false
         if (settings.categories.any { it == HealthConnectCategory.ACTIVITY || it == HealthConnectCategory.VITALS }) {
@@ -219,8 +254,7 @@ class HealthConnectEngine(
                 offset = next
             } while (true)
         }
-        check(readable) { "health_connect_source_unavailable" }
-        return summary
+        return summary.takeIf { readable }
     }
 
     private suspend fun fitnessPoints(

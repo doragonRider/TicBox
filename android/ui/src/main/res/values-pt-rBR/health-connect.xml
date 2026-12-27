@@ -7,7 +7,7 @@
     <string name="health_connect_update_required">Atualize o Health Connect para poder usá-lo.</string>
     <string name="health_connect_unavailable">O Health Connect está indisponível no momento.</string>
     <string name="health_connect_enabled">Exportar para o Health Connect</string>
-    <string name="health_connect_enabled_summary">A exportação fica desativada por padrão. Ela se aplica ao relógio atual e inclui o histórico local dele. Os dados são exportados após a sincronização do relógio ou quando você toca em “Sincronizar agora”.</string>
+    <string name="health_connect_enabled_summary">A exportação fica desativada por padrão. Ela inclui o histórico local de todos os relógios no TicBox. Os dados são exportados após a sincronização de um relógio ou quando você toca em “Sincronizar agora”.</string>
     <string name="health_connect_grant">Permitir acesso ao Health Connect</string>
     <string name="health_connect_categories">Dados a exportar</string>
     <string name="health_connect_activity">Atividade</string>
@@ -24,9 +24,15 @@
     <string name="health_connect_result">Adicionados: %1$d · Atualizados: %2$d · Sem alterações: %3$d</string>
     <string name="health_connect_last_sync">Última sincronização: %1$s</string>
     <string name="health_connect_failed">Falha ao sincronizar com o Health Connect (%1$s).</string>
-    <string name="health_connect_note">Outros apps precisam da sua permissão para ler os dados do Health Connect. Se você desativar a exportação, nenhum outro dado será gravado. Você pode revogar o acesso e excluir os dados exportados no Health Connect.</string>
+    <string name="health_connect_note">Outros apps precisam da sua permissão para ler os dados do Health Connect. Você pode revogar o acesso e excluir os dados exportados no Health Connect.</string>
     <string name="health_connect_privacy">Como o TicBox usa o Health Connect</string>
     <string name="health_connect_storage">O TicBox só solicita permissão de gravação. Ele mantém um índice neste celular para evitar exportações duplicadas. A exportação de trajetos de GPS fica desativada por padrão e exige uma permissão separada.</string>
-    <string name="health_connect_no_watch">Selecione um relógio antes de configurar o Health Connect.</string>
     <string name="health_connect_choose_category">Escolha pelo menos uma categoria para exportar.</string>
+    <string name="health_connect_sync_active">Sincronização em andamento</string>
+    <string name="health_connect_disable_export">Se você continuar, a exportação será desativada ao fim desta sincronização. Se parar agora, a exportação será desativada imediatamente e os dados já gravados serão mantidos.</string>
+    <string name="health_connect_disable_routes">Se você continuar, os trajetos de GPS ainda serão exportados nesta sincronização. Pare agora para desativar a exportação de trajetos imediatamente. Os trajetos já exportados serão mantidos.</string>
+    <string name="health_connect_continue_sync">Continuar</string>
+    <string name="health_connect_stop_sync">Parar agora</string>
+    <string name="health_connect_pending_change">Esta sincronização usa as configurações anteriores. As alterações serão aplicadas a partir da próxima sincronização.</string>
+    <string name="health_connect_rejected">Registros rejeitados pelo Health Connect: %1$d</string>
 </resources>

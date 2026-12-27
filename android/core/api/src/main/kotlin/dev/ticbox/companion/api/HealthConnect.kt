@@ -17,9 +17,15 @@ data class HealthConnectSettings(
     val includeRoutes: Boolean = false,
 )
 
+/** A run retains its initial settings even when the next sync is configured differently. */
+class HealthConnectRun(val settings: HealthConnectSettings)
+
+enum class HealthConnectChangeTiming { STOP_NOW, AFTER_SYNC }
+
 data class HealthConnectState(
     val settings: HealthConnectSettings = HealthConnectSettings(),
-    val hasSource: Boolean = false,
+    val initialized: Boolean = false,
+    val running: HealthConnectRun? = null,
     val availability: HealthConnectAvailability = HealthConnectAvailability.UNAVAILABLE,
     val grantedPermissions: Set<String> = emptySet(),
     val requiredPermissions: Set<String> = emptySet(),
@@ -27,6 +33,7 @@ data class HealthConnectState(
     val inserted: Int = 0,
     val updated: Int = 0,
     val skipped: Int = 0,
+    val rejected: Int = 0,
     val lastSyncAtMillis: Long? = null,
     val reason: String? = null,
 )
@@ -35,11 +42,11 @@ data class HealthConnectState(
 interface HealthConnectClient {
     val state: StateFlow<HealthConnectState>
 
-    suspend fun setEnabled(enabled: Boolean)
+    suspend fun setEnabled(enabled: Boolean, timing: HealthConnectChangeTiming = HealthConnectChangeTiming.STOP_NOW)
 
     suspend fun setCategory(category: HealthConnectCategory, enabled: Boolean)
 
-    suspend fun setIncludeRoutes(enabled: Boolean)
+    suspend fun setIncludeRoutes(enabled: Boolean, timing: HealthConnectChangeTiming = HealthConnectChangeTiming.STOP_NOW)
 
     suspend fun refreshPermissions()
 
@@ -48,9 +55,9 @@ interface HealthConnectClient {
     companion object {
         val UNAVAILABLE: HealthConnectClient = object : HealthConnectClient {
             override val state = MutableStateFlow(HealthConnectState())
-            override suspend fun setEnabled(enabled: Boolean) = Unit
+            override suspend fun setEnabled(enabled: Boolean, timing: HealthConnectChangeTiming) = Unit
             override suspend fun setCategory(category: HealthConnectCategory, enabled: Boolean) = Unit
-            override suspend fun setIncludeRoutes(enabled: Boolean) = Unit
+            override suspend fun setIncludeRoutes(enabled: Boolean, timing: HealthConnectChangeTiming) = Unit
             override suspend fun refreshPermissions() = Unit
             override suspend fun sync() = Unit
         }

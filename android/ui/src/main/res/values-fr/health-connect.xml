@@ -7,7 +7,7 @@
     <string name="health_connect_update_required">Mettez à jour Health Connect pour pouvoir l’utiliser.</string>
     <string name="health_connect_unavailable">Health Connect est actuellement indisponible.</string>
     <string name="health_connect_enabled">Exporter vers Health Connect</string>
-    <string name="health_connect_enabled_summary">L’exportation est désactivée par défaut. Elle concerne la montre actuelle et inclut son historique local. Elle se lance après la synchronisation de la montre ou lorsque vous appuyez sur « Synchroniser maintenant ».</string>
+    <string name="health_connect_enabled_summary">L’exportation est désactivée par défaut. Elle inclut l’historique local de toutes les montres dans TicBox. Elle se lance après la synchronisation d’une montre ou lorsque vous appuyez sur « Synchroniser maintenant ».</string>
     <string name="health_connect_grant">Autoriser l’accès à Health Connect</string>
     <string name="health_connect_categories">Données à exporter</string>
     <string name="health_connect_activity">Activité</string>
@@ -24,9 +24,15 @@
     <string name="health_connect_result">Ajouts : %1$d · Mises à jour : %2$d · Sans changement : %3$d</string>
     <string name="health_connect_last_sync">Dernière synchronisation : %1$s</string>
     <string name="health_connect_failed">Échec de la synchronisation avec Health Connect (%1$s).</string>
-    <string name="health_connect_note">Les autres applications ont besoin de votre autorisation pour lire les données de Health Connect. Si vous désactivez l’exportation, aucune autre donnée ne sera exportée. Vous pouvez révoquer l’accès et supprimer les données exportées dans Health Connect.</string>
+    <string name="health_connect_note">Les autres applications ont besoin de votre autorisation pour lire les données de Health Connect. Vous pouvez révoquer l’accès et supprimer les données exportées dans Health Connect.</string>
     <string name="health_connect_privacy">Utilisation de Health Connect par TicBox</string>
     <string name="health_connect_storage">TicBox demande uniquement un accès en écriture et conserve un index sur ce téléphone pour éviter les doublons. L’exportation des itinéraires GPS est désactivée par défaut et nécessite une autorisation distincte.</string>
-    <string name="health_connect_no_watch">Sélectionnez une montre avant de configurer Health Connect.</string>
     <string name="health_connect_choose_category">Choisissez au moins une catégorie à exporter.</string>
+    <string name="health_connect_sync_active">Synchronisation en cours</string>
+    <string name="health_connect_disable_export">Si vous continuez, l’exportation sera désactivée à la fin de cette synchronisation. Si vous l’arrêtez maintenant, l’exportation sera désactivée immédiatement et les données déjà enregistrées seront conservées.</string>
+    <string name="health_connect_disable_routes">Si vous continuez, les itinéraires GPS seront encore exportés cette fois-ci. Arrêtez la synchronisation pour désactiver immédiatement leur exportation. Les itinéraires déjà exportés seront conservés.</string>
+    <string name="health_connect_continue_sync">Continuer</string>
+    <string name="health_connect_stop_sync">Arrêter maintenant</string>
+    <string name="health_connect_pending_change">Cette synchronisation utilise les paramètres précédents. Les modifications s’appliqueront dès la prochaine synchronisation.</string>
+    <string name="health_connect_rejected">Enregistrements refusés par Health Connect : %1$d</string>
 </resources>

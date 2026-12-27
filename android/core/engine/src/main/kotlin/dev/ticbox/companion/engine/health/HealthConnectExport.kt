@@ -77,9 +77,10 @@ data class HealthConnectExportSummary(
     val inserted: Int = 0,
     val updated: Int = 0,
     val skipped: Int = 0,
+    val rejected: Int = 0,
 ) {
     operator fun plus(other: HealthConnectExportSummary) = HealthConnectExportSummary(
-        inserted + other.inserted, updated + other.updated, skipped + other.skipped,
+        inserted + other.inserted, updated + other.updated, skipped + other.skipped, rejected + other.rejected,
     )
 }
 
@@ -99,10 +100,8 @@ class HealthConnectExporter(
     }
 
     private suspend fun exportBatch(records: List<HealthConnectExportRecord>): HealthConnectExportSummary {
-        val inserts = mutableListOf<HealthConnectWriteItem>()
-        val insertMetadata = mutableListOf<ExportMetadata>()
-        val updates = mutableListOf<HealthConnectWriteItem>()
-        val updateMetadata = mutableListOf<ExportMetadata>()
+        val inserts = mutableListOf<Pending>()
+        val updates = mutableListOf<Pending>()
         var skipped = 0
         for (record in records) {
             val fingerprint = (if (record.route.isEmpty()) "" else ROUTED) + digest("content\u0000$record")
@@ -116,38 +115,42 @@ class HealthConnectExporter(
                 continue
             }
             val clientId = digest("client-v1\u0000${record.sourceKey}\u0000${record.kind}\u0000${record.recordKey}")
-            val metadata = ExportMetadata(fingerprint, existing?.version?.plus(1) ?: 1)
-            if (existing == null) {
-                inserts += HealthConnectWriteItem(record, clientId, null, metadata.version)
-                insertMetadata += metadata
-            } else {
-                updates += HealthConnectWriteItem(record, clientId, existing.healthConnectId, metadata.version)
-                updateMetadata += metadata
-            }
+            val item = HealthConnectWriteItem(record, clientId, existing?.healthConnectId, existing?.version?.plus(1) ?: 1)
+            val target = if (existing == null) inserts else updates
+            target += Pending(item, fingerprint)
         }
-        if (inserts.isNotEmpty()) {
-            currentCoroutineContext().ensureActive()
-            val ids = writer.insert(inserts)
-            require(ids.size == inserts.size && ids.all { it.isNotBlank() } && ids.distinct().size == ids.size) { "Invalid Health Connect record IDs" }
-            inserts.forEachIndexed { index, item ->
-                val metadata = insertMetadata[index]
-                store.save(item.record.sourceKey, item.record.kind, item.record.recordKey,
-                    metadata.fingerprint, ids[index], metadata.version)
-            }
-        }
-        if (updates.isNotEmpty()) {
-            currentCoroutineContext().ensureActive()
-            writer.update(updates)
-            updates.forEachIndexed { index, item ->
-                val metadata = updateMetadata[index]
-                store.save(item.record.sourceKey, item.record.kind, item.record.recordKey,
-                    metadata.fingerprint, checkNotNull(item.healthConnectId), metadata.version)
-            }
-        }
-        return HealthConnectExportSummary(inserts.size, updates.size, skipped)
+        return HealthConnectExportSummary(skipped = skipped) + write(inserts) + write(updates)
     }
 
-    private data class ExportMetadata(val fingerprint: String, val version: Long)
+    private data class Pending(val item: HealthConnectWriteItem, val fingerprint: String)
+
+    // Only split a rejected record batch. Permission, quota, storage, and transport failures
+    // must propagate. Never retry a successful provider write because local bookkeeping failed.
+    private suspend fun write(batch: List<Pending>): HealthConnectExportSummary {
+        if (batch.isEmpty()) return HealthConnectExportSummary()
+        currentCoroutineContext().ensureActive()
+        val items = batch.map { it.item }
+        val inserting = items.first().healthConnectId == null
+        val ids = try {
+            if (inserting) writer.insert(items) else {
+                writer.update(items)
+                items.map { checkNotNull(it.healthConnectId) }
+            }
+        } catch (_: IllegalArgumentException) {
+            if (batch.size == 1) return HealthConnectExportSummary(rejected = 1)
+            val middle = batch.size / 2
+            return write(batch.subList(0, middle)) + write(batch.subList(middle, batch.size))
+        }
+        require(ids.size == items.size && ids.all { it.isNotBlank() } && ids.distinct().size == ids.size) {
+            "Invalid Health Connect record IDs"
+        }
+        batch.forEachIndexed { index, (item, fingerprint) ->
+            store.save(item.record.sourceKey, item.record.kind, item.record.recordKey,
+                fingerprint, ids[index], item.version)
+        }
+        return if (inserting) HealthConnectExportSummary(inserted = items.size)
+            else HealthConnectExportSummary(updated = items.size)
+    }
 
     companion object {
         private const val ROUTED = "route:"

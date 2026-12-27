@@ -106,7 +106,7 @@ class HealthConnectExportTest {
         assertEquals(64, inserted.clientRecordId.length)
         assertEquals(HealthConnectExportSummary(skipped = 1), exporter.export(listOf(original)))
         assertEquals(HealthConnectExportSummary(updated = 1), exporter.export(listOf(record(11))))
-        assertEquals("hc-1", writer.updated.single().single().healthConnectId)
+        assertEquals("hc-1-0", writer.updated.single().single().healthConnectId)
         assertEquals(2, store.current?.version)
     }
 
@@ -159,7 +159,6 @@ class HealthConnectExportTest {
         val engine = HealthConnectEngine(CoroutineScope(coroutineContext), OnePointRecords(), settings, MemoryStore(), backend)
         runCurrent()
         assertEquals(HealthConnectSyncPhase.DISABLED, engine.state.value.phase)
-        engine.selectSource(source())
         engine.setEnabled(true)
         runCurrent()
         assertEquals(HealthConnectSyncPhase.NEEDS_PERMISSION, engine.state.value.phase)
@@ -185,40 +184,134 @@ class HealthConnectExportTest {
     }
 
     @Test
-    fun switchWatchDoesNotTransferConsentOrExportAnOldCompletion() = runTest {
+    fun appWideSettingsCoverEveryLocalWatchButKeepRecordsDistinct() = runTest {
         val settings = MemorySettings()
-        val backend = FakeBackend().apply { granted = setOf("write") }
-        val engine = HealthConnectEngine(this, OnePointRecords(), settings, MemoryStore(), backend)
-        engine.selectSource(source())
+        val backend = FakeBackend().apply { granted = setOf("write", "routes") }
+        val watches = listOf(source(), source().copy(peer = PeerAddress("00:11:22:33:44:66")),
+            source().copy(localUserId = "other"))
+        val cloud = HealthRecordSource.MobvoiCloud(MobvoiCloudOwner(MobvoiCloudRegion.GLOBAL, "owner", "account"))
+        val records = OnePointRecords().apply { available = watches + cloud + source() }
+        val store = MemoryStore()
+        val first = HealthConnectEngine(this, records, settings, store, backend)
+        first.setEnabled(true)
+        first.setIncludeRoutes(true)
+        first.sync()
+        assertEquals(watches, records.reads)
+        assertEquals(3, backend.writer.inserted.flatten().map { it.clientRecordId }.distinct().size)
+        first.close()
+        val second = HealthConnectEngine(this, records, settings, store, backend)
+        second.sync()
+        assertTrue(second.state.value.settings.includeRoutes)
+        assertEquals(3, second.state.value.skipped)
+        second.setCategory(HealthConnectCategory.WORKOUTS, false)
+        assertFalse(second.state.value.settings.includeRoutes)
+        second.close()
+    }
+
+    @Test
+    fun continuingUsesOriginalSettingsUntilCompletionAndPersistsTheNextChoice() = runTest {
+        for (disableExport in listOf(true, false)) {
+            val gate = CompletableDeferred<Unit>()
+            val settings = MemorySettings()
+            val records = OnePointRecords().apply { beforeRead = { gate.await() } }
+            val backend = FakeBackend().apply { granted = setOf("write", "routes") }
+            val engine = HealthConnectEngine(this, records, settings, MemoryStore(), backend)
+            engine.setEnabled(true)
+            engine.setIncludeRoutes(true)
+            val syncing = launch { engine.sync() }
+            runCurrent()
+            val run = assertNotNull(engine.state.value.running)
+            if (disableExport) engine.setEnabled(false, HealthConnectChangeTiming.AFTER_SYNC)
+            else engine.setIncludeRoutes(false, HealthConnectChangeTiming.AFTER_SYNC)
+            engine.refreshPermissions()
+            assertSame(run, engine.state.value.running)
+            assertTrue(run.settings.includeRoutes)
+            assertFalse(settings.saved.includeRoutes)
+            assertEquals(!disableExport, settings.saved.enabled)
+            assertEquals(HealthConnectSyncPhase.SYNCING, engine.state.value.phase)
+            gate.complete(Unit)
+            syncing.join()
+            assertNull(engine.state.value.running)
+            assertEquals(1, backend.writer.insertCalls)
+            assertNotNull(engine.state.value.lastSyncAtMillis)
+            assertEquals(if (disableExport) HealthConnectSyncPhase.DISABLED else HealthConnectSyncPhase.COMPLETED,
+                engine.state.value.phase)
+            backend.granted = setOf("write")
+            engine.sync()
+            assertEquals(if (disableExport) 1 else 2, records.reads.size)
+            engine.close()
+        }
+    }
+
+    @Test
+    fun revokingSystemRoutePermissionStillStopsAContinuingRun() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val records = OnePointRecords().apply { beforeRead = { gate.await() } }
+        val backend = FakeBackend().apply { granted = setOf("write", "routes") }
+        val engine = HealthConnectEngine(this, records, MemorySettings(), MemoryStore(), backend)
         engine.setEnabled(true)
         engine.setIncludeRoutes(true)
-        val other = source().copy(localUserId = "other")
-        engine.selectSource(other)
-        assertFalse(engine.state.value.settings.enabled)
-        assertFalse(engine.state.value.settings.includeRoutes)
-        engine.sync()
-        engine.selectSource(source())
-        assertTrue(engine.state.value.settings.enabled)
-        engine.syncAfterWatch(other)
+        val syncing = launch { engine.sync() }
+        runCurrent()
+        engine.setIncludeRoutes(false, HealthConnectChangeTiming.AFTER_SYNC)
+        backend.granted = setOf("write")
+        engine.refreshPermissions()
+        assertNull(engine.state.value.running)
+        gate.complete(Unit)
+        syncing.join()
         assertEquals(0, backend.writer.insertCalls)
-        engine.sync()
-        assertEquals(1, backend.writer.insertCalls)
-        assertTrue(settings.saved.keys.all { it.matches(Regex("[0-9a-f]{64}")) })
-        engine.setCategory(HealthConnectCategory.WORKOUTS, false)
-        assertFalse(engine.state.value.settings.includeRoutes)
-        engine.selectSource(null)
-        assertFalse(engine.state.value.hasSource)
         engine.close()
     }
 
     @Test
+    fun isolatesProviderValidationFailuresForInsertsAndUpdates() = runTest {
+        val accepted = mutableListOf<String>()
+        val writer = object : HealthConnectWriter {
+            private fun accept(items: List<HealthConnectWriteItem>) {
+                require(items.none { it.record.count == 13L })
+                accepted += items.map { it.record.recordKey }
+            }
+            override suspend fun insert(items: List<HealthConnectWriteItem>): List<String> {
+                accept(items)
+                return items.map { it.clientRecordId }
+            }
+            override suspend fun update(items: List<HealthConnectWriteItem>) = accept(items)
+        }
+        val exporter = HealthConnectExporter(MemoryStore(), writer)
+        val records = (1..4).map { record(10L + it).copy(recordKey = it.toString()) }
+        assertEquals(HealthConnectExportSummary(inserted = 3, rejected = 1), exporter.export(records))
+        assertEquals(listOf("1", "2", "4"), accepted)
+        accepted.clear()
+        val changed = records.map { it.copy(count = if (it.recordKey == "2") 13 else 20) }
+        assertEquals(HealthConnectExportSummary(inserted = 1, updated = 2, rejected = 1), exporter.export(changed))
+        assertEquals(listOf("3", "1", "4"), accepted)
+        assertEquals(HealthConnectExportSummary(skipped = 3, rejected = 1), exporter.export(changed))
+    }
+
+    @Test
+    fun permissionAndServiceFailuresDoNotRetryTheBatch() = runTest {
+        for (error in listOf(SecurityException(), IllegalStateException())) {
+            var attempts = 0
+            val writer = object : HealthConnectWriter {
+                override suspend fun insert(items: List<HealthConnectWriteItem>): List<String> {
+                    attempts++
+                    throw error
+                }
+                override suspend fun update(items: List<HealthConnectWriteItem>) = fail()
+            }
+            val exporter = HealthConnectExporter(MemoryStore(), writer)
+            assertSame(error, assertFails { exporter.export(listOf(record(1), record(2).copy(recordKey = "other"))) })
+            assertEquals(1, attempts)
+        }
+    }
+
+    @Test
     fun revokingConsentOrClosingDuringReadStopsWrites() = runTest {
-        for (action in listOf("disable", "routes", "category", "revoke", "switch", "close")) {
+        for (action in listOf("disable", "routes", "category", "revoke", "close")) {
             val gate = CompletableDeferred<Unit>()
             val records = OnePointRecords().apply { beforeRead = { gate.await() } }
-            val backend = FakeBackend().apply { granted = setOf("write") }
+            val backend = FakeBackend().apply { granted = setOf("write", "routes") }
             val engine = HealthConnectEngine(this, records, MemorySettings(), MemoryStore(), backend)
-            engine.selectSource(source())
             engine.setEnabled(true)
             engine.setIncludeRoutes(true)
             val syncing = launch { engine.sync() }
@@ -230,7 +323,6 @@ class HealthConnectExportTest {
                 "disable" -> engine.setEnabled(false)
                 "routes" -> engine.setIncludeRoutes(false)
                 "category" -> engine.setCategory(HealthConnectCategory.ACTIVITY, false)
-                "switch" -> engine.selectSource(null)
                 "close" -> engine.close()
                 "revoke" -> { backend.granted = emptySet(); engine.refreshPermissions() }
             }
@@ -246,7 +338,6 @@ class HealthConnectExportTest {
         val backend = FakeBackend().apply { granted = setOf("write") }
         val records = OnePointRecords().apply { beforeRead = { fail("unexpected archive read") } }
         val engine = HealthConnectEngine(this, records, MemorySettings(), MemoryStore(), backend)
-        engine.selectSource(source())
         engine.sync()
         assertTrue(engine.state.value.requiredPermissions.isEmpty())
         engine.setEnabled(true)
@@ -288,11 +379,12 @@ class HealthConnectExportTest {
     ) = HealthRawRecord(source, kind, key, null, null, start, end, null, false, 0, "{}")
 
     private class MemoryStore : HealthConnectExportStore {
-        var current: ExistingHealthConnectExport? = null
-        override suspend fun find(sourceKey: String, kind: HealthConnectExportKind, recordKey: String) = current
+        private val index = mutableMapOf<Triple<String, HealthConnectExportKind, String>, ExistingHealthConnectExport>()
+        val current get() = index.values.singleOrNull()
+        override suspend fun find(sourceKey: String, kind: HealthConnectExportKind, recordKey: String) = index[Triple(sourceKey, kind, recordKey)]
         override suspend fun save(sourceKey: String, kind: HealthConnectExportKind, recordKey: String,
             fingerprint: String, healthConnectId: String, version: Long) {
-            current = ExistingHealthConnectExport(fingerprint, healthConnectId, version)
+            index[Triple(sourceKey, kind, recordKey)] = ExistingHealthConnectExport(fingerprint, healthConnectId, version)
         }
     }
 
@@ -302,15 +394,15 @@ class HealthConnectExportTest {
         val insertCalls: Int get() = inserted.size
         override suspend fun insert(items: List<HealthConnectWriteItem>): List<String> {
             inserted += items
-            return items.map { "hc-1" }
+            return items.mapIndexed { index, _ -> "hc-$insertCalls-$index" }
         }
         override suspend fun update(items: List<HealthConnectWriteItem>) { updated += items }
     }
 
     private class MemorySettings : HealthConnectSettingsStore {
-        val saved = mutableMapOf<String, HealthConnectSettings>()
-        override suspend fun load(sourceKey: String) = saved[sourceKey] ?: HealthConnectSettings()
-        override suspend fun save(sourceKey: String, settings: HealthConnectSettings) { saved[sourceKey] = settings }
+        var saved = HealthConnectSettings()
+        override suspend fun load() = saved
+        override suspend fun save(settings: HealthConnectSettings) { saved = settings }
     }
 
     private class FakeBackend : HealthConnectBackend {
@@ -318,18 +410,21 @@ class HealthConnectExportTest {
         var granted = emptySet<String>()
         val writer = MemoryWriter()
         override suspend fun grantedPermissions() = granted
-        override fun requiredPermissions(settings: HealthConnectSettings) = setOf("write")
+        override fun requiredPermissions(settings: HealthConnectSettings) =
+            if (settings.includeRoutes) setOf("write", "routes") else setOf("write")
         override fun writer(): HealthConnectWriter = writer
     }
 
     private inner class OnePointRecords : HealthRecordsClient {
         var beforeRead: suspend () -> Unit = {}
-        override suspend fun sources(): List<HealthRecordSource> = error("Never enumerate other devices")
+        var available: List<HealthRecordSource> = listOf(source())
+        val reads = mutableListOf<HealthRecordSource.LocalDevice>()
+        override suspend fun sources() = available
         override suspend fun records(kind: HealthRecordKind, query: HealthRecordQuery) = error("unused")
         override suspend fun points(query: HealthPointQuery): HealthPointPage {
-            assertEquals(source(), query.source)
+            reads += query.source
             beforeRead()
-            return HealthPointPage(listOf(point(HealthPointType.DELTA_STEP, "12", 1000, 2000)), null)
+            return HealthPointPage(listOf(point(HealthPointType.DELTA_STEP, "12", 1000, 2000, query.source)), null)
         }
         override suspend fun sleepRecords(query: HealthSleepQuery) = HealthSleepPage(emptyList(), null)
         override suspend fun fitnessRecords(query: HealthFitnessRecordQuery) = HealthFitnessRecordPage(emptyList(), null)

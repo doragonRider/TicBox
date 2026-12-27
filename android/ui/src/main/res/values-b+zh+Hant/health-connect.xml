@@ -7,7 +7,7 @@
     <string name="health_connect_update_required">Health Connect 需要更新後才能使用。</string>
     <string name="health_connect_unavailable">Health Connect 目前無法使用。</string>
     <string name="health_connect_enabled">匯出至 Health Connect</string>
-    <string name="health_connect_enabled_summary">預設關閉。啟用後會匯出目前手錶在本機的歷史記錄。手錶同步後自動匯出，也可以輕觸「立即同步」。</string>
+    <string name="health_connect_enabled_summary">預設關閉。匯出範圍包括 TicBox 中所有手錶的本機歷史記錄。手錶同步後自動匯出，也可以輕觸「立即同步」。</string>
     <string name="health_connect_grant">允許存取 Health Connect</string>
     <string name="health_connect_categories">要匯出的資料</string>
     <string name="health_connect_activity">活動</string>
@@ -24,9 +24,15 @@
     <string name="health_connect_result">新增：%1$d · 更新：%2$d · 未變：%3$d</string>
     <string name="health_connect_last_sync">上次同步：%1$s</string>
     <string name="health_connect_failed">Health Connect 同步失敗（%1$s）。</string>
-    <string name="health_connect_note">其他應用程式需要你的許可才能讀取 Health Connect 資料。關閉匯出會停止後續寫入。你可以在 Health Connect 中撤銷授權及刪除已匯出的資料。</string>
+    <string name="health_connect_note">其他應用程式需要你的許可才能讀取 Health Connect 資料。你可以在 Health Connect 中撤銷授權及刪除已匯出的資料。</string>
     <string name="health_connect_privacy">TicBox 如何使用 Health Connect</string>
     <string name="health_connect_storage">TicBox 只要求寫入權限，在這部手機上儲存索引以避免重複匯出。GPS 路線預設關閉，需要另外授權。</string>
-    <string name="health_connect_no_watch">請先選擇手錶，再設定 Health Connect。</string>
     <string name="health_connect_choose_category">請至少選擇一類要匯出的資料。</string>
+    <string name="health_connect_sync_active">正在同步到 Health Connect</string>
+    <string name="health_connect_disable_export">選擇繼續同步，本次完成後再關閉匯出。立即停止會關閉匯出，已寫入的資料會保留。</string>
+    <string name="health_connect_disable_routes">選擇繼續同步，本次仍會匯出 GPS 路線。立即停止會結束本次同步並關閉路線匯出。已匯出的路線會保留。</string>
+    <string name="health_connect_continue_sync">繼續同步</string>
+    <string name="health_connect_stop_sync">立即停止</string>
+    <string name="health_connect_pending_change">本次同步仍使用原設定，新設定從下次同步起生效。</string>
+    <string name="health_connect_rejected">Health Connect 未接受的記錄數：%1$d</string>
 </resources>

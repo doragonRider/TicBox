@@ -7,7 +7,7 @@
     <string name="health_connect_update_required">Health Connect を利用するにはアップデートが必要です。</string>
     <string name="health_connect_unavailable">現在、Health Connect を利用できません。</string>
     <string name="health_connect_enabled">Health Connect にエクスポート</string>
-    <string name="health_connect_enabled_summary">初期設定ではオフです。現在のウォッチが対象で、このスマートフォンに保存されている履歴も含まれます。ウォッチとの同期後、または「今すぐ同期」をタップしたときにエクスポートします。</string>
+    <string name="health_connect_enabled_summary">初期設定ではオフです。TicBox に保存されたすべてのウォッチの履歴が対象です。ウォッチとの同期後、または「今すぐ同期」をタップしたときにエクスポートします。</string>
     <string name="health_connect_grant">Health Connect へのアクセスを許可</string>
     <string name="health_connect_categories">エクスポートするデータ</string>
     <string name="health_connect_activity">アクティビティ</string>
@@ -24,9 +24,15 @@
     <string name="health_connect_result">追加 %1$d 件 · 更新 %2$d 件 · 変更なし %3$d 件</string>
     <string name="health_connect_last_sync">前回の同期：%1$s</string>
     <string name="health_connect_failed">Health Connect との同期に失敗しました（%1$s）。</string>
-    <string name="health_connect_note">他のアプリが Health Connect のデータを読み取るには、あなたの許可が必要です。エクスポートをオフにすると、以降の書き込みは停止します。アクセス許可の取り消しやエクスポート済みデータの削除は Health Connect で行えます。</string>
+    <string name="health_connect_note">他のアプリが Health Connect のデータを読み取るには、あなたの許可が必要です。アクセス許可の取り消しやエクスポート済みデータの削除は Health Connect で行えます。</string>
     <string name="health_connect_privacy">TicBox での Health Connect の利用について</string>
     <string name="health_connect_storage">TicBox が求めるのは書き込み権限のみです。重複してエクスポートしないよう、このスマートフォンにインデックスを保存します。GPS ルートのエクスポートは初期設定ではオフで、別途許可が必要です。</string>
-    <string name="health_connect_no_watch">Health Connect を設定する前にウォッチを選択してください。</string>
     <string name="health_connect_choose_category">エクスポートするカテゴリを 1 つ以上選択してください。</string>
+    <string name="health_connect_sync_active">同期中です</string>
+    <string name="health_connect_disable_export">同期を続けると、今回の同期が終わってからエクスポートがオフになります。今すぐ停止するとエクスポートがオフになり、書き込み済みのデータは残ります。</string>
+    <string name="health_connect_disable_routes">同期を続けると、今回は GPS ルートもエクスポートされます。今すぐ停止すると、同期が止まり、ルートのエクスポートがオフになります。エクスポート済みのルートは残ります。</string>
+    <string name="health_connect_continue_sync">同期を続ける</string>
+    <string name="health_connect_stop_sync">今すぐ停止</string>
+    <string name="health_connect_pending_change">今回は変更前の設定で同期しています。新しい設定は次回の同期から適用されます。</string>
+    <string name="health_connect_rejected">Health Connect が受け付けなかった記録は %1$d 件です。</string>
 </resources>

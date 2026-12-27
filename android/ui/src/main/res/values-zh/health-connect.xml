@@ -7,7 +7,7 @@
     <string name="health_connect_update_required">Health Connect 需要更新后才能使用。</string>
     <string name="health_connect_unavailable">Health Connect 当前不可用。</string>
     <string name="health_connect_enabled">导出到 Health Connect</string>
-    <string name="health_connect_enabled_summary">默认关闭。启用后会导出当前手表的本地历史记录。手表同步后自动导出，也可以点“立即同步”。</string>
+    <string name="health_connect_enabled_summary">默认关闭。导出范围包括 TicBox 中所有手表的本地历史记录。手表同步后自动导出，也可以点“立即同步”。</string>
     <string name="health_connect_grant">允许访问 Health Connect</string>
     <string name="health_connect_categories">要导出的数据</string>
     <string name="health_connect_activity">活动</string>
@@ -24,9 +24,15 @@
     <string name="health_connect_result">新增：%1$d · 更新：%2$d · 未变：%3$d</string>
     <string name="health_connect_last_sync">上次同步：%1$s</string>
     <string name="health_connect_failed">Health Connect 同步失败（%1$s）。</string>
-    <string name="health_connect_note">其他应用需要你的许可才能读取 Health Connect 数据。关闭导出会停止后续写入。你可以在 Health Connect 中撤销授权和删除已导出的数据。</string>
+    <string name="health_connect_note">其他应用需要你的许可才能读取 Health Connect 数据。你可以在 Health Connect 中撤销授权和删除已导出的数据。</string>
     <string name="health_connect_privacy">TicBox 如何使用 Health Connect</string>
     <string name="health_connect_storage">TicBox 只请求写入权限，在这部手机上保存索引以避免重复导出。GPS 路线默认关闭，需要单独授权。</string>
-    <string name="health_connect_no_watch">请先选择手表，再设置 Health Connect。</string>
     <string name="health_connect_choose_category">请至少选择一类要导出的数据。</string>
+    <string name="health_connect_sync_active">正在同步到 Health Connect</string>
+    <string name="health_connect_disable_export">选择继续同步，本轮完成后再关闭导出。立即停止会关闭导出，已写入的数据会保留。</string>
+    <string name="health_connect_disable_routes">选择继续同步，本轮仍会导出 GPS 路线。立即停止会结束本轮同步并关闭路线导出。已导出的路线会保留。</string>
+    <string name="health_connect_continue_sync">继续同步</string>
+    <string name="health_connect_stop_sync">立即停止</string>
+    <string name="health_connect_pending_change">本轮同步仍使用原设置，新设置从下一次同步起生效。</string>
+    <string name="health_connect_rejected">Health Connect 未接受的记录数：%1$d</string>
 </resources>

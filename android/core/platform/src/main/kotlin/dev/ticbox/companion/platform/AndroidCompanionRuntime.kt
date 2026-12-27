@@ -357,11 +357,6 @@ class AndroidCompanionRuntime internal constructor(
         }
         worker.launch {
             val profileId = LocalHealthProfile.id(this@AndroidCompanionRuntime.context)
-            launch {
-                backend.state.map { it.peer }.distinctUntilChanged().collect { peer ->
-                    healthConnect.selectSource(peer?.let { HealthRecordSource.LocalDevice(profileId, it) })
-                }
-            }
             backend.state.map { link ->
                 link.peer?.takeIf { link.phase == ConnectionPhase.LINK_READY }?.let {
                     LocalHealthLink(HealthRecordSource.LocalDevice(profileId, it), link.sessionId)
@@ -374,7 +369,7 @@ class AndroidCompanionRuntime internal constructor(
         worker.launch {
             localHealth.state.collect { state ->
                 if (state.phase == LocalHealthSyncPhase.COMPLETED || state.phase == LocalHealthSyncPhase.PARTIAL) {
-                    state.source?.let { healthConnect.syncAfterWatch(it) }
+                    healthConnect.sync()
                 }
             }
         }

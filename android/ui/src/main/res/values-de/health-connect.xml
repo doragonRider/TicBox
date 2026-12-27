@@ -7,7 +7,7 @@
     <string name="health_connect_update_required">Health Connect muss vor der Verwendung aktualisiert werden.</string>
     <string name="health_connect_unavailable">Health Connect ist derzeit nicht verfügbar.</string>
     <string name="health_connect_enabled">Nach Health Connect exportieren</string>
-    <string name="health_connect_enabled_summary">Standardmäßig aus. Der Export umfasst auch die lokal gespeicherten Daten der aktuellen Uhr. Er startet nach der Synchronisierung mit der Uhr oder über „Jetzt synchronisieren“.</string>
+    <string name="health_connect_enabled_summary">Standardmäßig aus. Der Export umfasst die lokal gespeicherten Daten aller Uhren in TicBox. Er startet nach der Synchronisierung mit einer Uhr oder über „Jetzt synchronisieren“.</string>
     <string name="health_connect_grant">Health-Connect-Zugriff erlauben</string>
     <string name="health_connect_categories">Zu exportierende Daten</string>
     <string name="health_connect_activity">Aktivität</string>
@@ -24,9 +24,15 @@
     <string name="health_connect_result">Eingefügt: %1$d · Aktualisiert: %2$d · Unverändert: %3$d</string>
     <string name="health_connect_last_sync">Letzte Synchronisation: %1$s</string>
     <string name="health_connect_failed">Health-Connect-Synchronisation fehlgeschlagen (%1$s).</string>
-    <string name="health_connect_note">Andere Apps benötigen deine Erlaubnis, um Daten aus Health Connect zu lesen. Wenn du den Export ausschaltest, werden keine weiteren Daten geschrieben. In Health Connect kannst du Berechtigungen entziehen und exportierte Daten löschen.</string>
+    <string name="health_connect_note">Andere Apps benötigen deine Erlaubnis, um Daten aus Health Connect zu lesen. In Health Connect kannst du Berechtigungen entziehen und exportierte Daten löschen.</string>
     <string name="health_connect_privacy">So nutzt TicBox Health Connect</string>
     <string name="health_connect_storage">TicBox fordert nur Schreibrechte an und speichert auf diesem Smartphone einen Index, um doppelte Exporte zu vermeiden. GPS-Routen sind standardmäßig deaktiviert und erfordern eine separate Berechtigung.</string>
-    <string name="health_connect_no_watch">Wähle zuerst eine Uhr aus, um Health Connect einzurichten.</string>
     <string name="health_connect_choose_category">Wähle mindestens eine Kategorie für den Export aus.</string>
+    <string name="health_connect_sync_active">Synchronisierung läuft</string>
+    <string name="health_connect_disable_export">Wenn du fortfährst, wird der Export erst nach dieser Synchronisierung deaktiviert. Beim sofortigen Stoppen bleiben bereits übertragene Daten erhalten.</string>
+    <string name="health_connect_disable_routes">Wenn du fortfährst, werden bei dieser Synchronisierung noch GPS-Routen exportiert. Stoppe sie jetzt, um den Routenexport sofort auszuschalten. Bereits exportierte Routen bleiben erhalten.</string>
+    <string name="health_connect_continue_sync">Fortfahren</string>
+    <string name="health_connect_stop_sync">Jetzt stoppen</string>
+    <string name="health_connect_pending_change">Für diese Synchronisierung gelten noch die bisherigen Einstellungen. Die Änderungen gelten ab der nächsten Synchronisierung.</string>
+    <string name="health_connect_rejected">Von Health Connect abgelehnte Einträge: %1$d</string>
 </resources>
