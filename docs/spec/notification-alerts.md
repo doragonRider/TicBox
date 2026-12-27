@@ -41,6 +41,14 @@
 
 由于第 1 节的官方行为，这些设置只有在手表上应用了第 3 节的补丁后才有物理效果；没有补丁时界面不显示它们，但保留已保存的选择。
 
+### 应用列表与位置保持
+
+普通通知和勿扰白名单共用手机上的应用目录。首次使用时按需扫描，名称、包名、筛选与排序字段以及已查看的图标缓存在应用私有的 `cacheDir/phone-apps`。缓存可随时清除，通知规则单独保存。勿扰白名单或通知同步关闭时，勿扰页不发起应用查询。
+
+进入列表或回到前台时先显示缓存，再用 `PackageManager.getChangedPackages` 获取变化的包名。只重读变化的应用，并使旧图标失效。系统重启、语言或显示资源配置改变、手动刷新或索引损坏时全量重建。查询失败保留旧列表和序号，下次继续校验。
+
+应用增删时优先保持可见的声音和振动面板位置。没有展开面板时，根据可视区域三分之一和三分之二附近的稳定行测量位移。上方变化只移动上方行，中间变化由上下分摊，下方变化只移动下方行。滚动边界会限制补偿距离，手势滚动优先。
+
 ## 3. 本应用的 SystemUI 补丁
 
 [进程内模块](monitoring-settings.md#52-进程内模块)包含一个 SystemUI 扩展（默认开启，可以关闭），按每条手机通知的 `hasSound` 和 `shouldVibrate` 分别限制声音和振动。它复用官方的卡片、过滤和提醒入口，不新增界面，也不替换官方 APK。实现见 [NotificationAlertsModule.java](../../android/watch/healthmodule/src/main/java/dev/ticbox/companion/healthmodule/NotificationAlertsModule.java) 和 [OemAlertAdapter.java](../../android/watch/healthmodule/src/main/java/dev/ticbox/companion/healthmodule/OemAlertAdapter.java)。

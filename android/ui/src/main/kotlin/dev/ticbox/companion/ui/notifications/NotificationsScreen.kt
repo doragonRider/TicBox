@@ -3,6 +3,7 @@ package dev.ticbox.companion.ui.notifications
 import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -44,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -51,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import dev.ticbox.companion.api.NotificationFilterMode
@@ -67,7 +70,6 @@ import dev.ticbox.companion.ui.designsystem.EmptyState
 import dev.ticbox.companion.ui.designsystem.FadeSwitch
 import dev.ticbox.companion.ui.designsystem.ListGroup
 import dev.ticbox.companion.ui.designsystem.NavigationRow
-import dev.ticbox.companion.ui.designsystem.PageList
 import dev.ticbox.companion.ui.designsystem.PageScaffold
 import dev.ticbox.companion.ui.designsystem.Reveal
 import dev.ticbox.companion.ui.designsystem.SectionTitle
@@ -80,8 +82,23 @@ import kotlinx.coroutines.delay
 private const val UNROLL_MILLIS = 320L
 
 @Composable
+internal fun RefreshPhoneApps(viewModel: NotificationsViewModel) {
+    val configuration = LocalConfiguration.current
+    LifecycleResumeEffect(
+        viewModel,
+        configuration.locales,
+        configuration.densityDpi,
+        configuration.uiMode,
+    ) {
+        viewModel.refreshApps()
+        onPauseOrDispose {}
+    }
+}
+
+@Composable
 fun NotificationsScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
     val viewModel = companionViewModel { NotificationsViewModel(it, createSavedStateHandle()) }
+    RefreshPhoneApps(viewModel)
     val state by viewModel.state.collectAsStateWithLifecycle()
     val pending by viewModel.pending.collectAsStateWithLifecycle()
     val change by viewModel.pendingChange.collectAsStateWithLifecycle()
@@ -172,7 +189,7 @@ fun NotificationsScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
                     onVibration = { viewModel.setAppVibration(name, it) },
                 )
         }
-        PageList(padding, spacing = 4.dp) {
+        AppPageList(padding, current.apps, current.visible, expandedApp, spacing = 4.dp) {
             item(key = "sync") { SyncSection(current, pending, viewModel) }
             item(key = "alerts") {
                 FadeSwitch(current.alerts.applied, Modifier.padding(top = 12.dp)) { applied ->
@@ -209,6 +226,7 @@ fun NotificationsScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
             }
             stickyHeader(key = "search") { SearchHeader(current, pending, viewModel) }
             when (current.apps) {
+                InstalledApps.Pending -> Unit
                 InstalledApps.Loading ->
                     item(key = "loading") {
                         LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 8.dp))
@@ -449,13 +467,13 @@ internal fun AppRow(
     app: PhoneApp,
     sends: Boolean,
     enabled: Boolean,
-    loadIcon: suspend (String) -> ImageBitmap?,
+    loadIcon: suspend (PhoneApp) -> ImageBitmap?,
     alerts: AppAlertControls?,
     modifier: Modifier = Modifier,
     onChange: (Boolean) -> Unit,
 ) {
     val icon by
-        produceState<ImageBitmap?>(null, app.packageName) { value = loadIcon(app.packageName) }
+        produceState<ImageBitmap?>(null, app.packageName, app.iconKey) { value = loadIcon(app) }
     // Still there to see on the way out, after the app stops sending.
     var shownAlerts by remember { mutableStateOf(alerts) }
     if (alerts != null) shownAlerts = alerts
@@ -494,25 +512,35 @@ internal fun AppRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            val image = icon
-            if (image != null) {
-                Image(image, contentDescription = null, modifier = Modifier.size(40.dp))
-            } else {
-                Box(
-                    Modifier.size(40.dp)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    AppIcon(AppIcons.Apps, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Crossfade(icon, modifier = Modifier.size(40.dp), label = "app_icon") { image ->
+                if (image != null) {
+                    Image(image, contentDescription = null, modifier = Modifier.size(40.dp))
+                } else {
+                    Box(
+                        Modifier.size(40.dp)
+                            .background(
+                                MaterialTheme.colorScheme.surfaceContainerHighest,
+                                CircleShape,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        AppIcon(
+                            AppIcons.Apps,
+                            null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
             Column(Modifier.weight(1f)) {
-                Text(
-                    app.label,
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Crossfade(app.label, label = "app_label") { label ->
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 FadeSwitch(summary ?: app.packageName) {
                     Text(
                         it,

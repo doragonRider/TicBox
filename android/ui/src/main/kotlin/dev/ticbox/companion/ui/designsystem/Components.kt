@@ -259,6 +259,7 @@ fun PageList(
     modifier: Modifier = Modifier,
     state: LazyListState = rememberLazyListState(),
     spacing: Dp = 20.dp,
+    rowAnimation: LazyItemScope.() -> Modifier = { Modifier.animateItem() },
     content: LazyListScope.() -> Unit,
 ) {
     val direction = LocalLayoutDirection.current
@@ -275,13 +276,16 @@ fun PageList(
                     bottom = padding.calculateBottomPadding() + 24.dp,
                 ),
             verticalArrangement = Arrangement.spacedBy(spacing),
-            content = { AnimatedItems(this).content() },
+            content = { AnimatedItems(this, rowAnimation).content() },
         )
     }
 }
 
 /** Rows fade in and out and slide to their new places when a page list changes. */
-private class AnimatedItems(private val list: LazyListScope) : LazyListScope by list {
+private class AnimatedItems(
+    private val list: LazyListScope,
+    private val rowAnimation: LazyItemScope.() -> Modifier,
+) : LazyListScope by list {
     override fun item(key: Any?, contentType: Any?, content: @Composable LazyItemScope.() -> Unit) {
         list.item(key, contentType) { Box(Modifier.animateItem()) { content() } }
     }
@@ -293,7 +297,7 @@ private class AnimatedItems(private val list: LazyListScope) : LazyListScope by 
         itemContent: @Composable LazyItemScope.(index: Int) -> Unit,
     ) {
         list.items(count, key, contentType) { index ->
-            Box(Modifier.animateItem()) { itemContent(index) }
+            Box(this@AnimatedItems.rowAnimation.invoke(this)) { itemContent(index) }
         }
     }
 }

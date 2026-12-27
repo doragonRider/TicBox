@@ -118,8 +118,12 @@ class NotificationAlertsTest {
             else navController.navigate(NotificationsRoute)
         }
         if (dnd) {
+            compose.waitForIdle()
+            val source = dependencies.phoneApps as FakePhoneApps
+            assertEquals(0, source.checks)
             compose.onNodeWithTag("dnd_whitelist").performClick()
             compose.waitForIdle()
+            assertEquals(1, source.checks)
         }
         compose.waitForIdle()
         compose.waitUntil(5_000) {
@@ -127,6 +131,22 @@ class NotificationAlertsTest {
         }
         compose.waitForIdle()
         return watch
+    }
+
+    @Test
+    fun whitelistFollowsAllowedPackagesWithoutReadingAppsAgain() {
+        val watch = show(appliedPatch(), dnd = true)
+        val source = dependencies.phoneApps as FakePhoneApps
+        runBlocking { watch.notifications.setPackageEnabled(APP, false) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("app_$APP").assertDoesNotExist()
+        runBlocking { watch.notifications.setPackageEnabled(APP, true) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("app_$APP").assertExists()
+        source.apps.value = emptyList()
+        compose.waitForIdle()
+        compose.onNodeWithTag("app_$APP").assertDoesNotExist()
+        assertEquals(1, source.checks)
     }
 
     @Test

@@ -1,6 +1,7 @@
 package dev.ticbox.companion.ui
 
 import androidx.compose.ui.graphics.ImageBitmap
+import kotlinx.coroutines.flow.StateFlow
 
 /** An app installed on this phone, for choosing which notifications reach the watch. */
 data class PhoneApp(
@@ -9,13 +10,17 @@ data class PhoneApp(
     val system: Boolean = false,
     val internet: Boolean = true,
     val installedAt: Long = 0,
+    val iconKey: String = "",
 )
 
 /** Reads installed apps from the phone. Loading and caching belong to the app host. */
 interface PhoneAppsSource {
-    suspend fun installedApps(): List<PhoneApp>
+    /** Null until either the disk snapshot or the first scan is available. */
+    val apps: StateFlow<List<PhoneApp>?>
 
-    suspend fun icon(packageName: String): ImageBitmap?
+    suspend fun refresh(force: Boolean = false)
+
+    suspend fun icon(app: PhoneApp): ImageBitmap?
 }
 
 enum class AppSort {

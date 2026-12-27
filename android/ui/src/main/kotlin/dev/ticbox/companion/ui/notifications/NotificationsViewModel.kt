@@ -14,13 +14,13 @@ import dev.ticbox.companion.api.WhitelistStatus
 import dev.ticbox.companion.ui.AppSort
 import dev.ticbox.companion.ui.CompanionDependencies
 import dev.ticbox.companion.ui.PhoneApp
-import dev.ticbox.companion.ui.PhoneAppsSource
 import dev.ticbox.companion.ui.R
 import dev.ticbox.companion.ui.common.SessionViewModel
 import dev.ticbox.companion.ui.common.UiText
 import dev.ticbox.companion.ui.filterPhoneApps
 import dev.ticbox.companion.ui.parsePackageList
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -29,6 +29,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 sealed interface InstalledApps {
+    data object Pending : InstalledApps
+
     data object Loading : InstalledApps
 
     data object Failed : InstalledApps
@@ -98,9 +100,13 @@ class NotificationsViewModel(
     private val saved: SavedStateHandle,
     private val forDnd: Boolean = false,
 ) : SessionViewModel(dependencies) {
-    private val phoneApps: PhoneAppsSource = dependencies.phoneApps
+    private val phoneApps = dependencies.phoneApps
     private val preferences = dependencies.preferences
-    private val installed = MutableStateFlow<InstalledApps>(InstalledApps.Loading)
+    private val progress = MutableStateFlow<InstalledApps>(InstalledApps.Pending)
+    private val installed =
+        combine(phoneApps.apps, progress) { apps, phase ->
+            if (apps == null) phase else InstalledApps.Loaded(apps)
+        }
     private val filters =
         MutableStateFlow(
             AppFilters(
@@ -186,8 +192,12 @@ class NotificationsViewModel(
                     else sync.settings.selectedPackages
                 val installedApps = (apps as? InstalledApps.Loaded)?.apps.orEmpty()
                 val list =
-                    if (forDnd) installedApps.filter { sync.settings.allows(it.packageName) }
-                    else installedApps
+                    when {
+                        !forDnd -> installedApps
+                        !sync.settings.dndWhitelist.enabled || !sync.settings.enabled -> emptyList()
+                        else ->
+                            installedApps.filter { sync.settings.packageAllowed(it.packageName) }
+                    }
                 val installedNames = list.mapTo(HashSet()) { it.packageName }
                 NotificationsUiState(
                     sync = sync,
@@ -228,29 +238,37 @@ class NotificationsViewModel(
     private val proposal = MutableStateFlow<ListChange?>(null)
     val pendingChange: StateFlow<ListChange?> = proposal
 
-    init {
-        reloadApps()
-    }
+    fun reloadApps() = refreshApps(force = true)
 
-    fun reloadApps() {
-        installed.value = InstalledApps.Loading
+    fun refreshApps(force: Boolean = false) {
+        if (arrangedSelection.value == null || force) rearrange()
         viewModelScope.launch {
-            installed.value =
-                try {
-                    InstalledApps.Loaded(phoneApps.installedApps())
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (problem: Exception) {
-                    Log.w(TAG, "Loading installed apps failed", problem)
-                    InstalledApps.Failed
-                }
-            rearrange()
+            progress.value = InstalledApps.Pending
+            val indicator =
+                if (phoneApps.apps.value != null) null
+                else
+                    launch {
+                        delay(150)
+                        if (phoneApps.apps.value == null) progress.value = InstalledApps.Loading
+                    }
+            try {
+                phoneApps.refresh(force)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (problem: Exception) {
+                Log.w(TAG, "Loading installed apps failed", problem)
+                progress.value = InstalledApps.Failed
+                if (phoneApps.apps.value != null)
+                    messages.show(UiText.Resource(R.string.notifications_apps_failed))
+            } finally {
+                indicator?.cancel()
+            }
         }
     }
 
-    suspend fun icon(packageName: String): ImageBitmap? =
+    suspend fun icon(app: PhoneApp): ImageBitmap? =
         try {
-            phoneApps.icon(packageName)
+            phoneApps.icon(app)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {

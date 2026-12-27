@@ -106,10 +106,15 @@ class FakePreferences : AppPreferences {
     }
 }
 
-class FakePhoneApps(private val apps: List<PhoneApp> = emptyList()) : PhoneAppsSource {
-    override suspend fun installedApps() = apps
+class FakePhoneApps(apps: List<PhoneApp> = emptyList()) : PhoneAppsSource {
+    override val apps = MutableStateFlow(apps)
+    var checks = 0
 
-    override suspend fun icon(packageName: String): ImageBitmap? = null
+    override suspend fun refresh(force: Boolean) {
+        checks++
+    }
+
+    override suspend fun icon(app: PhoneApp): ImageBitmap? = null
 }
 
 class TestDependencies(

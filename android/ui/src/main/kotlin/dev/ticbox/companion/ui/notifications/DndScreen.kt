@@ -34,7 +34,6 @@ import dev.ticbox.companion.ui.designsystem.FadeSwitch
 import dev.ticbox.companion.ui.designsystem.FootnoteText
 import dev.ticbox.companion.ui.designsystem.GrowingGaps
 import dev.ticbox.companion.ui.designsystem.ListGroup
-import dev.ticbox.companion.ui.designsystem.PageList
 import dev.ticbox.companion.ui.designsystem.PageScaffold
 import dev.ticbox.companion.ui.designsystem.Reveal
 import dev.ticbox.companion.ui.designsystem.RevealValue
@@ -59,6 +58,7 @@ fun DndScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
     val needsRead = current?.alerts?.needsRead == true
     LaunchedEffect(needsRead) { if (needsRead) vm.readAlerts() }
     val showApps = current?.settings?.let { it.dndWhitelist.enabled && it.enabled } == true
+    if (showApps) RefreshPhoneApps(vm)
     PageScaffold(
         stringResource(R.string.dnd_page),
         onBack = onBack,
@@ -76,9 +76,16 @@ fun DndScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
             }
         },
     ) { padding ->
-        PageList(padding, spacing = 8.dp) {
+        AppPageList(
+            padding,
+            current?.apps,
+            if (showApps) current?.visible.orEmpty() else emptyList(),
+            expanded,
+            spacing = 8.dp,
+            keyPrefix = "dnd_",
+        ) {
             item("sync") { DndSyncSection(navigate) }
-            if (current == null) return@PageList
+            if (current == null) return@AppPageList
             val settings = current.settings
             val whitelist = settings.dndWhitelist
             val full = whitelist.apps.size >= DndWhitelist.LIMIT
