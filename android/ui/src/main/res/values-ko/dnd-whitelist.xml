@@ -1,0 +1,16 @@
+<resources>
+    <string name="dnd_page">방해 금지</string>
+    <string name="dnd_page_summary">휴대전화와 동기화하고 방해 금지 모드에서도 알림을 받을 앱을 선택합니다</string>
+    <string name="dnd_whitelist">방해 금지 예외 목록</string>
+    <string name="dnd_whitelist_note">방해 금지 모드에서는 앱별 기본 알림 설정보다 이 설정이 우선합니다. ‘알림’에서 모든 앱의 소리나 진동을 끄면 여기서도 해당 기능이 꺼집니다.</string>
+    <string name="dnd_whitelist_setup">Local Bridge와 워치 모듈을 업데이트한 후 워치에서 알림 소리 및 진동 제어를 켜세요.</string>
+    <string name="dnd_whitelist_sync">워치의 예외 목록을 업데이트하는 중…</string>
+    <string name="dnd_whitelist_failed">워치에서 변경 사항을 확인하지 않았습니다. 이전 설정이 계속 적용될 수 있습니다.</string>
+    <string name="dnd_whitelist_notifications_off">예외 목록에 추가할 앱을 선택하려면 알림 동기화를 켜세요.</string>
+    <string name="dnd_whitelist_sound_off">‘알림’에서 소리가 꺼져 있습니다. 해당 메뉴에서 소리를 다시 켜면 저장한 설정이 복원됩니다.</string>
+    <string name="dnd_whitelist_vibration_off">‘알림’에서 진동이 꺼져 있습니다. 해당 메뉴에서 진동을 다시 켜면 저장한 설정이 복원됩니다.</string>
+    <string name="dnd_whitelist_both_off">‘알림’에서 소리와 진동이 꺼져 있습니다. 선택한 설정은 저장됩니다.</string>
+    <string name="dnd_whitelist_apps">허용된 앱 · %1$d개 선택됨</string>
+    <string name="dnd_whitelist_none">소리 및 진동 없음</string>
+    <string name="dnd_whitelist_limit">예외 목록이 가득 찼습니다. 다른 앱을 추가하려면 먼저 목록에서 앱을 삭제하세요.</string>
+</resources>

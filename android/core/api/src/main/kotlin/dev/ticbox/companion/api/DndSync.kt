@@ -12,10 +12,14 @@ data class DndSyncState(
     val pending: Boolean = false,
     val error: String? = null,
 )
+enum class WhitelistStatus { IDLE, WAITING, SENDING, FAILED, APPLIED }
+
 interface DndSyncClient : AutoCloseable {
+    val whitelistStatus: StateFlow<WhitelistStatus> get() = idleWhitelist
     val state: StateFlow<DndSyncState>
     suspend fun setMode(mode: DndSyncMode)
     suspend fun refresh()
+    suspend fun refreshWhitelist() = Unit
     companion object {
         val UNAVAILABLE = object : DndSyncClient {
             override val state = MutableStateFlow(DndSyncState())
@@ -25,3 +29,5 @@ interface DndSyncClient : AutoCloseable {
         }
     }
 }
+
+private val idleWhitelist = MutableStateFlow(WhitelistStatus.IDLE)

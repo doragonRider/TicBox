@@ -136,6 +136,8 @@ root 另外支持 `CLEAR_CACHE`（强停后只删除 CE / DE 的 cache 和 code_
 
 ## 7. 勿扰同步
 
+同一 AppKey 下另有独立的白名单设置路径 `/ticbox_dnd/whitelist`。请求包含 `requestId`、`revision` 和 `apps`（包名到整数的映射）。低位为振动，次低位为声音，0 表示两项都关闭。每次替换整表，空表清除原设置。最多 224 个应用，按最长包名计算后仍能放入 64 KiB 控制帧。独立的接收版本记录防止乱序写入。响应经 `/ticbox_dnd/result` 返回，同一请求和版本的 `active=true` 表示存储成功，不代表已经实际发声。该路径不切换手表勿扰模式。
+
 手机的勿扰状态通过本应用 AppKey 的普通 Message 单向同步到手表：
 
 ```text

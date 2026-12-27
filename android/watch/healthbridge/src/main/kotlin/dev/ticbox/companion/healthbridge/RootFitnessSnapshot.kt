@@ -103,7 +103,7 @@ internal data class RootProcessResult(val exitCode: Int, val output: String, val
 
 /** Bounded status-only output. Raw stdout/stderr is never written to application logs. */
 internal object RootProcess {
-    fun run(command: String, cancellation: CancellationSignal, timeoutMillis: Long): RootProcessResult {
+    fun run(command: String, cancellation: CancellationSignal, timeoutMillis: Long, inputBytes: ByteArray? = null): RootProcessResult {
         cancellation.throwIfCanceled()
         // Without --mount-master, su keeps this app's mount namespace, where Android 11+ data
         // isolation hides other apps' data directories even from root: the health and fitness
@@ -120,6 +120,13 @@ internal object RootProcess {
                 }
             } } catch (_: java.io.IOException) { }
         }, "fitness-root-status").apply { isDaemon = true; start() }
+        // Keep private rule data out of command lines. A stalled permission prompt must
+        // not block the caller before waitFor can enforce the timeout.
+        inputBytes?.let { bytes ->
+            Thread({
+                try { process.outputStream.use { it.write(bytes) } } catch (_: java.io.IOException) { }
+            }, "bridge-control-input").apply { isDaemon = true; start() }
+        }
         cancellation.setOnCancelListener { process.destroy() }
         try {
             val finished = process.waitFor(timeoutMillis, TimeUnit.MILLISECONDS)

@@ -1,0 +1,16 @@
+<resources>
+    <string name="dnd_page">No molestar</string>
+    <string name="dnd_page_summary">Sincroniza con el teléfono y elige qué aplicaciones pueden avisarte en el modo No molestar</string>
+    <string name="dnd_whitelist">Excepciones de No molestar</string>
+    <string name="dnd_whitelist_note">En el modo No molestar, estos ajustes sustituyen a los avisos habituales de cada aplicación. Si desactivas el sonido o la vibración para todas las aplicaciones en Notificaciones, esa opción seguirá desactivada aquí.</string>
+    <string name="dnd_whitelist_setup">Actualiza Local Bridge y el módulo del reloj. Luego activa el control de sonido y vibración de las notificaciones en el reloj.</string>
+    <string name="dnd_whitelist_sync">Actualizando la lista de excepciones en el reloj…</string>
+    <string name="dnd_whitelist_failed">El reloj no ha confirmado el cambio. Es posible que se sigan aplicando los ajustes anteriores.</string>
+    <string name="dnd_whitelist_notifications_off">Activa la sincronización de notificaciones para elegir qué aplicaciones añadir a las excepciones.</string>
+    <string name="dnd_whitelist_sound_off">El sonido está desactivado en Notificaciones. Vuelve a activarlo allí para recuperar tu selección.</string>
+    <string name="dnd_whitelist_vibration_off">La vibración está desactivada en Notificaciones. Vuelve a activarla allí para recuperar tu selección.</string>
+    <string name="dnd_whitelist_both_off">El sonido y la vibración están desactivados en Notificaciones. Se han guardado tus preferencias.</string>
+    <string name="dnd_whitelist_apps">Aplicaciones permitidas · Selección (%1$d)</string>
+    <string name="dnd_whitelist_none">Sin sonido ni vibración</string>
+    <string name="dnd_whitelist_limit">La lista de excepciones está llena. Quita una aplicación de la lista antes de añadir otra.</string>
+</resources>

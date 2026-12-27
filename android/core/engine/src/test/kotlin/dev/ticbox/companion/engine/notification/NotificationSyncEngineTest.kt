@@ -223,6 +223,31 @@ class NotificationSyncEngineTest {
             assertEquals(DataMapValue.Bool(false), NotificationCodec.decode(f.live().single().data!!).fields["has_sound"])
         }
     }
+    @Test fun `whitelist edits never publish and DND ranking changes keep old cards quiet`() = runTest {
+        Fixture(backgroundScope, emptyList()).use { f ->
+            runCurrent()
+            val item = notification()
+            f.source.active = listOf(item)
+            f.source.invalidate()
+            runCurrent()
+            val revision = NotificationCodec.decode(f.live().single().data!!).fields["revision"]
+            val count = f.data.writes.size
+            f.engine.updateDndWhitelist { DndWhitelist(true, mapOf("example.app" to 3)) }
+            runCurrent()
+            assertEquals(count, f.data.writes.size)
+            val muted = item.copy(content = item.content.copy(fields =
+                item.content.fields - "vibrate" + mapOf("defaults" to DataMapValue.IntNumber(0), "has_sound" to DataMapValue.Bool(false))))
+            for (change in listOf(muted, item)) {
+                f.source.active = listOf(change)
+                f.source.invalidate()
+                runCurrent()
+                val fields = NotificationCodec.decode(f.live().single().data!!).fields
+                assertEquals(revision, fields["revision"])
+                assertEquals(DataMapValue.Bool(true), fields["only_alert_once"])
+                assertEquals(DataMapValue.Bool(false), fields["has_sound"])
+            }
+        }
+    }
     @Test fun `new source versions alongside a settings update still receive their selected alerts`(): Unit = runTest {
         Fixture(backgroundScope, emptyList()).use { f ->
             runCurrent(); f.source.active = listOf(notification(), notification("newer")); f.source.invalidate(); runCurrent()

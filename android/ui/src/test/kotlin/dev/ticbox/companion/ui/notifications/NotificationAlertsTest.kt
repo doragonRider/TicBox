@@ -2,6 +2,8 @@ package dev.ticbox.companion.ui.notifications
 
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -23,6 +25,7 @@ import dev.ticbox.companion.ui.NoSystemActions
 import dev.ticbox.companion.ui.PhoneApp
 import dev.ticbox.companion.ui.TestDependencies
 import dev.ticbox.companion.ui.demoWatch
+import dev.ticbox.companion.ui.navigation.DndRoute
 import dev.ticbox.companion.ui.navigation.NotificationsRoute
 import dev.ticbox.companion.ui.session
 import dev.ticbox.companion.ui.session.SessionState
@@ -93,6 +96,7 @@ class NotificationAlertsTest {
         patch: FakePatch,
         key: String = "demo",
         remembered: Boolean = false,
+        dnd: Boolean = false,
     ): DemoWatch {
         val watch = demoWatch(context)
         runBlocking { watch.notifications.setPackageEnabled(APP, true) }
@@ -109,7 +113,14 @@ class NotificationAlertsTest {
             CompanionApp(dependencies, NoSystemActions, navController)
         }
         compose.waitForIdle()
-        compose.runOnUiThread { navController.navigate(NotificationsRoute) }
+        compose.runOnUiThread {
+            if (dnd) navController.navigate(DndRoute)
+            else navController.navigate(NotificationsRoute)
+        }
+        if (dnd) {
+            compose.onNodeWithTag("dnd_whitelist").performClick()
+            compose.waitForIdle()
+        }
         compose.waitForIdle()
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasTestTag("app_$APP")).fetchSemanticsNodes().isNotEmpty()
@@ -244,5 +255,42 @@ class NotificationAlertsTest {
                 remembered = true,
             )
         assertEquals(NotificationAlertsUi(setupStarted = true), partWay)
+    }
+
+    @Test
+    fun dndHasTwoChoicesAndShowsLockedOffWithoutForgettingSavedChoices() {
+        val watch = show(appliedPatch(), dnd = true)
+        compose.onNodeWithTag("app_$APP").performClick()
+        compose.waitForIdle()
+        fun mode(kind: String, value: String) = compose.onNodeWithTag("alert_${kind}_${APP}_$value")
+        mode("sound", "FOLLOW_APP").assertDoesNotExist()
+        mode("vibration", "FOLLOW_APP").assertDoesNotExist()
+        mode("vibration", "ALWAYS").assertIsSelected()
+        mode("sound", "NEVER").assertIsSelected()
+        mode("sound", "ALWAYS").performClick()
+        compose.waitForIdle()
+        runBlocking { watch.notifications.setSoundEnabled(false) }
+        compose.waitForIdle()
+        mode("sound", "NEVER").assertIsSelected().assertIsNotEnabled()
+        mode("sound", "ALWAYS").assertIsNotEnabled()
+        mode("vibration", "ALWAYS").assertIsEnabled()
+        runBlocking { watch.notifications.setVibrationEnabled(false) }
+        compose.waitForIdle()
+        mode("vibration", "NEVER").assertIsSelected().assertIsNotEnabled()
+        assertEquals(0, watch.notifications.state.value.settings.dndRules()[APP])
+        runBlocking {
+            watch.notifications.setSoundEnabled(true)
+            watch.notifications.setVibrationEnabled(true)
+        }
+        compose.waitForIdle()
+        mode("sound", "ALWAYS").assertIsSelected().assertIsEnabled()
+        mode("vibration", "ALWAYS").assertIsSelected().assertIsEnabled()
+        runBlocking { watch.notifications.setPackageEnabled(APP, false) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("app_$APP").assertDoesNotExist()
+        runBlocking { watch.notifications.setPackageEnabled(APP, true) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("app_$APP").assertIsOn()
+        assertEquals(3, watch.notifications.state.value.settings.dndRules()[APP])
     }
 }

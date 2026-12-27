@@ -36,6 +36,7 @@ fun NotificationFilterSheet(
     onMode: (NotificationFilterMode) -> Unit,
     onFilters: ((AppFilters) -> AppFilters) -> Unit,
     onDismiss: () -> Unit,
+    showMode: Boolean = true,
 ) {
     AppBottomSheet(onDismiss) {
         Column(
@@ -48,25 +49,26 @@ fun NotificationFilterSheet(
                 Modifier.padding(horizontal = 16.dp),
                 style = MaterialTheme.typography.titleLarge,
             )
-            ListGroup(
-                Modifier.selectableGroup(),
-                title = stringResource(R.string.notifications_new_apps),
-            ) {
-                RadioRow(
-                    stringResource(R.string.notifications_new_apps_send),
-                    selected = mode == NotificationFilterMode.BLOCKLIST,
-                    onClick = { onMode(NotificationFilterMode.BLOCKLIST) },
-                    summary = stringResource(R.string.notifications_mode_blocklist_summary),
-                    enabled = modeEnabled,
-                )
-                RadioRow(
-                    stringResource(R.string.notifications_new_apps_mute),
-                    selected = mode == NotificationFilterMode.ALLOWLIST,
-                    onClick = { onMode(NotificationFilterMode.ALLOWLIST) },
-                    summary = stringResource(R.string.notifications_mode_allowlist_summary),
-                    enabled = modeEnabled,
-                )
-            }
+            if (showMode)
+                ListGroup(
+                    Modifier.selectableGroup(),
+                    title = stringResource(R.string.notifications_new_apps),
+                ) {
+                    RadioRow(
+                        stringResource(R.string.notifications_new_apps_send),
+                        selected = mode == NotificationFilterMode.BLOCKLIST,
+                        onClick = { onMode(NotificationFilterMode.BLOCKLIST) },
+                        summary = stringResource(R.string.notifications_mode_blocklist_summary),
+                        enabled = modeEnabled,
+                    )
+                    RadioRow(
+                        stringResource(R.string.notifications_new_apps_mute),
+                        selected = mode == NotificationFilterMode.ALLOWLIST,
+                        onClick = { onMode(NotificationFilterMode.ALLOWLIST) },
+                        summary = stringResource(R.string.notifications_mode_allowlist_summary),
+                        enabled = modeEnabled,
+                    )
+                }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SectionTitle(stringResource(R.string.notifications_sort))
                 FlowRow(

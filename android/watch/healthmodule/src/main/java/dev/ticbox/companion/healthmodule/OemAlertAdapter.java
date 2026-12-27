@@ -16,6 +16,7 @@ final class OemAlertAdapter {
     private final Class<?> loaderType, patternType, infoType, itemType, dataType, idType, factoryType;
     private final Method load, item, data, identity, pattern, local, mcu, ancs, sound, vibrate, packageName, pureVibration;
     private final Object blockedRingtone;
+    private volatile InterruptionFilterAdapter interruption;
 
     OemAlertAdapter(ClassLoader classes, AlertPolicy policy) throws ReflectiveOperationException {
         this.policy = policy;
@@ -58,6 +59,13 @@ final class OemAlertAdapter {
             if (vibrationField.get(vibrator) != vibrationProxy || ringtoneField.get(ringtone) != ringtoneProxy) throw new IllegalAccessException();
             // Until both writes/readbacks succeed every wrapper delegates to the original loader.
             policy.installed();
+            // Older or incomplete profiles must retain ordinary sound/vibration control.
+            try {
+                interruption = new InterruptionFilterAdapter(component, this, policy, itemType, dataType);
+                policy.filterReady(true);
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+                policy.filterReady(false);
+            }
         } catch (ReflectiveOperationException | RuntimeException failure) {
             policy.failed();
             if (vibrationField.get(vibrator) == vibrationProxy) vibrationField.set(vibrator, originalVibration);
@@ -65,6 +73,15 @@ final class OemAlertAdapter {
             throw failure;
         }
     }
+
+    int requestedDndBits(Object notification) throws ReflectiveOperationException {
+        Object model = call(data, notification);
+        String source = (String) call(packageName, model);
+        int bits = policy.dndBits(source);
+        if (bits < 0 || (Boolean) call(local, model) || (Boolean) call(mcu, model) || (Boolean) call(ancs, model)) return -1;
+        return bits;
+    }
+    Object model(Object notification) throws ReflectiveOperationException { return call(data, notification); }
 
     private Object wrap(Object original, boolean ringtone) {
         InvocationHandler handler = (proxy, called, args) -> {
@@ -77,6 +94,12 @@ final class OemAlertAdapter {
                     String source = (String) call(packageName, selectedData);
                     boolean hasSound = (Boolean) call(sound, selectedData), shouldVibrate = (Boolean) call(vibrate, selectedData);
                     boolean plugged = (Boolean) args[1], patch = policy.patch(source);
+                    InterruptionFilterAdapter filter = interruption;
+                    int override = filter == null ? -1 : filter.decision(selectedItem, source);
+                    if (override >= 0) {
+                        hasSound = (override & 2) != 0;
+                        shouldVibrate = (override & 1) != 0;
+                    }
                     policy.observe(source, hasSound, shouldVibrate, call(pattern, args[0]) != null, plugged, ringtone, patch);
                     if (patch) {
                         boolean allowSound = policy.soundAllowed(hasSound);
@@ -89,7 +112,7 @@ final class OemAlertAdapter {
                         } else {
                             if (!allowVibration || plugged) return null;
                             if (!allowSound) {
-                                long[] requested = (long[]) call(pattern, args[0]);
+                                long[] requested = override >= 0 ? null : (long[]) call(pattern, args[0]);
                                 return call(pureVibration, original, source, vibration(requested, intensity), call(identity, selectedItem));
                             }
                         }
@@ -116,7 +139,7 @@ final class OemAlertAdapter {
         }
         return intensity == 3 ? new long[]{0, 200, 150, 500} : new long[]{0, intensity == 2 ? 350 : 250};
     }
-    private static Object provider(Object component, String name, String type) throws ReflectiveOperationException {
+    static Object provider(Object component, String name, String type) throws ReflectiveOperationException {
         Field field = component.getClass().getDeclaredField(name); field.setAccessible(true);
         if (!field.getType().getName().equals("hd.a")) throw new NoSuchFieldException();
         Object provider = field.get(component);
@@ -124,7 +147,7 @@ final class OemAlertAdapter {
         if (value == null || !value.getClass().getName().equals(type)) throw new NoSuchFieldException();
         return value;
     }
-    private static Field uniqueField(Class<?> owner, Class<?> type) throws NoSuchFieldException {
+    static Field uniqueField(Class<?> owner, Class<?> type) throws NoSuchFieldException {
         Field result = null;
         for (Field field : owner.getDeclaredFields()) if (field.getType() == type && !Modifier.isStatic(field.getModifiers())) {
             if (result != null) throw new NoSuchFieldException();
@@ -133,21 +156,21 @@ final class OemAlertAdapter {
         if (result == null) throw new NoSuchFieldException();
         return result;
     }
-    private static Method method(Class<?> owner, String name, Class<?> result, Class<?>... arguments) throws NoSuchMethodException {
+    static Method method(Class<?> owner, String name, Class<?> result, Class<?>... arguments) throws NoSuchMethodException {
         Method found;
         try { found = owner.getMethod(name, arguments); }
         catch (NoSuchMethodException notPublic) { found = owner.getDeclaredMethod(name, arguments); }
         if (found.getReturnType() != result || !Arrays.equals(found.getParameterTypes(), arguments)) throw new NoSuchMethodException();
         found.setAccessible(true); return found;
     }
-    private static Object call(Method method, Object receiver, Object... arguments) throws ReflectiveOperationException {
+    static Object call(Method method, Object receiver, Object... arguments) throws ReflectiveOperationException {
         return method.invoke(receiver, arguments);
     }
-    private static Object delegate(Method method, Object receiver, Object[] arguments) throws Throwable {
+    static Object delegate(Method method, Object receiver, Object[] arguments) throws Throwable {
         try { return method.invoke(receiver, arguments); }
         catch (InvocationTargetException original) { throw original.getCause(); }
     }
-    private static Object objectMethod(Object receiver, Method method, Object[] arguments) {
+    static Object objectMethod(Object receiver, Method method, Object[] arguments) {
         switch (method.getName()) {
             case "hashCode": return System.identityHashCode(receiver);
             case "equals": return receiver == arguments[0];

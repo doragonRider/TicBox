@@ -1,0 +1,16 @@
+<resources>
+    <string name="dnd_page">Bitte nicht stören</string>
+    <string name="dnd_page_summary">Mit dem Smartphone synchronisieren und festlegen, welche Apps bei „Bitte nicht stören“ melden dürfen</string>
+    <string name="dnd_whitelist">Ausnahmen bei „Bitte nicht stören“</string>
+    <string name="dnd_whitelist_note">Bei „Bitte nicht stören“ gelten diese Einstellungen anstelle der üblichen App-Einstellungen. Unter „Benachrichtigungen“ für alle Apps deaktivierte Töne oder Vibrationen bleiben aus.</string>
+    <string name="dnd_whitelist_setup">Aktualisiere Local Bridge und das Uhrenmodul und aktiviere die Steuerung von Ton und Vibration für Benachrichtigungen.</string>
+    <string name="dnd_whitelist_sync">Ausnahmen auf der Uhr werden aktualisiert…</string>
+    <string name="dnd_whitelist_failed">Die Uhr hat die Änderung noch nicht bestätigt. Die bisherigen Einstellungen gelten möglicherweise weiterhin.</string>
+    <string name="dnd_whitelist_notifications_off">Aktiviere zuerst die Synchronisierung von Benachrichtigungen, um Apps auszuwählen.</string>
+    <string name="dnd_whitelist_sound_off">Der Ton ist für alle Apps aus. Schalte ihn unter „Benachrichtigungen“ wieder ein, um deine Auswahl wiederherzustellen.</string>
+    <string name="dnd_whitelist_vibration_off">Die Vibration ist für alle Apps aus. Schalte sie unter „Benachrichtigungen“ wieder ein, um deine Auswahl wiederherzustellen.</string>
+    <string name="dnd_whitelist_both_off">Ton und Vibration sind für alle Apps aus. Deine Auswahl bleibt gespeichert.</string>
+    <string name="dnd_whitelist_apps">Zugelassene Apps · %1$d ausgewählt</string>
+    <string name="dnd_whitelist_none">Kein Ton und keine Vibration</string>
+    <string name="dnd_whitelist_limit">Die Liste ist voll. Entferne zuerst eine App.</string>
+</resources>

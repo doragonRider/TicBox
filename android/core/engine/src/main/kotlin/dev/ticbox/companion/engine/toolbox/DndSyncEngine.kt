@@ -5,7 +5,8 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
 data class DndLink(val peer: PeerAddress, val sessionId: Long)
-data class DndSettings(val mode: DndSyncMode = DndSyncMode.OFF, val revision: Long = 0, val ownedPeers: Set<String> = emptySet()) {
+data class DndSettings(val mode: DndSyncMode = DndSyncMode.OFF, val revision: Long = 0, val ownedPeers: Set<String> = emptySet(),
+    val whitelistPeers: Set<String> = emptySet()) {
     val releasePending: Boolean get() = mode == DndSyncMode.OFF && ownedPeers.isNotEmpty()
 }
 interface DndSettingsStore { fun load(): DndSettings; fun save(settings: DndSettings) }
@@ -62,6 +63,53 @@ class DndSyncEngine(scope: CoroutineScope, private val source: StateFlow<Boolean
             }
         }
     }
+    private val whitelistRetries = MutableStateFlow(0L)
+    override suspend fun refreshWhitelist() { whitelistRetries.update { it + 1 } }
+    private val whitelist = MutableStateFlow(WhitelistStatus.IDLE)
+    override val whitelistStatus = whitelist.asStateFlow()
+
+    /** Independent of the DND mode and listener. A full snapshot also clears deleted rules. */
+    fun bindWhitelist(preferences: Flow<NotificationSyncSettings>, send: suspend (DndLink, Long, Map<String, Int>) -> Unit) {
+        worker.launch {
+            val snapshots = preferences.distinctUntilChanged().map { it.dndRules() }.distinctUntilChanged()
+            combine(link, snapshots, whitelistRetries) { target, apps, retry -> Triple(target, apps, retry) }
+                .collectLatest { (target, apps) ->
+                    if (target == null) {
+                        whitelist.value = if (apps.isNotEmpty() || settings.value.whitelistPeers.isNotEmpty())
+                            WhitelistStatus.WAITING else WhitelistStatus.IDLE
+                        return@collectLatest
+                    }
+                    val peer = target.peer.value
+                    if (apps.isEmpty() && peer !in settings.value.whitelistPeers) {
+                        whitelist.value = WhitelistStatus.IDLE
+                        return@collectLatest
+                    }
+                    whitelist.value = WhitelistStatus.SENDING
+                    // Coalesce rapid taps. Remember the peer before sending so a lost receipt
+                    // never prevents clearing the last rule on a later connection.
+                    delay(300)
+                    try {
+                        val revision = synchronized(settings) {
+                            val next = settings.value.copy(revision = Math.addExact(settings.value.revision, 1),
+                                whitelistPeers = settings.value.whitelistPeers + peer)
+                            store.save(next); settings.value = next; next.revision
+                        }
+                        send(target, revision, apps)
+                        currentCoroutineContext().ensureActive()
+                        if (link.value != target) return@collectLatest
+                        if (apps.isEmpty()) synchronized(settings) {
+                            val next = settings.value.copy(whitelistPeers = settings.value.whitelistPeers - peer)
+                            store.save(next); settings.value = next
+                        }
+                        whitelist.value = WhitelistStatus.APPLIED
+                    } catch (error: Exception) {
+                        currentCoroutineContext().ensureActive()
+                        whitelist.value = WhitelistStatus.FAILED
+                    }
+                }
+        }
+    }
+
     fun attach(value: DndLink?) {
         if (link.value != value) mutableState.value = mutableState.value.copy(connected = value != null, watchRuleActive = null)
         link.value = value

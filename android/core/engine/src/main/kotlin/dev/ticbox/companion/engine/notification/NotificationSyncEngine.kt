@@ -42,6 +42,8 @@ class NotificationSyncEngine(
     private val worker = CoroutineScope(parentScope.coroutineContext + lifetime)
     private val mutableState = MutableStateFlow(NotificationSyncState())
     override val state = mutableState.asStateFlow()
+    private val restored = CompletableDeferred<Unit>()
+    suspend fun awaitSettings() = restored.await()
     private val settingsLock = Mutex()
     private val actionLock = Mutex()
     private val lock = Any()
@@ -77,6 +79,7 @@ class NotificationSyncEngine(
                     issue(NotificationSyncIssue.STORAGE, "settings_restore_failed", problem)
                 }
                 readySettings = true
+                restored.complete(Unit)
             }
             invalidate()
         }
@@ -202,8 +205,10 @@ class NotificationSyncEngine(
             it.copy(appAlerts = overrides)
         }
     }
+    override suspend fun updateDndWhitelist(change: (DndWhitelist) -> DndWhitelist) =
+        updateSettings(republish = false) { it.copy(dndWhitelist = change(it.dndWhitelist)) }
     override suspend fun resync() { alive(); invalidate() }
-    private suspend fun updateSettings(change: (NotificationSyncSettings) -> NotificationSyncSettings) {
+    private suspend fun updateSettings(republish: Boolean = true, change: (NotificationSyncSettings) -> NotificationSyncSettings) {
         settingsLock.withLock {
             alive(); val next = change(state.value.settings)
             try { settingsStore.save(next) }
@@ -211,7 +216,7 @@ class NotificationSyncEngine(
             catch (problem: Exception) { issue(NotificationSyncIssue.STORAGE, "settings_save_failed", problem); throw problem }
             mutableState.update { it.copy(settings = next, lastIssue = it.lastIssue.takeUnless { issue -> issue == NotificationSyncIssue.STORAGE }) }
         }
-        invalidate()
+        if (republish) invalidate()
     }
 
     private suspend fun reconcile(run: Run) {
@@ -256,9 +261,8 @@ class NotificationSyncEngine(
             desiredUris += uri
             try {
                 val original = notification.content.copy(fields = notification.content.fields - "revision" + ("post_time_millis" to DataMapValue.LongNumber(notification.postTimeMillis)))
-                val originalEncoded = NotificationCodec.encode(original)
                 val content = NotificationAlertRules.apply(original, notification.packageName, settings)
-                val encoded = if (content === original) originalEncoded else NotificationCodec.encode(content)
+                val encoded = NotificationCodec.encode(content)
                 encoded.notices.forEach { log("content_compatibility_notice", mapOf("kind" to it.code)) }
                 val digests = encoded.assets.map { asset -> asset.data?.let(DataProtocol::digest) ?: asset.digest }
                 if (digests.any { it == null }) {
@@ -267,10 +271,15 @@ class NotificationSyncEngine(
                     continue
                 }
                 val fingerprint = fingerprint(encoded.data, digests.filterNotNull())
-                val sourceFingerprint = if (content === original) fingerprint else fingerprint(originalEncoded.data, digests.filterNotNull())
                 val identity = ItemIdentity(run.session.scope, run.session.route, uri)
                 val prior = existing[uri]?.takeUnless { it.deleted }
                 val remembered = published[identity]
+                // Android re-ranks existing cards on entry to and exit from DND.
+                // Alert bits alone must never turn those cards into new notifications.
+                val sourceFingerprint = if (remembered?.fingerprint == fingerprint) remembered.sourceFingerprint else {
+                    val neutral = original.copy(fields = original.fields - setOf("defaults", "vibrate", "has_sound"))
+                    fingerprint(NotificationCodec.encode(neutral).data, digests.filterNotNull())
+                }
                 val same = prior != null && ((remembered?.sequence == prior.sequenceId && remembered.fingerprint == fingerprint) ||
                     (prior.data?.contentEquals(encoded.data) == true && prior.assets.map { it.digest } == digests))
                 val needsQuietReplay = run.fresh && prior != null && !isQuiet(prior)

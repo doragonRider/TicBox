@@ -44,6 +44,7 @@ import dev.ticbox.companion.ui.health.StepGoalScreen
 import dev.ticbox.companion.ui.health.WatchProfileScreen
 import dev.ticbox.companion.ui.home.HomeScreen
 import dev.ticbox.companion.ui.media.MediaScreen
+import dev.ticbox.companion.ui.notifications.DndScreen
 import dev.ticbox.companion.ui.notifications.NotificationsScreen
 import dev.ticbox.companion.ui.pairing.PairingScreen
 import dev.ticbox.companion.ui.settings.AccountScreen
@@ -125,6 +126,7 @@ fun CompanionNavHost(navController: NavHostController, modifier: Modifier = Modi
                     navController.popBackStack<PhotoFaceEditorRoute>(inclusive = true)
                 }
             }
+            page<DndRoute>(motion) { DndScreen(back, navigate) }
             page<NotificationsRoute>(motion) { NotificationsScreen(back, navigate) }
             page<WatchPreferencesRoute>(motion) { WatchPreferencesScreen(back, navigate) }
             page<HealthMonitoringRoute>(motion) { HealthMonitoringScreen(back, navigate) }

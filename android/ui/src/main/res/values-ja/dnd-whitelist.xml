@@ -1,0 +1,16 @@
+<resources>
+    <string name="dnd_page">サイレント モード</string>
+    <string name="dnd_page_summary">スマートフォンと同期し、サイレント モード中に通知音や振動を許可するアプリを選択します</string>
+    <string name="dnd_whitelist">サイレント モードの許可リスト</string>
+    <string name="dnd_whitelist_note">サイレント モード中は、アプリごとの通常の通知設定よりも、ここでの設定が優先されます。「通知」ですべてのアプリに対してオフにした音声や振動は、ここでもオフになります。</string>
+    <string name="dnd_whitelist_setup">Local Bridge とウォッチモジュールを更新し、ウォッチで「通知音と振動の制御」をオンにしてください。</string>
+    <string name="dnd_whitelist_sync">ウォッチの許可リストを更新しています…</string>
+    <string name="dnd_whitelist_failed">ウォッチから変更の確認が届いていません。以前の設定が適用されている可能性があります。</string>
+    <string name="dnd_whitelist_notifications_off">許可リストに追加するアプリを選ぶには、通知の同期をオンにしてください。</string>
+    <string name="dnd_whitelist_sound_off">「通知」で音声がオフになっています。そこで音声をオンに戻すと、保存した設定が復元されます。</string>
+    <string name="dnd_whitelist_vibration_off">「通知」で振動がオフになっています。そこで振動をオンに戻すと、保存した設定が復元されます。</string>
+    <string name="dnd_whitelist_both_off">「通知」で音声と振動がオフになっています。設定は保存されています。</string>
+    <string name="dnd_whitelist_apps">許可するアプリ · %1$d 件選択中</string>
+    <string name="dnd_whitelist_none">音声も振動もなし</string>
+    <string name="dnd_whitelist_limit">許可リストがいっぱいです。別のアプリを追加するには、先にリストからアプリを削除してください。</string>
+</resources>

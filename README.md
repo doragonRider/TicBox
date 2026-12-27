@@ -195,7 +195,8 @@ Workouts and GPS routes require full workout records from the watch, which need 
 - **Health tab**: charts and details for each kind of data, and workouts.
 - **Settings tab**: privacy, appearance, language, data migration (exporting and importing the phone's data), diagnostics, and the Mobvoi account and cloud services, which are off by default.
 - Features such as SOS and phone calls explain the permissions they need the first time you open them.
-- **Do Not Disturb sync**: in Watch preferences, choose "Follow the phone". It needs the notification access from [step 4](#step-4-turn-on-notification-sync), and the first time, a one-off permission for Local Bridge over wireless debugging; the page walks you through it.
+- **Do Not Disturb sync**: in Watch preferences → Do Not Disturb, choose "Follow the phone". It needs the notification access from [step 4](#step-4-turn-on-notification-sync), and the first time, a one-off permission for Local Bridge over wireless debugging; the page walks you through it.
+- **DND whitelist** lets you choose sound and vibration for individual mirrored apps whenever the watch is in Do Not Disturb, even with phone DND sync off. Update Local Bridge and the watch module, enable notification sound and vibration control and open Watch preferences → Do Not Disturb. Global sound and vibration switches in Notifications take precedence.
 
 Under **Settings → Language**, choose English, German, Japanese, French, Spanish, Brazilian Portuguese, Italian, Korean, Simplified Chinese or Traditional Chinese. Local Bridge follows the watch's system language. You can change it separately under **Watch preferences → Watch language** if the watch firmware supports it.
 

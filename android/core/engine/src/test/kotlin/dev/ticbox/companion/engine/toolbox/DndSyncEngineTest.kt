@@ -81,4 +81,62 @@ class DndSyncEngineTest {
         engine.attach(a); runCurrent(); assertEquals(0, requests); assertTrue(engine.state.value.pending)
         writable = true; engine.refresh(); runCurrent(); assertEquals(1, requests); engine.close()
     }
+
+    @Test fun whitelistIsIndependentCoalescedAndClearedOnEachAffectedWatch() = runTest {
+        val store = Store()
+        val engine = DndSyncEngine(this, MutableStateFlow(null), store, DndRemote { _, _, _ -> fail("changed DND") })
+        val state = MutableStateFlow(NotificationSyncSettings())
+        val requests = mutableListOf<Pair<DndLink, Map<String, Int>>>()
+        engine.bindWhitelist(state) { link, _, apps -> requests += link to apps }
+        engine.attach(a)
+        advanceUntilIdle()
+        assertTrue(requests.isEmpty())
+        val rules = DndWhitelist(true, mapOf("chat.app" to 3, "other.app" to 2))
+        state.value = state.value.copy(dndWhitelist = rules)
+        runCurrent()
+        state.value = state.value.copy(soundEnabled = false, blockedPackages = setOf("other.app"))
+        advanceUntilIdle()
+        assertEquals(listOf(a to mapOf("chat.app" to 1)), requests)
+        assertEquals(WhitelistStatus.APPLIED, engine.whitelistStatus.value)
+        state.value = state.value.copy(appAlerts = mapOf("chat.app" to NotificationAppAlertSettings(NotificationAlertMode.ALWAYS)))
+        advanceUntilIdle()
+        assertEquals(1, requests.size)
+        engine.attach(b)
+        advanceUntilIdle()
+        assertEquals(setOf(a.peer.value, b.peer.value), store.value.whitelistPeers)
+        engine.attach(null)
+        state.value = state.value.copy(dndWhitelist = rules.copy(enabled = false))
+        advanceUntilIdle()
+        assertEquals(WhitelistStatus.WAITING, engine.whitelistStatus.value)
+        engine.close()
+        val restored = DndSyncEngine(this, MutableStateFlow(null), store, DndRemote { _, _, _ -> fail() })
+        restored.bindWhitelist(state) { link, _, apps -> requests += link to apps }
+        for (target in listOf(b, a)) {
+            restored.attach(target)
+            advanceUntilIdle()
+            assertEquals(target to emptyMap<String, Int>(), requests.last())
+        }
+        assertTrue(store.value.whitelistPeers.isEmpty())
+        restored.close()
+    }
+
+    @Test fun whitelistRetriesAfterLostReceiptWithoutTouchingTheWatchDndRule() = runTest {
+        val store = Store()
+        val engine = DndSyncEngine(this, MutableStateFlow(true), store, DndRemote { _, _, _ -> fail() })
+        val state = MutableStateFlow(NotificationSyncSettings(dndWhitelist = DndWhitelist(true, mapOf("chat" to 1))))
+        var attempts = 0
+        engine.bindWhitelist(state) { _, revision, _ ->
+            attempts++
+            assertEquals(attempts.toLong(), revision)
+            if (attempts == 1) throw java.io.IOException()
+        }
+        engine.attach(a)
+        advanceUntilIdle()
+        assertEquals(WhitelistStatus.FAILED, engine.whitelistStatus.value)
+        engine.refreshWhitelist()
+        advanceUntilIdle()
+        assertEquals(2, attempts)
+        assertEquals(WhitelistStatus.APPLIED, engine.whitelistStatus.value)
+        engine.close()
+    }
 }

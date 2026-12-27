@@ -177,6 +177,7 @@ internal class AppAlertControls(
     val onExpandedChange: (Boolean) -> Unit,
     val onSound: (NotificationAlertMode) -> Unit,
     val onVibration: (NotificationAlertMode) -> Unit,
+    val whitelist: Boolean = false,
 )
 
 @StringRes
@@ -214,6 +215,16 @@ private fun vibrationIcon(mode: NotificationAlertMode): Int =
 /** The app's choices that count right now, or null while it just follows the app. */
 @Composable
 internal fun AppAlertControls.summary(): String? {
+    if (whitelist) {
+        val sound = soundOn && settings.sound == NotificationAlertMode.ALWAYS
+        val vibration = vibrationOn && settings.vibration == NotificationAlertMode.ALWAYS
+        if (!sound && !vibration) return stringResource(R.string.dnd_whitelist_none)
+        return listOfNotNull(
+                stringResource(R.string.notifications_alerts_sound).takeIf { sound },
+                stringResource(R.string.notifications_alerts_vibration).takeIf { vibration },
+            )
+            .joinToString(" · ")
+    }
     val sound = settings.sound.takeIf { soundOn && it != NotificationAlertMode.FOLLOW_APP }
     val vibration =
         settings.vibration.takeIf { vibrationOn && it != NotificationAlertMode.FOLLOW_APP }
@@ -266,23 +277,31 @@ internal fun AppAlertPanel(controls: AppAlertControls, packageName: String) {
     ) {
         AlertDimension(
             stringResource(R.string.notifications_alerts_sound),
-            stringResource(R.string.notifications_alert_sound_off),
+            stringResource(
+                if (controls.whitelist) R.string.dnd_whitelist_sound_off
+                else R.string.notifications_alert_sound_off
+            ),
             controls.settings.sound,
             controls.soundOn,
             ::soundIcon,
             ::soundLabel,
             controls.onSound,
             "alert_sound_$packageName",
+            controls.whitelist,
         )
         AlertDimension(
             stringResource(R.string.notifications_alerts_vibration),
-            stringResource(R.string.notifications_alert_vibration_off),
+            stringResource(
+                if (controls.whitelist) R.string.dnd_whitelist_vibration_off
+                else R.string.notifications_alert_vibration_off
+            ),
             controls.settings.vibration,
             controls.vibrationOn,
             ::vibrationIcon,
             ::vibrationLabel,
             controls.onVibration,
             "alert_vibration_$packageName",
+            controls.whitelist,
         )
     }
 }
@@ -297,14 +316,33 @@ private fun AlertDimension(
     label: (NotificationAlertMode) -> Int,
     onSelect: (NotificationAlertMode) -> Unit,
     tag: String,
+    binary: Boolean,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                title,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Reveal(binary && !enabled) {
+                AppIcon(
+                    AppIcons.Lock,
+                    null,
+                    Modifier.padding(start = 6.dp).size(15.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        AlertModeSelector(
+            if (binary && !enabled) NotificationAlertMode.NEVER else selected,
+            enabled,
+            icon,
+            label,
+            onSelect,
+            tag,
+            binary,
         )
-        AlertModeSelector(selected, enabled, icon, label, onSelect, tag)
         Reveal(!enabled) {
             Text(
                 offNote,
@@ -316,9 +354,9 @@ private fun AlertDimension(
 }
 
 /**
- * One of three equal choices, with a pill that slides to the saved one. It follows the saved value
- * and nothing else, so a failed save leaves it where it was. Placing the pill reads the animation
- * only during layout, which spares the labels a recomposition on every frame.
+ * Equal choices, with a pill that slides to the saved one. It follows the saved value and nothing
+ * else, so a failed save leaves it where it was. Placing the pill reads the animation only during
+ * layout, which spares the labels a recomposition on every frame.
  */
 @Composable
 private fun AlertModeSelector(
@@ -328,8 +366,11 @@ private fun AlertModeSelector(
     label: (NotificationAlertMode) -> Int,
     onSelect: (NotificationAlertMode) -> Unit,
     tag: String,
+    binary: Boolean,
 ) {
-    val modes = NotificationAlertMode.entries
+    val modes =
+        if (binary) listOf(NotificationAlertMode.NEVER, NotificationAlertMode.ALWAYS)
+        else NotificationAlertMode.entries
     val position by
         animateFloatAsState(
             modes.indexOf(selected).toFloat(),
@@ -339,6 +380,11 @@ private fun AlertModeSelector(
     val alpha by animateFloatAsState(if (enabled) 1f else DIMMED, label = "selector_alpha")
     val colors = MaterialTheme.colorScheme
     val tileShape = RoundedCornerShape(TrackRadius - TrackPadding)
+    val highlight by
+        animateColorAsState(
+            if (binary && !enabled) colors.surfaceVariant else colors.primaryContainer,
+            label = "alert_highlight",
+        )
     Box(
         Modifier.fillMaxWidth()
             .height(IntrinsicSize.Min)
@@ -355,14 +401,15 @@ private fun AlertModeSelector(
                         placeable.placeRelative((placeable.width * position).roundToInt(), 0)
                     }
                 }
-                .background(colors.primaryContainer, tileShape)
+                .background(highlight, tileShape)
         )
         Row(Modifier.fillMaxWidth().selectableGroup()) {
             modes.forEach { mode ->
                 val isSelected = mode == selected
                 val content by
                     animateColorAsState(
-                        if (isSelected) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                        if (isSelected && (!binary || enabled)) colors.onPrimaryContainer
+                        else colors.onSurfaceVariant,
                         label = "selector_content",
                     )
                 Column(

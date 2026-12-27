@@ -489,6 +489,8 @@ class ToolboxPagesTest {
         val dnd = FakeDnd()
         val nav = show(dnd = dnd)
         nav.open(WatchPreferencesRoute)
+        text("Do Not Disturb").performScrollTo().performClick()
+        compose.waitForIdle()
         text("Follow the phone").performScrollTo().performClick()
         compose.waitForIdle()
         assertEquals(listOf(DndSyncMode.FOLLOW_PHONE), dnd.modes)

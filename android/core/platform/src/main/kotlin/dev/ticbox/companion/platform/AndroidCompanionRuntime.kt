@@ -212,6 +212,9 @@ class AndroidCompanionRuntime internal constructor(
     private val dndRemote = AndroidDndRemote { link, bytes ->
         backend.sendMessage(link.peer, link.sessionId, dev.ticbox.companion.protocol.ToolboxProtocol.DND_PATH, bytes, ownRoute)
     }
+    private val whitelistRemote = AndroidDndRemote { link, bytes ->
+        backend.sendMessage(link.peer, link.sessionId, dev.ticbox.companion.protocol.ToolboxProtocol.DND_WHITELIST, bytes, ownRoute)
+    }
     private val dnd = DndSyncEngine(worker, NotificationListenerHub.dnd, AtomicDndSettings(this.context), dndRemote)
     private val googleIntegration = AndroidGoogleServices(this.context, worker, backend, data, diagnostics)
     private val google = ConfiguredGoogleServices(googleIntegration) { cloudSettings.state.value }
@@ -344,6 +347,10 @@ class AndroidCompanionRuntime internal constructor(
 
     init {
         worker.launch {
+            notifications.awaitSettings()
+            dnd.bindWhitelist(notifications.state.map { it.settings }, whitelistRemote::whitelist)
+        }
+        worker.launch {
             backend.state.map { state -> state.peer?.takeIf { state.phase == ConnectionPhase.LINK_READY }?.let { ToolboxBridgeLink(it, state.sessionId) } }
                 .distinctUntilChanged().collect { link ->
                     toolbox.attach(link)
@@ -386,6 +393,7 @@ class AndroidCompanionRuntime internal constructor(
         }
         observeFeatureMessages("dnd", setOf(dev.ticbox.companion.protocol.ToolboxProtocol.DND_RESULT), ownRoute) { message, peer, sessionId ->
             dndRemote.accept(peer, sessionId, message.payload)
+            whitelistRemote.accept(peer, sessionId, message.payload)
         }
         observeFeatureMessages("watch_finding_launch", setOf(DeviceSettingsProtocol.REMOTE_INTENT_RESULT), awaitAttachment = true) { message, peer, sessionId ->
             finding.handleMessage(peer, sessionId, message.path, message.payload, message.route)
@@ -507,6 +515,7 @@ class AndroidCompanionRuntime internal constructor(
         toolbox.close()
         dnd.close()
         dndRemote.close()
+        whitelistRemote.close()
         setup.close()
         unpair.close()
         unpairObservation.close()

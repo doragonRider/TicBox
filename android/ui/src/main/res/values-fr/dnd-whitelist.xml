@@ -1,0 +1,16 @@
+<resources>
+    <string name="dnd_page">Ne pas déranger</string>
+    <string name="dnd_page_summary">Synchroniser avec le téléphone et choisir les applications qui peuvent vous alerter en mode Ne pas déranger</string>
+    <string name="dnd_whitelist">Exceptions au mode Ne pas déranger</string>
+    <string name="dnd_whitelist_note">En mode Ne pas déranger, ces réglages remplacent les alertes habituelles de chaque application. Si vous désactivez le son ou la vibration pour toutes les applications dans Notifications, cette option reste désactivée ici.</string>
+    <string name="dnd_whitelist_setup">Mettez à jour Local Bridge et le module de la montre, puis activez le contrôle du son et des vibrations des notifications sur la montre.</string>
+    <string name="dnd_whitelist_sync">Mise à jour de la liste des exceptions sur la montre…</string>
+    <string name="dnd_whitelist_failed">La montre n’a pas confirmé la modification. Les réglages précédents peuvent encore s’appliquer.</string>
+    <string name="dnd_whitelist_notifications_off">Activez la synchronisation des notifications pour choisir les applications à ajouter aux exceptions.</string>
+    <string name="dnd_whitelist_sound_off">Le son est désactivé dans Notifications. Réactivez-le dans ce menu pour rétablir votre choix.</string>
+    <string name="dnd_whitelist_vibration_off">La vibration est désactivée dans Notifications. Réactivez-la dans ce menu pour rétablir votre choix.</string>
+    <string name="dnd_whitelist_both_off">Le son et la vibration sont désactivés dans Notifications. Vos choix sont enregistrés.</string>
+    <string name="dnd_whitelist_apps">Applications autorisées · Sélection (%1$d)</string>
+    <string name="dnd_whitelist_none">Ni son ni vibration</string>
+    <string name="dnd_whitelist_limit">La liste des exceptions est pleine. Retirez une application de la liste avant d’en ajouter une autre.</string>
+</resources>

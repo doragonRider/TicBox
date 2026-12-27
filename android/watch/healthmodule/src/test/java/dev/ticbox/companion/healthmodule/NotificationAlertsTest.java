@@ -52,6 +52,7 @@ public class NotificationAlertsTest {
     private void setMode(String value) throws Exception { assertFalse(mode(value).has("error")); }
     private static o6.p notification(String source, boolean sound, boolean vibrate, int kind, long[] pattern) {
         q4.l data = new q4.l() {
+            public String Z1() { return kind == 4 ? "alarm" : kind == 5 ? "call" : null; }
             public boolean A3() { return kind == 1; }
             public boolean w3() { return kind == 2; }
             public boolean o3() { return kind == 3; }
@@ -223,5 +224,81 @@ public class NotificationAlertsTest {
         assertEquals(AlertPolicy.Mode.OBSERVE, AlertPolicy.parse(null));
         JSONObject status = policy.request(new JSONObject().put("version", 1).put("op", "status"));
         assertFalse(status.has("error")); assertTrue(status.getBoolean("installed")); assertEquals(AlertProfile.SHA256, status.getString("sha256"));
+    }
+
+    private JSONObject whitelist(String rules) throws Exception {
+        return policy.request(new JSONObject().put("version", 1).put("op", "whitelist").put("rules", rules));
+    }
+
+    @Test public void dndOverridesTheStrippedPhoneRequestForEveryDndLevel() throws Exception {
+        install();
+        assertTrue(policy.result(null).getBoolean("dndFilter"));
+        w4.f processor = component.backend.processor;
+        for (int level : new int[]{2, 3, 4}) for (int mask = 0; mask < 4; mask++) {
+            processor.filter.l = level;
+            assertTrue(whitelist("app.chat=" + mask).getBoolean("whitelistSaved"));
+            o6.p item = notification("app.chat", false, false);
+            assertEquals(mask != 0, processor.allows(item.a()));
+            if (mask != 0) {
+                alert(item, false);
+                effects(mask & 1, mask >> 1);
+            }
+            assertFalse(processor.allows(notification("other", true, true).a()));
+            for (int kind = 1; kind <= 5; kind++)
+                assertFalse(processor.allows(notification("app.chat", true, true, kind, null).a()));
+        }
+        processor.filter.l = 1;
+        o6.p silent = notification("app.chat", false, false);
+        assertTrue(processor.allows(silent.a()));
+        alert(silent, false); effects(0, 0);
+        processor.filter.l = 0;
+        assertFalse(processor.allows(silent.a()));
+    }
+
+    @Test public void otherFiltersAndBothOriginalLoadersStayInControl() throws Exception {
+        install();
+        assertTrue(whitelist("chat=1,other=2").getBoolean("whitelistSaved"));
+        w4.f processor = component.backend.processor;
+        processor.filter.l = 2;
+        o6.p item = notification("chat", true, false);
+        try {
+            n4.u.muted = true;
+            assertFalse(processor.allows(item.a()));
+            assertEquals(0, processor.filter.calls);
+            n4.u.muted = false;
+            n4.x.muted = true;
+            assertFalse(processor.allows(item.a()));
+            assertEquals(1, processor.filter.calls);
+        } finally { n4.u.muted = false; n4.x.muted = false; }
+        assertTrue(processor.allows(item.a()));
+        o6.p ringtone = notification("other", false, true);
+        assertTrue(processor.allows(ringtone.a()));
+        alert(item, false); effects(1, 0);
+        alert(ringtone, false); effects(0, 1);
+        alert(item, true); effects(0, 0);
+        processor.filter.l = 1;
+        assertTrue(processor.allows(item.a()));
+        alert(item, false); effects(0, 1);
+        processor.filter.l = 2;
+        audio.setRingerMode(AudioManager.RINGER_MODE_SILENT);
+        alert(ringtone, false); effects(0, 0);
+        setMode("OFF");
+        assertFalse(processor.allows(item.a()));
+    }
+
+    @Test public void malformedSnapshotsNeverReplaceSavedChoices() throws Exception {
+        install();
+        assertTrue(whitelist("chat=2").getBoolean("whitelistSaved"));
+        for (String invalid : new String[]{"bad name=1", "a=4", "a=1,a=2", "a=1,", "a="}) {
+            assertTrue(whitelist(invalid).has("error"));
+            assertEquals(2, policy.dndBits("chat"));
+        }
+        AlertPolicy restored = new AlertPolicy(app);
+        restored.installed();
+        assertEquals(-1, restored.dndBits("chat"));
+        restored.filterReady(true);
+        assertEquals(2, restored.dndBits("chat"));
+        assertTrue(whitelist("").getBoolean("whitelistSaved"));
+        assertEquals(-1, policy.dndBits("chat"));
     }
 }

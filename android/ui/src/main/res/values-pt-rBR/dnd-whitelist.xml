@@ -1,0 +1,16 @@
+<resources>
+    <string name="dnd_page">Não perturbe</string>
+    <string name="dnd_page_summary">Sincronize com o celular e escolha quais apps podem emitir alertas no modo Não perturbe</string>
+    <string name="dnd_whitelist">Exceções do modo Não perturbe</string>
+    <string name="dnd_whitelist_note">No modo Não perturbe, estas escolhas substituem os alertas habituais de cada app. Se você desativar o som ou a vibração para todos os apps em Notificações, essa opção continuará desativada aqui.</string>
+    <string name="dnd_whitelist_setup">Atualize o Local Bridge e o módulo do relógio. Depois, ative o controle de som e vibração das notificações no relógio.</string>
+    <string name="dnd_whitelist_sync">Atualizando a lista de exceções no relógio…</string>
+    <string name="dnd_whitelist_failed">O relógio não confirmou a alteração. As configurações anteriores ainda podem estar em vigor.</string>
+    <string name="dnd_whitelist_notifications_off">Ative a sincronização de notificações para escolher quais apps adicionar à lista de exceções.</string>
+    <string name="dnd_whitelist_sound_off">O som está desativado em Notificações. Ative-o novamente lá para restaurar sua escolha.</string>
+    <string name="dnd_whitelist_vibration_off">A vibração está desativada em Notificações. Ative-a novamente lá para restaurar sua escolha.</string>
+    <string name="dnd_whitelist_both_off">O som e a vibração estão desativados em Notificações. Suas escolhas foram salvas.</string>
+    <string name="dnd_whitelist_apps">Apps permitidos · Seleção (%1$d)</string>
+    <string name="dnd_whitelist_none">Sem som nem vibração</string>
+    <string name="dnd_whitelist_limit">A lista de exceções está cheia. Remova um app da lista antes de adicionar outro.</string>
+</resources>

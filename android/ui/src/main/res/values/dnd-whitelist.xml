@@ -1,0 +1,16 @@
+<resources>
+    <string name="dnd_page">Do Not Disturb</string>
+    <string name="dnd_page_summary">Sync with the phone and choose which apps can alert you during Do Not Disturb</string>
+    <string name="dnd_whitelist">DND whitelist</string>
+    <string name="dnd_whitelist_note">When Do Not Disturb is on, these choices override each app’s usual alerts. Sound or vibration turned off for all apps in Notifications stays off here.</string>
+    <string name="dnd_whitelist_setup">Update Local Bridge and the watch module, then enable notification sound and vibration control on the watch.</string>
+    <string name="dnd_whitelist_sync">Updating the whitelist on the watch…</string>
+    <string name="dnd_whitelist_failed">The watch has not confirmed the change. Previous settings may still apply.</string>
+    <string name="dnd_whitelist_notifications_off">Turn on notification sync to choose apps for the whitelist.</string>
+    <string name="dnd_whitelist_sound_off">Sound is off in Notifications. Turn it back on there to restore your choice.</string>
+    <string name="dnd_whitelist_vibration_off">Vibration is off in Notifications. Turn it back on there to restore your choice.</string>
+    <string name="dnd_whitelist_both_off">Sound and vibration are off in Notifications. Your choices are saved.</string>
+    <string name="dnd_whitelist_apps">Allowed apps · %1$d selected</string>
+    <string name="dnd_whitelist_none">No sound or vibration</string>
+    <string name="dnd_whitelist_limit">The whitelist is full. Remove an app before adding another.</string>
+</resources>

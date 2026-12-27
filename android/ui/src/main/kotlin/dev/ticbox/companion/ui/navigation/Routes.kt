@@ -36,6 +36,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object NotificationsRoute
 
+@Serializable data object DndRoute
+
 @Serializable data object WatchPreferencesRoute
 
 @Serializable data object FindDevicesRoute

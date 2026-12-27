@@ -20,6 +20,14 @@ public final class NotificationAlertsControl {
             if (arguments.length != 1) throw new IllegalArgumentException("usage_status_OFF_OBSERVE_PROBE_ALL");
             JSONObject request = new JSONObject().put("version", 1);
             if (arguments[0].equals("status")) request.put("op", "status");
+            else if (arguments[0].equals("whitelist")) {
+                java.io.DataInputStream input = new java.io.DataInputStream(System.in);
+                int size = input.readInt();
+                if (size < 0 || size > 60 * 1024) throw new IllegalArgumentException();
+                byte[] bytes = new byte[size];
+                input.readFully(bytes);
+                request.put("op", "whitelist").put("rules", new String(bytes, java.nio.charset.StandardCharsets.US_ASCII));
+            }
             else request.put("op", "mode").put("mode", AlertPolicy.Mode.valueOf(arguments[0]).name());
             stage = "uid";
             int expectedUid;
@@ -39,8 +47,13 @@ public final class NotificationAlertsControl {
                 if (reply.optInt("version") != 1 || reply.optInt("moduleVersionCode") != 1 ||
                         !AlertProfile.matches(reply.optString("package"), reply.optLong("versionCode"), reply.optString("versionName"), reply.optString("sha256")))
                     throw new IllegalStateException("target_identity_mismatch");
-                System.out.println(reply);
-                if (reply.has("error")) System.exit(1);
+                if (arguments[0].equals("whitelist")) {
+                    if (reply.has("error") || !reply.optBoolean("whitelistSaved")) System.exit(1);
+                    System.out.println("whitelist_saved");
+                } else {
+                    System.out.println(reply);
+                    if (reply.has("error")) System.exit(1);
+                }
             }
         } catch (Exception | LinkageError failure) {
             // No exception text, private paths or content from the host process.

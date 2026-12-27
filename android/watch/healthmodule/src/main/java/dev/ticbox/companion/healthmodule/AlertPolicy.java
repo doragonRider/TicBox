@@ -5,6 +5,10 @@ import android.content.SharedPreferences;
 import android.media.AudioManager;
 import android.provider.Settings;
 import android.util.Log;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.concurrent.atomic.AtomicLong;
 import org.json.JSONObject;
 
@@ -18,17 +22,44 @@ final class AlertPolicy {
     private volatile Mode mode;
     private volatile String issue;
     private volatile boolean installed;
+    private volatile boolean filterInstalled;
+    private volatile Map<String, Integer> rules = Collections.emptyMap();
+    private static final String RULES = "dnd." + AlertProfile.SHA256;
+    private static final Pattern NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*");
 
     AlertPolicy(Context context) {
         this.context = context;
         preferences = context.getSharedPreferences("ticwatch_notification_alerts_v1", Context.MODE_PRIVATE);
         // On until turned off: a SystemUI build with no saved mode follows the phone's choices from its first start.
         mode = parse(preferences.getString(AlertProfile.SHA256, Mode.ALL.name()));
+        try { rules = parseRules(preferences.getString(RULES, "")); }
+        catch (RuntimeException corrupt) { rules = Collections.emptyMap(); }
     }
 
     /** A saved mode this version doesn't know only observes. */
     static Mode parse(String value) {
         try { return Mode.valueOf(value); } catch (RuntimeException invalid) { return Mode.OBSERVE; }
+    }
+    private static Map<String, Integer> parseRules(String text) {
+        if (text.isEmpty()) return Collections.emptyMap();
+        if (text.length() > 60 * 1024) throw new IllegalArgumentException();
+        Map<String, Integer> parsed = new HashMap<>();
+        for (String entry : text.split(",", -1)) {
+            int i = entry.indexOf('=');
+            if (i < 1 || i > 255 || entry.length() != i + 2 || parsed.size() >= 224)
+                throw new IllegalArgumentException();
+            String name = entry.substring(0, i);
+            int bits = entry.charAt(i + 1) - '0';
+            if (bits < 0 || bits > 3 || !NAME.matcher(name).matches() || parsed.put(name, bits) != null)
+                throw new IllegalArgumentException();
+        }
+        return Collections.unmodifiableMap(parsed);
+    }
+    void filterReady(boolean ready) { filterInstalled = ready; }
+    boolean hasDndRules() { return filterInstalled && installed && !rules.isEmpty(); }
+    int dndBits(String name) {
+        if (!filterInstalled || rules.isEmpty() || !patch(name)) return -1;
+        return rules.getOrDefault(name, -1);
     }
     void installed() { installed = true; }
     void failed() {
@@ -65,6 +96,15 @@ final class AlertPolicy {
                     !(request.opt("version") instanceof Integer) || !(request.opt("op") instanceof String)) return result("invalid_request");
             String op = request.getString("op");
             if ("status".equals(op) && request.length() == 2) return result(null);
+            if ("whitelist".equals(op) && request.length() == 3 && request.opt("rules") instanceof String) {
+                String text = request.getString("rules");
+                Map<String, Integer> next = parseRules(text);
+                if (!next.isEmpty() && (!filterInstalled || !installed || mode != Mode.ALL))
+                    return result("dnd_module_unavailable");
+                if (!preferences.edit().putString(RULES, text).commit()) return result("whitelist_write_unconfirmed");
+                rules = next;
+                return result(null).put("whitelistSaved", true);
+            }
             if (!"mode".equals(op) || request.length() != 3 || !(request.opt("mode") instanceof String)) return result("invalid_request");
             Mode selected;
             try { selected = Mode.valueOf(request.getString("mode")); }
@@ -80,6 +120,7 @@ final class AlertPolicy {
         try {
             value.put("version", 1).put("moduleVersionCode", 1).put("package", AlertProfile.PACKAGE)
                     .put("versionCode", AlertProfile.VERSION_CODE).put("versionName", AlertProfile.VERSION_NAME).put("sha256", AlertProfile.SHA256)
+                    .put("dndFilter", filterInstalled)
                     .put("installed", installed).put("mode", mode.name()).put("probeLoaderCalls", observed.get())
                     .put("probePatchedLoaderCalls", restricted.get()).put("failures", failures.get());
             if (issue != null) value.put("issue", issue);

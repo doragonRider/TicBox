@@ -39,7 +39,7 @@ class AndroidDndSyncTest {
     }
     @Test fun durableModeOwnershipAndBridgeKeySurviveNewServiceInstances() {
         val context = RuntimeEnvironment.getApplication()
-        val expected = DndSettings(DndSyncMode.OFF, 29, setOf(link.peer.value))
+        val expected = DndSettings(DndSyncMode.OFF, 29, setOf(link.peer.value), setOf(link.peer.value))
         AtomicDndSettings(context).save(expected); assertEquals(expected, AtomicDndSettings(context).load())
         assertEquals(bridgeKey(context), bridgeKey(context)); assertEquals(64, bridgeKey(context).length)
         File(context.noBackupFilesDir, "companion/toolbox-bridge-key.bin").writeBytes(byteArrayOf(1))

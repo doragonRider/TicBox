@@ -37,6 +37,7 @@ import dev.ticbox.companion.ui.designsystem.Reveal
 import dev.ticbox.companion.ui.designsystem.RevealValue
 import dev.ticbox.companion.ui.designsystem.StatusBanner
 import dev.ticbox.companion.ui.designsystem.ValueRow
+import dev.ticbox.companion.ui.navigation.DndRoute
 import dev.ticbox.companion.ui.navigation.HealthMonitoringRoute
 import dev.ticbox.companion.ui.navigation.WatchAppsRoute
 import dev.ticbox.companion.ui.navigation.WatchLockRoute
@@ -180,8 +181,13 @@ fun WatchPreferencesScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
                 )
             }
             FootnoteText(stringResource(R.string.preferences_apply_note))
-            DndSyncSection(navigate)
             ListGroup(title = stringResource(R.string.preferences_manage)) {
+                NavigationRow(
+                    stringResource(R.string.dnd_page),
+                    onClick = { navigate(DndRoute) },
+                    icon = AppIcons.DoNotDisturb,
+                    summary = stringResource(R.string.dnd_page_summary),
+                )
                 NavigationRow(
                     stringResource(R.string.watch_apps_title),
                     onClick = { navigate(WatchAppsRoute) },

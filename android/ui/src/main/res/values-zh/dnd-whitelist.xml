@@ -1,0 +1,16 @@
+<resources>
+    <string name="dnd_page">勿扰模式</string>
+    <string name="dnd_page_summary">同步手机勿扰状态，选择勿扰期间可提醒你的应用</string>
+    <string name="dnd_whitelist">勿扰白名单</string>
+    <string name="dnd_whitelist_note">手表开启勿扰时，白名单设置会覆盖应用平时的提醒设置。在“通知”中全局关闭的声音或振动，在这里也会关闭。</string>
+    <string name="dnd_whitelist_setup">请更新本地桥接和手表模块，并开启手表的通知声音和振动控制。</string>
+    <string name="dnd_whitelist_sync">正在更新手表上的勿扰白名单…</string>
+    <string name="dnd_whitelist_failed">手表尚未确认更改，之前的设置可能仍然生效。</string>
+    <string name="dnd_whitelist_notifications_off">请先开启通知同步，再选择白名单应用。</string>
+    <string name="dnd_whitelist_sound_off">声音已全局关闭。在“通知”中重新开启声音后，将恢复原来的选择。</string>
+    <string name="dnd_whitelist_vibration_off">振动已全局关闭。在“通知”中重新开启振动后，将恢复原来的选择。</string>
+    <string name="dnd_whitelist_both_off">声音和振动已全局关闭。已保留你的选择。</string>
+    <string name="dnd_whitelist_apps">允许提醒的应用 · 已选 %1$d</string>
+    <string name="dnd_whitelist_none">不响铃、不振动</string>
+    <string name="dnd_whitelist_limit">白名单已满，请先移除一个应用。</string>
+</resources>

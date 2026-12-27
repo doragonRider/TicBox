@@ -376,6 +376,34 @@ private fun SyncSection(
 }
 
 @Composable
+internal fun AppSearch(state: NotificationsUiState, viewModel: NotificationsViewModel) {
+    OutlinedTextField(
+        value = state.filters.query,
+        onValueChange = { query -> viewModel.updateFilters { it.copy(query = query) } },
+        placeholder = {
+            Text(
+                stringResource(R.string.notifications_search),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        leadingIcon = { AppIcon(AppIcons.Search, null) },
+        trailingIcon = {
+            if (state.filters.query.isNotEmpty()) {
+                ActionIcon(
+                    AppIcons.Close,
+                    stringResource(R.string.action_clear),
+                    { viewModel.updateFilters { it.copy(query = "") } },
+                )
+            }
+        },
+        singleLine = true,
+        shape = CircleShape,
+        modifier = Modifier.fillMaxWidth().testTag("app_search"),
+    )
+}
+
+@Composable
 private fun SearchHeader(
     state: NotificationsUiState,
     pending: Set<Any>,
@@ -386,30 +414,7 @@ private fun SearchHeader(
             .background(MaterialTheme.colorScheme.surface)
             .padding(vertical = 8.dp)
     ) {
-        OutlinedTextField(
-            value = state.filters.query,
-            onValueChange = { query -> viewModel.updateFilters { it.copy(query = query) } },
-            placeholder = {
-                Text(
-                    stringResource(R.string.notifications_search),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            },
-            leadingIcon = { AppIcon(AppIcons.Search, null) },
-            trailingIcon = {
-                if (state.filters.query.isNotEmpty()) {
-                    ActionIcon(
-                        AppIcons.Close,
-                        stringResource(R.string.action_clear),
-                        { viewModel.updateFilters { it.copy(query = "") } },
-                    )
-                }
-            },
-            singleLine = true,
-            shape = CircleShape,
-            modifier = Modifier.fillMaxWidth().testTag("app_search"),
-        )
+        AppSearch(state, viewModel)
         val loaded = state.apps is InstalledApps.Loaded
         val shown = state.visible.map { it.packageName } + state.missing
         val allSend = shown.isNotEmpty() && shown.all(state::sends)
@@ -440,12 +445,13 @@ private fun SearchHeader(
 }
 
 @Composable
-private fun AppRow(
+internal fun AppRow(
     app: PhoneApp,
     sends: Boolean,
     enabled: Boolean,
     loadIcon: suspend (String) -> ImageBitmap?,
     alerts: AppAlertControls?,
+    modifier: Modifier = Modifier,
     onChange: (Boolean) -> Unit,
 ) {
     val icon by
@@ -469,7 +475,8 @@ private fun AppRow(
         }
     }
     Column(
-        Modifier.fillMaxWidth()
+        modifier
+            .fillMaxWidth()
             .bringIntoViewRequester(requester)
             .clip(RoundedCornerShape(20.dp))
             .background(background)

@@ -1,6 +1,7 @@
 package q4;
 
 public abstract class l {
+    public String Z1() { return null; }
     public abstract boolean A3(); // local
     public abstract boolean w3(); // MCU
     public abstract boolean o3(); // ANCS

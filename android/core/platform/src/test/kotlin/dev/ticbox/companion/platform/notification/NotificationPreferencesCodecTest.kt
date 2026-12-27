@@ -55,4 +55,13 @@ class NotificationPreferencesCodecTest {
         assertFailsWith<IllegalArgumentException> { NotificationPreferencesCodec.decode(ByteArray(NotificationPreferencesCodec.MAX_BYTES + 1)) }
         assertFailsWith<IllegalArgumentException> { NotificationPreferencesCodec.decode("blocked.0=broken\\uXX00".toByteArray()) }
     }
+
+    @Test fun whitelistSurvivesGlobalAndPackageLocksAndRejectsInvalidData() {
+        val rules = dev.ticbox.companion.api.DndWhitelist(true, mapOf("chat.app" to 3, "silent" to 0))
+        val settings = NotificationSyncSettings(blockedPackages = setOf("silent"), soundEnabled = false, dndWhitelist = rules)
+        assertEquals(settings, NotificationPreferencesCodec.decode(NotificationPreferencesCodec.encode(settings)))
+        for (line in listOf("whitelist.app.chat=4","whitelist.app.??=1","whitelist.enabled=no")) {
+            assertFailsWith<IllegalArgumentException> { NotificationPreferencesCodec.decode(line.toByteArray()) }
+        }
+    }
 }

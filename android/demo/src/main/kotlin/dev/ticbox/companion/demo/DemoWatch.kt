@@ -18,6 +18,7 @@ import dev.ticbox.companion.api.DeviceCommandResult
 import dev.ticbox.companion.api.DeviceCommandStatus
 import dev.ticbox.companion.api.DeviceSettingsClient
 import dev.ticbox.companion.api.DeviceSettingsState
+import dev.ticbox.companion.api.DndWhitelist
 import dev.ticbox.companion.api.FindDeviceSettings
 import dev.ticbox.companion.api.FindDeviceState
 import dev.ticbox.companion.api.FindDevicesClient
@@ -468,6 +469,15 @@ class DemoWatch(
                 mode: NotificationAlertMode,
             ) {
                 updateAppAlerts(packageName) { it.copy(vibration = mode) }
+            }
+
+            override suspend fun updateDndWhitelist(change: (DndWhitelist) -> DndWhitelist) {
+                notificationState.update { value ->
+                    value.copy(
+                        settings =
+                            value.settings.copy(dndWhitelist = change(value.settings.dndWhitelist))
+                    )
+                }
             }
 
             override suspend fun setPackageAlertSettings(

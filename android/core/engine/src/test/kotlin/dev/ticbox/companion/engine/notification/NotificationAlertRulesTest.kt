@@ -60,4 +60,23 @@ class NotificationAlertRulesTest {
         assertEquals(DataMapValue.IntNumber(0), muted.fields["defaults"])
         assertSame(source.assets, muted.assets); assertSame(source.lists, muted.lists)
     }
+
+    @Test fun whitelistUsesOnlyTwoBitsAndRespectsGlobalGatesAndBothPackageFilters() {
+        val name = "org.example"
+        assertEquals(1, DndWhitelist().select(name, true).apps[name])
+        for (mask in 0..3) for (sound in listOf(true,false)) for (vibration in listOf(true,false)) {
+            val rules = DndWhitelist(true, mapOf(name to mask))
+            val settings = NotificationSyncSettings(soundEnabled = sound, vibrationEnabled = vibration,
+                appAlerts = mapOf(name to NotificationAppAlertSettings(NotificationAlertMode.NEVER, NotificationAlertMode.NEVER)),
+                dndWhitelist = rules)
+            val expected = mask and ((if (sound) 2 else 0) or (if (vibration) 1 else 0))
+            assertEquals(mapOf(name to expected), settings.dndRules())
+            assertTrue(settings.copy(enabled = false).dndRules().isEmpty())
+            assertTrue(settings.copy(dndWhitelist = rules.copy(enabled = false)).dndRules().isEmpty())
+            assertTrue(settings.copy(blockedPackages = setOf(name)).dndRules().isEmpty())
+            val allow = settings.copy(mode = NotificationFilterMode.ALLOWLIST)
+            assertTrue(allow.dndRules().isEmpty())
+            assertEquals(mapOf(name to mask), allow.copy(allowedPackages = setOf(name), soundEnabled = true, vibrationEnabled = true).dndRules())
+        }
+    }
 }

@@ -21,6 +21,7 @@ object ToolboxProtocol {
     const val ROOT_HOST_PACKAGE = "dev.ticbox.companion"
     const val WAKE_PATH = "/ticbox_toolbox/wake"
     const val DND_PATH = "/ticbox_dnd/state"
+    const val DND_WHITELIST = "/ticbox_dnd/whitelist"
     const val DND_RESULT = "/ticbox_dnd/result"
     const val UUID = "d7808c72-8f9b-4e2c-bf43-9661d55ca405"
     const val MAX_PACKET = 8 * 1024 * 1024

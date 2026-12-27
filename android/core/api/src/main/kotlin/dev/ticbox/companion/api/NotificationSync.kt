@@ -20,12 +20,44 @@ data class NotificationAppAlertSettings(
         fun isValidPackageName(value: String): Boolean = value.length in 1..255 && packagePattern.matches(value)
     }
 }
+/** User preferences survive global gates. Only the effective bits are sent to the watch. */
+data class DndWhitelist(val enabled: Boolean = false, val apps: Map<String, Int> = emptyMap()) {
+    init {
+        require(apps.size <= LIMIT && apps.all { (name, bits) ->
+            NotificationAppAlertSettings.isValidPackageName(name) && bits in 0..3
+        })
+    }
+
+    fun select(name: String, selected: Boolean) =
+        copy(apps = if (selected) apps + (name to (apps[name] ?: VIBRATE)) else apps - name)
+
+    fun set(name: String, bit: Int, on: Boolean): DndWhitelist {
+        require(bit == SOUND || bit == VIBRATE)
+        val previous = apps[name] ?: return this
+        return copy(apps = apps + (name to if (on) previous or bit else previous and bit.inv()))
+    }
+
+    companion object {
+        const val SOUND = 2
+        const val VIBRATE = 1
+        // Even 255-byte package names fit in the existing 64 KiB control frame.
+        const val LIMIT = 224
+    }
+}
+
 data class NotificationSyncSettings(val enabled: Boolean = true, val blockedPackages: Set<String> = emptySet(),
     val mode: NotificationFilterMode = NotificationFilterMode.BLOCKLIST, val allowedPackages: Set<String> = emptySet(),
     /** These gates affect alerts only; they do not disable notification cards. */
     val soundEnabled: Boolean = true, val vibrationEnabled: Boolean = true,
     /** Sparse overrides; disabling sync for a package preserves its choices for later use. */
-    val appAlerts: Map<String, NotificationAppAlertSettings> = emptyMap()) {
+    val appAlerts: Map<String, NotificationAppAlertSettings> = emptyMap(),
+    val dndWhitelist: DndWhitelist = DndWhitelist()) {
+    fun dndRules(): Map<String, Int> {
+        if (!enabled || !dndWhitelist.enabled) return emptyMap()
+        val mask = (if (soundEnabled) DndWhitelist.SOUND else 0) or
+            (if (vibrationEnabled) DndWhitelist.VIBRATE else 0)
+        return dndWhitelist.apps.filterKeys(::packageAllowed).mapValues { it.value and mask }
+    }
     fun allows(packageName: String): Boolean = enabled && packageAllowed(packageName)
     fun packageAllowed(packageName: String): Boolean = when (mode) {
         NotificationFilterMode.BLOCKLIST -> packageName !in blockedPackages
@@ -75,6 +107,7 @@ interface NotificationSyncClient : AutoCloseable {
      * Package names must be valid (1..255 characters); at most MAX_PACKAGES nondefault rules are saved.
      */
     suspend fun setPackageAlertSettings(packageName: String, settings: NotificationAppAlertSettings)
+    suspend fun updateDndWhitelist(change: (DndWhitelist) -> DndWhitelist)
     /** Request a fresh active-notification snapshot; completion is observed through state. */
     suspend fun resync()
     override fun close()

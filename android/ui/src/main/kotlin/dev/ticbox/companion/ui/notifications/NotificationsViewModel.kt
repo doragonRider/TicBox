@@ -10,6 +10,7 @@ import dev.ticbox.companion.api.NotificationAlertPatchState
 import dev.ticbox.companion.api.NotificationFilterMode
 import dev.ticbox.companion.api.NotificationSyncSettings
 import dev.ticbox.companion.api.NotificationSyncState
+import dev.ticbox.companion.api.WhitelistStatus
 import dev.ticbox.companion.ui.AppSort
 import dev.ticbox.companion.ui.CompanionDependencies
 import dev.ticbox.companion.ui.PhoneApp
@@ -95,6 +96,7 @@ data class ListChange(
 class NotificationsViewModel(
     dependencies: CompanionDependencies,
     private val saved: SavedStateHandle,
+    private val forDnd: Boolean = false,
 ) : SessionViewModel(dependencies) {
     private val phoneApps: PhoneAppsSource = dependencies.phoneApps
     private val preferences = dependencies.preferences
@@ -120,6 +122,38 @@ class NotificationsViewModel(
             current = { it.services.notifications.state.value },
             updates = { it.services.notifications.state },
         )
+
+    val whitelistStatus: StateFlow<WhitelistStatus?> =
+        sessionState(
+            current = { it.services.dnd.whitelistStatus.value },
+            updates = { it.services.dnd.whitelistStatus },
+        )
+
+    fun retryWhitelist() =
+        command("retryWhitelist") {
+            it.services.dnd.refreshWhitelist()
+            null
+        }
+
+    fun whitelist(enabled: Boolean) =
+        command("whitelist") {
+            it.services.notifications.updateDndWhitelist { rules -> rules.copy(enabled = enabled) }
+            null
+        }
+
+    fun whitelistApp(name: String, selected: Boolean) =
+        command("app:$name") {
+            it.services.notifications.updateDndWhitelist { rules -> rules.select(name, selected) }
+            null
+        }
+
+    fun whitelistAlert(name: String, bit: Int, mode: NotificationAlertMode) =
+        command("dnd:$name:$bit") {
+            it.services.notifications.updateDndWhitelist { rules ->
+                rules.set(name, bit, mode == NotificationAlertMode.ALWAYS)
+            }
+            null
+        }
 
     private val alerts: StateFlow<NotificationAlertsUi?> =
         sessionState(
@@ -147,8 +181,13 @@ class NotificationsViewModel(
                 arranged,
                 alerts ->
                 sync ?: return@combine null
-                val selected = sync.settings.selectedPackages
-                val list = (apps as? InstalledApps.Loaded)?.apps.orEmpty()
+                val selected =
+                    if (forDnd) sync.settings.dndWhitelist.apps.keys
+                    else sync.settings.selectedPackages
+                val installedApps = (apps as? InstalledApps.Loaded)?.apps.orEmpty()
+                val list =
+                    if (forDnd) installedApps.filter { sync.settings.allows(it.packageName) }
+                    else installedApps
                 val installedNames = list.mapTo(HashSet()) { it.packageName }
                 NotificationsUiState(
                     sync = sync,
@@ -164,7 +203,15 @@ class NotificationsViewModel(
                             arranged ?: selected,
                             // Also as arranged, so an app taken off the list stays under the
                             // finger.
-                            alwaysShown = selected + arranged.orEmpty(),
+                            alwaysShown =
+                                selected +
+                                    arranged.orEmpty() +
+                                    if (
+                                        forDnd &&
+                                            sync.settings.mode == NotificationFilterMode.ALLOWLIST
+                                    )
+                                        sync.settings.allowedPackages
+                                    else emptySet(),
                         ),
                     missing =
                         selected
@@ -338,7 +385,9 @@ class NotificationsViewModel(
     }
 
     private fun rearrange() {
-        arrangedSelection.value = sync.value?.settings?.selectedPackages
+        val settings = sync.value?.settings
+        arrangedSelection.value =
+            if (forDnd) settings?.dndWhitelist?.apps?.keys else settings?.selectedPackages
     }
 
     companion object {
