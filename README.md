@@ -198,7 +198,7 @@ Workouts and GPS routes require full workout records from the watch, which need 
 - **Do Not Disturb sync**: in Watch preferences → Do Not Disturb, choose "Follow the phone". It needs the notification access from [step 4](#step-4-turn-on-notification-sync), and the first time, a one-off permission for Local Bridge over wireless debugging; the page walks you through it.
 - **DND whitelist** lets you choose sound and vibration for individual mirrored apps whenever the watch is in Do Not Disturb, even with phone DND sync off. Update Local Bridge and the watch module, enable notification sound and vibration control and open Watch preferences → Do Not Disturb. Global sound and vibration switches in Notifications take precedence.
 
-Under **Settings → Language**, choose English, German, Japanese, French, Spanish, Brazilian Portuguese, Italian, Korean, Simplified Chinese or Traditional Chinese. Local Bridge follows the watch's system language. Under **Watch preferences → Watch language**, choose **Same as phone** to use the phone’s system language, or **Select language on watch** to open the watch’s own language settings.
+Under **Settings → Language**, choose English, German, Japanese, French, Spanish, Brazilian Portuguese, Italian, Korean, Simplified Chinese or Traditional Chinese. Local Bridge follows the watch's system language. Under **Watch preferences → Watch language**, choose **Same as phone** to follow the phone’s system language, or select **English** or **简体中文** (Simplified Chinese) directly. For other languages, choose **Select language on watch**.
 
 ### Changing phones
 

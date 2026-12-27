@@ -1,5 +1,6 @@
 package dev.ticbox.companion.ui.device
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
@@ -70,8 +71,8 @@ class WatchPreferencesViewModel(dependencies: CompanionDependencies) :
     fun setTimeFormat(is24Hour: Boolean?) =
         command(TIME) { it.services.deviceSettings.set24HourFormat(is24Hour).message() }
 
-    fun usePhoneLanguage() =
-        command(LANGUAGE) { it.services.deviceSettings.setLanguageTags(null).message() }
+    fun setLanguage(tags: String?) =
+        command(LANGUAGE) { it.services.deviceSettings.setLanguageTags(tags).message() }
 
     fun open(screen: WatchSettingsScreen) =
         command(screen) { it.services.deviceSettings.openSettings(screen).message(opened = true) }
@@ -163,12 +164,21 @@ fun WatchPreferencesScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
                     }
             }
             ListGroup(title = stringResource(R.string.preferences_language)) {
-                RadioRow(
-                    stringResource(R.string.preferences_follow_phone),
-                    selected = preferences.languageTags == null,
-                    onClick = viewModel::usePhoneLanguage,
-                    enabled = ready && WatchPreferencesViewModel.LANGUAGE !in pending,
-                )
+                Column(Modifier.selectableGroup()) {
+                    listOf(
+                            null to R.string.preferences_follow_phone,
+                            "en-US" to R.string.language_english,
+                            "zh-CN" to R.string.language_simplified_chinese,
+                        )
+                        .forEach { (tag, label) ->
+                            RadioRow(
+                                stringResource(label),
+                                selected = preferences.languageTags == tag,
+                                onClick = { viewModel.setLanguage(tag) },
+                                enabled = ready && WatchPreferencesViewModel.LANGUAGE !in pending,
+                            )
+                        }
+                }
                 NavigationRow(
                     stringResource(R.string.preferences_language_on_watch),
                     onClick = { viewModel.open(WatchSettingsScreen.LANGUAGE) },

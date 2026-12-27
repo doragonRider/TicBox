@@ -171,6 +171,8 @@ class SettingsRenderTest {
             open(WatchPreferencesRoute)
             if (!languageOnly) save("watch")
             text(R.string.dnd_page).performScrollTo()
+            text(R.string.language_english).assertIsDisplayed()
+            text(R.string.language_simplified_chinese).assertIsDisplayed()
             text(R.string.preferences_language_on_watch).assertIsDisplayed()
             save("languages")
         }

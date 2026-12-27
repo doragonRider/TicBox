@@ -525,14 +525,23 @@ class ToolboxPagesTest {
     }
 
     @Test
-    fun watchLanguageOffersOnlyPhoneDefaultAndWatchSettings() {
+    fun watchLanguageOffersPhoneDefaultEnglishSimplifiedChineseAndWatchSettings() {
         val nav = show()
         nav.open(WatchPreferencesRoute)
         val defaults = compose.onAllNodes(hasText("Same as phone"))
         defaults.assertCountEquals(2)
         defaults[1].performScrollTo().assertIsSelected().assertIsEnabled()
         text("Deutsch").assertDoesNotExist()
-        text("English (US)").assertDoesNotExist()
+        text("繁體中文").assertDoesNotExist()
+        fun choose(option: SemanticsNodeInteraction) {
+            option.performScrollTo().assertIsEnabled().performClick()
+            compose.waitUntil(5_000) {
+                option.fetchSemanticsNode().config[SemanticsProperties.Selected]
+            }
+        }
+        choose(text("English"))
+        choose(text("简体中文"))
+        choose(defaults[1])
         text("Select language on watch").performScrollTo().assertIsEnabled().performClick()
         waitFor("Opened on your watch")
         nav.open(LanguageRoute)
