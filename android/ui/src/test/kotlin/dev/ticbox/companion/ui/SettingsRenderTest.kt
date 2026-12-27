@@ -1,6 +1,7 @@
 package dev.ticbox.companion.ui
 
 import android.graphics.Bitmap
+import android.widget.Toast
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
@@ -8,17 +9,23 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import dev.ticbox.companion.api.DeviceCommandResult
+import dev.ticbox.companion.api.DeviceCommandStatus
+import dev.ticbox.companion.api.DeviceSettingsClient
 import dev.ticbox.companion.api.DndSyncClient
 import dev.ticbox.companion.api.DndSyncMode
 import dev.ticbox.companion.api.DndSyncState
@@ -38,7 +45,9 @@ import dev.ticbox.companion.ui.navigation.HealthConnectRoute
 import dev.ticbox.companion.ui.navigation.WatchPreferencesRoute
 import dev.ticbox.companion.ui.session.SessionState
 import java.io.File
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -48,6 +57,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowToast
 
 /**
  * Native Compose captures in ui/build/screens. Check geometry too, since overlapping controls can
@@ -93,6 +103,68 @@ class SettingsRenderTest {
                     )
                 )
         }
+
+    @Test
+    fun readbackHighlightsInPlaceAndShowsOneShortToastAfterConfirmation() {
+        val initial = CompletableDeferred<String?>()
+        val verified = CompletableDeferred<String?>()
+        var calls = 0
+        val device =
+            object : DeviceSettingsClient by watch.deviceSettings {
+                override suspend fun readWatchLanguage(): String? {
+                    calls++
+                    return if (calls == 1) initial.await() else verified.await()
+                }
+
+                override suspend fun setLanguageTags(languageTags: String?) =
+                    DeviceCommandResult(
+                        DeviceCommandStatus.PERSISTED_AND_SUBMITTED,
+                        submittedLanguageTag = languageTags,
+                    )
+            }
+        val base = watch.session()
+        val session = base.copy(services = base.services.copy(deviceSettings = device))
+        val deps = TestDependencies(FakeSessions(SessionState.Ready(session)))
+        lateinit var nav: NavHostController
+        compose.setContent {
+            nav = rememberNavController()
+            CompanionApp(deps, NoSystemActions, nav)
+        }
+        compose.runOnIdle { nav.navigate(WatchPreferencesRoute) }
+        val more = compose.onNodeWithText("More languages")
+        more.performScrollTo()
+        assertEquals(1, calls)
+        more.performClick()
+        compose.onNodeWithTag("language_search").performTextInput("pt-")
+        val first = compose.onNodeWithTag("watch_language_pt-BR")
+        val before = first.getBoundsInRoot()
+        initial.complete("pt-BR")
+        compose.waitUntil(5000) {
+            compose.waitForIdle()
+            compose
+                .onAllNodes(androidx.compose.ui.test.hasText("On watch · Portuguese (Brazil)"))
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        assertEquals(before, first.getBoundsInRoot())
+        compose.onNodeWithContentDescription("On watch · Portuguese (Brazil)").assertIsDisplayed()
+        compose.onNodeWithTag("watch_language_pt-PT").performClick()
+        compose.waitUntil(5000) {
+            compose.waitForIdle()
+            calls == 2
+        }
+        assertEquals(0, ShadowToast.shownToastCount())
+        more.assertIsDisplayed().performClick()
+        compose.onNodeWithText("Loading…").assertDoesNotExist()
+        verified.complete("pt-PT")
+        compose.waitUntil(5000) {
+            compose.waitForIdle()
+            ShadowToast.shownToastCount() > 0
+        }
+        assertEquals("Language applied · Portuguese (Portugal)", ShadowToast.getTextOfLatestToast())
+        assertEquals(Toast.LENGTH_SHORT, ShadowToast.getLatestToast().duration)
+        assertEquals(2, calls)
+    }
 
     @Test fun english() = render("en")
 
@@ -149,14 +221,14 @@ class SettingsRenderTest {
             compose.runOnUiThread { nav.navigate(route) }
             compose.waitForIdle()
         }
-        fun save(name: String) {
+        fun save(name: String, dialog: Boolean = false) {
             compose.mainClock.advanceTimeBy(1000)
             compose.waitForIdle()
             val file = File("build/screens/$prefix-$name.png")
             file.parentFile?.mkdirs()
             file.outputStream().use {
-                compose
-                    .onRoot()
+                val target = if (dialog) compose.onNode(isDialog()) else compose.onRoot()
+                target
                     .captureToImage()
                     .asAndroidBitmap()
                     .compress(Bitmap.CompressFormat.PNG, 100, it)
@@ -173,8 +245,23 @@ class SettingsRenderTest {
             text(R.string.dnd_page).performScrollTo()
             text(R.string.language_english).assertIsDisplayed()
             text(R.string.language_simplified_chinese).assertIsDisplayed()
-            text(R.string.preferences_language_on_watch).assertIsDisplayed()
+            val more = text(R.string.preferences_more_languages).assertIsDisplayed()
             save("languages")
+            more.performClick()
+            compose.onNodeWithTag("language_search").assertIsDisplayed()
+            save("language-picker", dialog = true)
+            compose.onNodeWithTag("language_search").performTextInput("zh-")
+            save("language-filter", dialog = true)
+            compose
+                .onNodeWithTag("watch_languages")
+                .performScrollToNode(hasTestTag("watch_language_zh-TW"))
+            compose.onNodeWithTag("watch_language_zh-TW").assertIsDisplayed().performClick()
+            compose.waitUntil(5000) {
+                compose.waitForIdle()
+                watch.deviceSettings.state.value.preferences.languageTags == "zh-TW"
+            }
+            save("language-selected")
+            compose.onNodeWithText("中文（繁體，台灣）").assertIsDisplayed()
         }
         if (languageOnly) return languages()
         open(HealthConnectRoute)

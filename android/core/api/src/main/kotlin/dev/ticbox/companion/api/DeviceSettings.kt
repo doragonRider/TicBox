@@ -16,7 +16,9 @@ enum class DeviceCommandStatus { PERSISTED_AND_SUBMITTED, SUBMITTED_UNVERIFIED, 
 /** Category of the latest device-settings problem. [DeviceSettingsIssue.detail] is diagnostic only. */
 enum class DeviceSettingsIssueKind { PREFERENCES_RESTORE, REPLY_DECODE, COMMAND }
 data class DeviceSettingsIssue(val kind: DeviceSettingsIssueKind, val detail: String)
-data class DeviceCommandResult(val status: DeviceCommandStatus, val wireCode: Int? = null, val reason: String? = null)
+data class DeviceCommandResult(val status: DeviceCommandStatus, val wireCode: Int? = null, val reason: String? = null,
+    /** First locale sent to the watch, including the resolved phone default. Not an acknowledgement. */
+    val submittedLanguageTag: String? = null)
 enum class WatchSettingsScreen(val action: String) {
     MAIN("android.settings.SETTINGS"), DISPLAY("android.settings.DISPLAY_SETTINGS"), SOUND("android.settings.SOUND_SETTINGS"),
     WIFI("android.settings.WIFI_SETTINGS"), BLUETOOTH("android.settings.BLUETOOTH_SETTINGS"),
@@ -41,6 +43,8 @@ data class DeviceSettingsState(
 interface DeviceSettingsClient : AutoCloseable {
     val state: StateFlow<DeviceSettingsState>
     suspend fun refresh(): DeviceCommandResult
+    /** Primary system language read from the current watch, or null without a responding Local Bridge. */
+    suspend fun readWatchLanguage(): String? = null
     suspend fun setLanguageTags(languageTags: String?): DeviceCommandResult
     suspend fun set24HourFormat(enabled: Boolean?): DeviceCommandResult
     suspend fun openSettings(screen: WatchSettingsScreen): DeviceCommandResult

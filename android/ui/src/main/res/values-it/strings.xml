@@ -232,7 +232,13 @@
     <string name="preferences_24_hour">24 ore</string>
     <string name="preferences_12_hour">12 ore</string>
     <string name="preferences_language">Lingua dell’orologio</string>
-    <string name="preferences_language_on_watch">Scegli la lingua sull’orologio</string>
+    <string name="preferences_more_languages">Altre lingue</string>
+    <string name="preferences_search_languages">Cerca lingue</string>
+    <string name="preferences_current_language">Sull’orologio · %1$s</string>
+    <string name="preferences_language_unconfirmed">Impossibile confermare il cambio di lingua dell’orologio</string>
+    <string name="preferences_language_applied">Lingua applicata · %1$s</string>
+    <string name="preferences_language_not_applied">Modifica non riuscita · Lingua attuale (%1$s)</string>
+    <string name="preferences_language_no_match">Nessuna lingua corrispondente</string>
     <string name="preferences_apply_note">Le modifiche si applicano la prossima volta che il tuo orologio si connette, se non è connesso ora.</string>
     <string name="preferences_open_on_watch">Apri sull’orologio</string>
     <string name="preferences_screen_display">Visualizzazione</string>

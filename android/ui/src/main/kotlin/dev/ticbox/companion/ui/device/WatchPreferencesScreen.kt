@@ -1,15 +1,24 @@
 package dev.ticbox.companion.ui.device
 
-import androidx.compose.foundation.layout.Column
+import android.widget.Toast
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
 import dev.ticbox.companion.api.ConnectionPhase
 import dev.ticbox.companion.api.DeviceCommandResult
 import dev.ticbox.companion.api.DeviceCommandStatus
@@ -42,6 +51,7 @@ import dev.ticbox.companion.ui.navigation.DndRoute
 import dev.ticbox.companion.ui.navigation.HealthMonitoringRoute
 import dev.ticbox.companion.ui.navigation.WatchAppsRoute
 import dev.ticbox.companion.ui.navigation.WatchLockRoute
+import java.util.Locale
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 
@@ -71,8 +81,13 @@ class WatchPreferencesViewModel(dependencies: CompanionDependencies) :
     fun setTimeFormat(is24Hour: Boolean?) =
         command(TIME) { it.services.deviceSettings.set24HourFormat(is24Hour).message() }
 
+    internal val languages = WatchLanguageReadback(viewModelScope)
+
     fun setLanguage(tags: String?) =
-        command(LANGUAGE) { it.services.deviceSettings.setLanguageTags(tags).message() }
+        command(LANGUAGE) {
+            languages.select(it.services.deviceSettings, tags)
+            null
+        }
 
     fun open(screen: WatchSettingsScreen) =
         command(screen) { it.services.deviceSettings.openSettings(screen).message(opened = true) }
@@ -104,7 +119,33 @@ internal fun DeviceCommandResult.message(opened: Boolean = false): UiText? =
 fun WatchPreferencesScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
     val viewModel = companionViewModel { WatchPreferencesViewModel(it) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val session by viewModel.session.collectAsStateWithLifecycle()
     val pending by viewModel.pending.collectAsStateWithLifecycle()
+    var refresh by remember { mutableIntStateOf(0) }
+    val applied by viewModel.languages.applied.collectAsStateWithLifecycle()
+    val device = session?.services?.deviceSettings?.takeIf { state?.linkReady == true }
+    val sessionId = state?.device?.sessionId ?: 0L
+    LifecycleResumeEffect(device, sessionId, refresh) {
+        viewModel.languages.enter(device, sessionId)
+        onPauseOrDispose {}
+    }
+    val context = LocalContext.current
+    val resources by rememberUpdatedState(LocalResources.current)
+    val displayLocale by rememberUpdatedState(currentLocale())
+    LaunchedEffect(viewModel, context) {
+        var toast: Toast? = null
+        viewModel.languages.results.collect { result ->
+            val text =
+                result.tag?.let {
+                    resources.getString(
+                        result.message,
+                        Locale.forLanguageTag(it).getDisplayName(displayLocale),
+                    )
+                } ?: resources.getString(result.message)
+            toast?.cancel()
+            toast = Toast.makeText(context, text, Toast.LENGTH_SHORT).also { it.show() }
+        }
+    }
     PageScaffold(
         stringResource(R.string.preferences_title),
         onBack = onBack,
@@ -113,7 +154,10 @@ fun WatchPreferencesScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
             ActionIcon(
                 AppIcons.Refresh,
                 stringResource(R.string.preferences_refresh),
-                viewModel::refresh,
+                {
+                    refresh++
+                    viewModel.refresh()
+                },
                 enabled = state?.linkReady == true && WatchPreferencesViewModel.REFRESH !in pending,
             )
         },
@@ -163,30 +207,12 @@ fun WatchPreferencesScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
                         )
                     }
             }
-            ListGroup(title = stringResource(R.string.preferences_language)) {
-                Column(Modifier.selectableGroup()) {
-                    listOf(
-                            null to R.string.preferences_follow_phone,
-                            "en-US" to R.string.language_english,
-                            "zh-CN" to R.string.language_simplified_chinese,
-                        )
-                        .forEach { (tag, label) ->
-                            RadioRow(
-                                stringResource(label),
-                                selected = preferences.languageTags == tag,
-                                onClick = { viewModel.setLanguage(tag) },
-                                enabled = ready && WatchPreferencesViewModel.LANGUAGE !in pending,
-                            )
-                        }
-                }
-                NavigationRow(
-                    stringResource(R.string.preferences_language_on_watch),
-                    onClick = { viewModel.open(WatchSettingsScreen.LANGUAGE) },
-                    icon = AppIcons.Language,
-                    enabled = current.linkReady && WatchSettingsScreen.LANGUAGE !in pending,
-                    trailingIcon = AppIcons.OpenExternal,
-                )
-            }
+            WatchLanguageOptions(
+                applied = applied.takeIf { current.linkReady },
+                current = preferences.languageTags,
+                enabled = ready && WatchPreferencesViewModel.LANGUAGE !in pending,
+                onSelect = viewModel::setLanguage,
+            )
             FootnoteText(stringResource(R.string.preferences_apply_note))
             ListGroup(title = stringResource(R.string.preferences_manage)) {
                 NavigationRow(

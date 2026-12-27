@@ -31,6 +31,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -39,6 +40,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
@@ -116,13 +118,15 @@ class ToolboxPagesTest {
 
     private val context = RuntimeEnvironment.getApplication()
 
+    private val watch by lazy { demoWatch(context) }
+
     private fun show(
         toolbox: WatchToolboxClient = WatchToolboxClient.UNAVAILABLE,
         key: String = "demo",
         dnd: DndSyncClient = DndSyncClient.UNAVAILABLE,
         picked: List<Uri> = emptyList(),
     ): NavHostController {
-        val session = demoWatch(context).session(key = key, toolbox = toolbox, dnd = dnd)
+        val session = watch.session(key = key, toolbox = toolbox, dnd = dnd)
         lateinit var navController: NavHostController
         compose.setContent {
             navController = rememberNavController()
@@ -525,24 +529,49 @@ class ToolboxPagesTest {
     }
 
     @Test
-    fun watchLanguageOffersPhoneDefaultEnglishSimplifiedChineseAndWatchSettings() {
+    fun watchLanguageUsesLocalChoicesAndKeepsTheAppLanguageIndependent() {
         val nav = show()
         nav.open(WatchPreferencesRoute)
         val defaults = compose.onAllNodes(hasText("Same as phone"))
         defaults.assertCountEquals(2)
         defaults[1].performScrollTo().assertIsSelected().assertIsEnabled()
         text("Deutsch").assertDoesNotExist()
-        text("繁體中文").assertDoesNotExist()
-        fun choose(option: SemanticsNodeInteraction) {
-            option.performScrollTo().assertIsEnabled().performClick()
+        text("中文（繁體，台灣）").assertDoesNotExist()
+        fun choose(option: SemanticsNodeInteraction, tag: String?) {
+            option.assertIsEnabled().performClick()
             compose.waitUntil(5_000) {
-                option.fetchSemanticsNode().config[SemanticsProperties.Selected]
+                compose.waitForIdle()
+                watch.deviceSettings.state.value.preferences.languageTags == tag
             }
+            compose.waitForIdle()
         }
-        choose(text("English"))
-        choose(text("简体中文"))
-        choose(defaults[1])
-        text("Select language on watch").performScrollTo().assertIsEnabled().performClick()
+        choose(text("English").performScrollTo(), "en-US")
+        text("English").assertIsSelected()
+        choose(text("简体中文").performScrollTo(), "zh-CN")
+        text("简体中文").assertIsSelected()
+        val more = text("More languages")
+        more.performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Cancel").performClick()
+        text("简体中文").assertIsSelected()
+        more.performClick()
+        fun language(tag: String): SemanticsNodeInteraction {
+            val key = "watch_language_$tag"
+            compose.onNodeWithTag("watch_languages").performScrollToNode(hasTestTag(key))
+            return compose.onNodeWithTag(key)
+        }
+        compose.onNodeWithTag("language_search").performTextInput("nl-BE")
+        choose(language("nl-BE"), "nl-BE")
+        more.assertIsSelected()
+        more.performClick()
+        language("nl-BE").assertIsSelected()
+        choose(language("zh-TW"), "zh-TW")
+        more.assertIsSelected()
+        text("中文（繁體，台灣）").assertIsDisplayed()
+        text("Opened on your watch").assertDoesNotExist()
+        choose(defaults[1].performScrollTo(), null)
+        defaults[1].assertIsSelected()
+        text("中文（繁體，台灣）").assertDoesNotExist()
+        text("Display").performScrollTo().assertIsEnabled().performClick()
         waitFor("Opened on your watch")
         nav.open(LanguageRoute)
         text("System default").assertIsSelected()

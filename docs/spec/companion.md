@@ -91,6 +91,10 @@ SettingValue oneof: #1 int32, #2 bool, #3 bytes serialized,
 
 本实现的 `DeviceSettingsClient` 先保存用户偏好，离线时留到之后的会话提交；Data Layer 写入完成后标为 `PERSISTED_AND_SUBMITTED`，不伪造远端应用的回执。语言和时间制式不使用 `/companion/send_companion_info`，后者有账号绑定和上传的副作用。
 
+在 `Mobvoi/dace/dace:13/TMDB.240925.002/379` 固件中，`PhoneSettingLocaleListener` 只取手机所发列表的第一项，按语言代码检查支持情况，遇到不支持的语言可回退到首次设置语言或版本默认值。手机端候选目录取自该固件的 `SystemLocales`，移除测试项 `en-XA`，将 `iw-IL` 规范化为 `he-IL`，并补入向导额外提供的 `nl-BE`，共 75 个语言和地区选项。本地版向导可能仅显示中英文。其他构建、Atlas 和 Wear OS 3.5 的完整目录尚未独立核实。
+
+原生 `supported_locales` 只支持单向写入。TicBox 用自己的应用路由向 Local Bridge 发送 `/ticbox_locale/current`，正文为 ASCII UUID。桥接通过 `/ticbox_locale/result` 回复相同 UUID、换行和系统首选 BCP 47 标签。手机按设备、会话、应用路由和请求 ID 校验，每次最多等 4 秒。查询不占用设置写入锁。语言写入完成后延迟 800 毫秒读取，首次不一致再等 1.6 秒复查一次。没有回复时只提示无法确认。连续选择时取消前一次核对。
+
 ### 3.2 应用目录
 
 W→P DataItem `/installed_apps/data/installed_apps/<package>`，内容为 protobuf：`#1 package_name:string, #2 app_name:string, #3 icon_asset_name:string, #4 is_launchable:bool, #5 notification_permission_default_state:int32`。图标是同一数据项上的独立 Asset（槽位名 `app_icon`）。数据项被删除即表示应用已从目录移除。目录不是应用安装协议。
@@ -109,7 +113,7 @@ W→P DataItem `/installed_apps/data/installed_apps/<package>`，内容为 proto
 
 结果：同一个 invocation_id，加上 `com.google.android.clockwork.actions.RpcWithCallback.result:DataMap`，其中含 `…successful:bool` 和 `…message_id:int32`。手机写 1，手表写 2；message_id 不是请求 ID。手表生成的 ID 是 base36、模 46656，本地超时 5 秒；收到其他格式的字符串也应保留。超时不会撤销已经打开的页面。
 
-本实现用 `start_mode=0` 打开手表的设置页面（MAIN、DISPLAY、SOUND、WIFI、BLUETOOTH、LANGUAGE、DATE_TIME、APPS、ABOUT、BATTERY），或发送 `action=android.intent.action.DELETE, uri_data=package:<pkg>` 请求卸载确认。回执成功只报告 `REMOTE_UI_OPENED`；应用从目录中消失才说明卸载完成。远端的组件解析和权限由手表的 Android 决定。
+本实现用 `start_mode=0` 打开手表的设置页面（MAIN、DISPLAY、SOUND、WIFI、BLUETOOTH、LANGUAGE、DATE_TIME、APPS、ABOUT、BATTERY），或发送 `action=android.intent.action.DELETE, uri_data=package:<pkg>` 请求卸载确认。回执成功只报告 `REMOTE_UI_OPENED`；应用从目录中消失才说明卸载完成。远端的组件解析和权限由手表的 Android 决定。成功回执不能确认页面已在前台显示。实测有手表在配对后仅提供跳转至手机系统语言设置的提示页，因此手表语言选择器使用 §3.1 的 `supported_locales`，不调用 LANGUAGE。
 
 `/le_remote_actions/rpc` 与 `/le_remote_actions/result` 是另一套手表到手机的 DataMap 加回调，官方手机端有处理方，当前手表固件没有发送方。其中特殊动作 `com.google.android.wearable.action.SEND_SMS` 会发送短信，不能用作普通的设置探测。本实现未实现。
 

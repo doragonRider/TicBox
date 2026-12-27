@@ -232,7 +232,13 @@
     <string name="preferences_24_hour">24-hour</string>
     <string name="preferences_12_hour">12-hour</string>
     <string name="preferences_language">Watch language</string>
-    <string name="preferences_language_on_watch">Select language on watch</string>
+    <string name="preferences_more_languages">More languages</string>
+    <string name="preferences_search_languages">Search languages</string>
+    <string name="preferences_current_language">On watch · %1$s</string>
+    <string name="preferences_language_unconfirmed">Couldn’t confirm the watch language change</string>
+    <string name="preferences_language_applied">Language applied · %1$s</string>
+    <string name="preferences_language_not_applied">Not applied · Current language is %1$s</string>
+    <string name="preferences_language_no_match">No matching languages</string>
     <string name="preferences_apply_note">Changes apply the next time your watch connects, if it isn\'t connected now.</string>
     <string name="preferences_open_on_watch">Open on watch</string>
     <string name="preferences_screen_display">Display</string>

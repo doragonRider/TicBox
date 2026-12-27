@@ -33,6 +33,7 @@ class DeviceSettingsEngine(
     private val diagnostics: DiagnosticSink = DiagnosticSink.NONE,
     private val clock: Clock = Clock.systemUTC(),
     private val responseTimeoutMillis: Long = 15_000,
+    private val bridgeRoute: ApplicationRoute? = null,
     private val monitoring: () -> MonitoringSettingsClient = { MonitoringSettingsClient.UNAVAILABLE },
 ) : DeviceSettingsClient {
     private val lifetime = SupervisorJob(parentScope.coroutineContext[Job])
@@ -45,6 +46,7 @@ class DeviceSettingsEngine(
     @Volatile private var session: CompanionFeatureSession? = null
     private val pendingLock = Any()
     private val pending = mutableMapOf<String, CompletableDeferred<ByteArray>>()
+    private val localeQueries = mutableMapOf<String, CompletableDeferred<String?>>()
     private val intents = mutableMapOf<String, CompletableDeferred<Boolean?>>()
     @Volatile private var closed = false
     private val json = Json { isLenient = true; ignoreUnknownKeys = true }
@@ -141,6 +143,31 @@ class DeviceSettingsEngine(
             DeviceCommandResult(DeviceCommandStatus.REMOTE_CONFIRMED)
     }
 
+    // Keep this optional read outside the command mutex. Older/missing bridges may never reply.
+    override suspend fun readWatchLanguage(): String? {
+        val current = session ?: return null
+        val route = bridgeRoute ?: return null
+        val id = UUID.randomUUID().toString()
+        val result = CompletableDeferred<String?>()
+        synchronized(pendingLock) { localeQueries[id] = result }
+        return try {
+            withTimeoutOrNull(4_000) {
+                requireCurrent(current)
+                current.sendMessage(WatchLocaleProtocol.QUERY, id.toByteArray(Charsets.US_ASCII), route)
+                result.await()?.takeIf { session === current }
+            }
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) { null }
+        finally { synchronized(pendingLock) { localeQueries.remove(id) } }
+    }
+
+    fun handleWatchLanguage(peer: PeerAddress, sessionId: Long, route: ApplicationRoute?, bytes: ByteArray): Boolean {
+        val current = session ?: return false
+        if (current.peer != peer || current.sessionId != sessionId || bridgeRoute == null || route != bridgeRoute) return false
+        val (id, tag) = WatchLocaleProtocol.decode(bytes) ?: return false
+        return synchronized(pendingLock) { localeQueries[id] }?.complete(tag) == true
+    }
+
     override suspend fun setLanguageTags(languageTags: String?): DeviceCommandResult = preferences { it.copy(languageTags = languageTags) }
     override suspend fun set24HourFormat(enabled: Boolean?): DeviceCommandResult = preferences { it.copy(is24HourFormat = enabled) }
     private suspend fun preferences(change: (CompanionDevicePreferences) -> CompanionDevicePreferences): DeviceCommandResult {
@@ -151,11 +178,12 @@ class DeviceSettingsEngine(
             mutableState.update { it.copy(preferences = next) }
             val current = session ?: return@withLock DeviceCommandResult(DeviceCommandStatus.SUBMITTED_UNVERIFIED, reason = "saved_locally_pending_connection")
             operation(current) {
+                val tags = next.languageTags ?: phoneLanguageTags()
                 publishSharedSetting(current.scope, current.sessionId, CompanionSettingsCodec.LOCALES_PATH,
-                    CompanionSettingsCodec.localesValue(next.languageTags ?: phoneLanguageTags()))
+                    CompanionSettingsCodec.localesValue(tags))
                 publishSharedSetting(current.scope, current.sessionId, CompanionSettingsCodec.TIME_FORMAT_PATH,
                     CompanionSettingsCodec.booleanValue(next.is24HourFormat ?: phone24HourFormat()))
-                DeviceCommandResult(DeviceCommandStatus.PERSISTED_AND_SUBMITTED)
+                DeviceCommandResult(DeviceCommandStatus.PERSISTED_AND_SUBMITTED, submittedLanguageTag = tags.substringBefore(','))
             }
         }
     }
@@ -303,6 +331,8 @@ class DeviceSettingsEngine(
     }
     private fun requireCurrent(current: CompanionFeatureSession) { if (closed || session !== current) throw NotConnectedException() }
     private fun cancelPending() = synchronized(pendingLock) {
+        localeQueries.values.toList().forEach { it.complete(null) }
+        localeQueries.clear()
         pending.values.forEach { it.cancel() }; intents.values.forEach { it.cancel() }; pending.clear(); intents.clear()
     }
     private fun unavailable() = DeviceCommandResult(DeviceCommandStatus.UNAVAILABLE, reason = "no_current_session")

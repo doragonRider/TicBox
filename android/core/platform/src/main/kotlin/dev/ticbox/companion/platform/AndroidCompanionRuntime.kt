@@ -1,6 +1,7 @@
 package dev.ticbox.companion.platform
 
 import android.content.Context
+import dev.ticbox.companion.protocol.WatchLocaleProtocol
 import dev.ticbox.companion.platform.health.*
 import dev.ticbox.companion.engine.health.*
 import dev.ticbox.companion.engine.toolbox.*
@@ -115,6 +116,7 @@ class AndroidCompanionRuntime internal constructor(
         watchRoute = ownRoute)
     private val phonePreferences = PhoneSystemPreferences(this.context)
     private val deviceSettings = DeviceSettingsEngine(worker, data, AtomicFileDevicePreferences(this.context, diagnostics),
+        bridgeRoute = ownRoute,
         phoneLanguageTags = { phonePreferences.languageTags },
         phone24HourFormat = { phonePreferences.is24Hour }, diagnostics = diagnostics,
         monitoring = { monitoring })
@@ -390,6 +392,9 @@ class AndroidCompanionRuntime internal constructor(
         observeFeatureMessages("finding", FindDevicesEngine.INCOMING_PATHS, FindDevicesEngine.GMS_ROUTE, awaitAttachment = true) { message, peer, sessionId -> finding.handleMessage(peer, sessionId, message.path, message.payload, message.route) }
         observeFeatureMessages("watch_finding", setOf(WatchFindingProtocol.STATE_PATH), ownRoute, awaitAttachment = true) { message, peer, sessionId ->
             finding.handleMessage(peer, sessionId, message.path, message.payload, message.route)
+        }
+        observeFeatureMessages("watch_locale", setOf(WatchLocaleProtocol.RESULT), ownRoute) { message, peer, sessionId ->
+            deviceSettings.handleWatchLanguage(peer, sessionId, message.route, message.payload)
         }
         observeFeatureMessages("dnd", setOf(dev.ticbox.companion.protocol.ToolboxProtocol.DND_RESULT), ownRoute) { message, peer, sessionId ->
             dndRemote.accept(peer, sessionId, message.payload)

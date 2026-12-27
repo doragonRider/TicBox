@@ -232,7 +232,13 @@
     <string name="preferences_24_hour">24 時間制</string>
     <string name="preferences_12_hour">12 時間制</string>
     <string name="preferences_language">ウォッチの言語</string>
-    <string name="preferences_language_on_watch">ウォッチで言語を選択</string>
+    <string name="preferences_more_languages">その他の言語</string>
+    <string name="preferences_search_languages">言語を検索</string>
+    <string name="preferences_current_language">ウォッチの現在の言語 · %1$s</string>
+    <string name="preferences_language_unconfirmed">ウォッチの言語変更を確認できませんでした</string>
+    <string name="preferences_language_applied">適用しました · 現在の言語は%1$sです</string>
+    <string name="preferences_language_not_applied">適用できませんでした · 現在の言語は%1$sです</string>
+    <string name="preferences_language_no_match">一致する言語がありません</string>
     <string name="preferences_apply_note">変更は、現在ウォッチが接続していない場合、次回ウォッチが接続される時に適用されます。</string>
     <string name="preferences_open_on_watch">ウォッチで開く</string>
     <string name="preferences_screen_display">表示</string>

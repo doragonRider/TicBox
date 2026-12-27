@@ -662,10 +662,18 @@ class DemoWatch(
                 return confirmed()
             }
 
+            override suspend fun readWatchLanguage(): String =
+                state.value.preferences.languageTags
+                    ?: android.content.res.Resources.getSystem()
+                        .configuration
+                        .locales[0]
+                        .toLanguageTag()
+
             override suspend fun setLanguageTags(languageTags: String?): DeviceCommandResult =
                 updatePreferences {
                     it.copy(languageTags = languageTags)
                 }
+                .copy(submittedLanguageTag = readWatchLanguage())
 
             override suspend fun set24HourFormat(enabled: Boolean?): DeviceCommandResult =
                 updatePreferences {

@@ -72,6 +72,63 @@ class DeviceSettingsEngineTest {
         assertEquals(101L, CompanionSettingsCodec.changedAt(data.published.last().data!!))
         engine.close()
     }
+    @Test fun `watch locale replies must match the active bridge session and query`() = runTest {
+        val data = FeatureTestData()
+        val route = ApplicationRoute("test.bridge", "signing")
+        val engine = DeviceSettingsEngine(backgroundScope, data, bridgeRoute = route)
+        assertNull(engine.readWatchLanguage())
+        engine.attach(data.session())
+        val reading = async { engine.readWatchLanguage() }
+        runCurrent()
+        val (sentRoute, path, bytes) = data.sent.single()
+        assertEquals(route, sentRoute)
+        assertEquals(WatchLocaleProtocol.QUERY, path)
+        val reply = assertNotNull(WatchLocaleProtocol.reply(bytes, java.util.Locale.CANADA_FRENCH))
+        assertFalse(engine.handleWatchLanguage(data.scope.peer, 1, data.route, reply))
+        assertFalse(engine.handleWatchLanguage(data.scope.peer, 2, route, reply))
+        assertFalse(engine.handleWatchLanguage(data.scope.peer, 1, route, byteArrayOf()))
+        assertFalse(engine.handleWatchLanguage(PeerAddress("AA:BB:CC:DD:EE:99"), 1, route, reply))
+        assertTrue(engine.handleWatchLanguage(data.scope.peer, 1, route, reply))
+        assertEquals("fr-CA", reading.await())
+        assertNull(engine.state.value.preferences.languageTags)
+        val next = async { engine.readWatchLanguage() }
+        runCurrent()
+        assertFalse(engine.handleWatchLanguage(data.scope.peer, 1, route, reply))
+        engine.detach(1)
+        assertNull(next.await())
+        engine.close()
+    }
+
+    @Test fun `missing bridge never blocks language changes or reports a device settings failure`() = runTest {
+        val data = FeatureTestData()
+        val engine = DeviceSettingsEngine(backgroundScope, data, bridgeRoute = ApplicationRoute("test.bridge", "signing"))
+        engine.attach(data.session())
+        val read = async { engine.readWatchLanguage() }
+        runCurrent()
+        assertEquals(DeviceCommandStatus.PERSISTED_AND_SUBMITTED, engine.setLanguageTags("tr-CY").status)
+        assertFalse(read.isCompleted)
+        advanceTimeBy(4_001)
+        assertNull(read.await())
+        assertNull(engine.state.value.lastIssue)
+        assertEquals("tr-CY", engine.state.value.preferences.languageTags)
+        engine.close()
+    }
+
+    @Test fun `watch language changes publish a locale preference without opening remote settings`() = runTest {
+        val data = FeatureTestData()
+        val engine = DeviceSettingsEngine(backgroundScope, data, phoneLanguageTags = { "fr-CA,en-US" })
+        engine.attach(data.session()); runCurrent()
+        for (tag in listOf("ja-JP", "zh-TW", null)) {
+            val submitted = engine.setLanguageTags(tag)
+            assertEquals(DeviceCommandStatus.PERSISTED_AND_SUBMITTED, submitted.status)
+            assertEquals(tag ?: "fr-CA", submitted.submittedLanguageTag)
+            val item = data.published.last { it.uri.endsWith(CompanionSettingsCodec.LOCALES_PATH) }
+            assertContentEquals(CompanionSettingsCodec.localesValue(tag ?: "fr-CA,en-US"),
+                CompanionSettingsCodec.value(item.data!!))
+        }
+        assertFalse(data.sent.any { it.second == DeviceSettingsProtocol.REMOTE_INTENT })
+        engine.close()
+    }
     @Test fun `lock queries decode packed and unpacked unknown enum types without rejecting the session`() = runTest {
         val data = FeatureTestData(); val engine = DeviceSettingsEngine(backgroundScope, data)
         engine.attach(data.session()); runCurrent()
