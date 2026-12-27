@@ -2,7 +2,6 @@
     <string name="health_connect_title">Health Connect</string>
     <string name="health_connect_settings_summary">与这部手机上的其他应用共享健康数据</string>
     <string name="health_connect_intro">将所选的手表健康数据写入这部手机上的 Health Connect。无需云账号，TicBox 不会上传这些数据。</string>
-    <string name="health_connect_available">Health Connect 可用。</string>
     <string name="health_connect_not_installed">此设备无法使用 Health Connect。请检查系统更新。</string>
     <string name="health_connect_update_required">Health Connect 需要更新后才能使用。</string>
     <string name="health_connect_unavailable">Health Connect 当前不可用。</string>

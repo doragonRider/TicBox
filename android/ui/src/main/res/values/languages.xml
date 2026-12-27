@@ -1,7 +1,6 @@
 <resources>
     <!-- Language names stay readable when the user cannot read the current UI language. -->
     <string name="language_english" translatable="false">English</string>
-    <string name="preferences_language_en" translatable="false">English (US)</string>
     <string name="language_german" translatable="false">Deutsch</string>
     <string name="language_japanese" translatable="false">日本語</string>
     <string name="language_french" translatable="false">Français</string>

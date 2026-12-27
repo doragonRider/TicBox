@@ -178,9 +178,9 @@ interface WatchClient : AutoCloseable {
 
 ### 5.4 多语言
 
-手机和手表 Local Bridge 支持英语（默认）、德语、日语、法语、西班牙语、巴西葡萄牙语、意大利语、韩语、简体中文和繁体中文。两端共用 `AppLanguage` 中的语言选项，设置彼此独立。手机通过 `LocaleManager.applicationLocales` 设置应用语言，`CompanionActivity` 在配置变化时原地更新。手表接收带地区的语言标签，如 `de-DE`。选择“与手机相同”时发送手机系统的语言列表。Local Bridge 跟随手表系统语言。
+手机和手表 Local Bridge 支持英语（默认）、德语、日语、法语、西班牙语、巴西葡萄牙语、意大利语、韩语、简体中文和繁体中文。手机应用语言与手表系统语言彼此独立。手机通过 `LocaleManager.applicationLocales` 设置应用语言，`CompanionActivity` 在配置变化时原地更新。选择“与手机相同”时发送手机系统的语言列表。选择“在手表上选择语言”时打开手表系统设置，由手表提供语言选项。Local Bridge 跟随手表系统语言。
 
-新增语言时，在 `app/src/main/res/xml/locales_config.xml` 添加 BCP 47 标签，在 `AppLanguage` 登记对应的应用和手表标签，在 `ui/src/main/res/values/languages.xml` 用该语言自身的写法标注名称。根构建脚本从 XML 生成两个 APK 的 `localeFilters`，包括依赖库的资源。巴西葡萄牙语使用 `pt-BR` 和 `values-pt-rBR`，中文使用 `values-zh` 和 `values-b+zh+Hant`。没有匹配语言时回退到英文。目前 `supportsRtl="false"`。
+新增语言时，在 `app/src/main/res/xml/locales_config.xml` 添加 BCP 47 标签，在 `AppLanguage` 登记应用语言标签，在 `ui/src/main/res/values/languages.xml` 用该语言自身的写法标注名称。根构建脚本从 XML 生成两个 APK 的 `localeFilters`，包括依赖库的资源。巴西葡萄牙语使用 `pt-BR` 和 `values-pt-rBR`，中文使用 `values-zh` 和 `values-b+zh+Hant`。没有匹配语言时回退到英文。目前 `supportsRtl="false"`。
 
 为 `ui`、`core/platform`、`demo` 和 `watch/healthbridge` 补齐资源，含手表 debug 资源。使用 `stringResource`、`pluralStringResource` 和带位置的格式化参数，按目标语言选择复数形式。SOS 通知和短信使用手机应用语言，地图链接中的经纬度固定用小数点。`StringResourcesTest` 检查语言清单、资源键、复数和参数，`LocaleHostTest` 验证应用和 Material 组件的实际显示语言。
 

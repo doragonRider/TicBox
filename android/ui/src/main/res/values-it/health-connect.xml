@@ -2,7 +2,6 @@
     <string name="health_connect_title">Health Connect</string>
     <string name="health_connect_settings_summary">Condividi i dati sulla salute con altre app su questo telefono</string>
     <string name="health_connect_intro">I dati sulla salute che scegli di esportare dall’orologio vengono salvati in Health Connect su questo telefono. Non serve un account cloud e TicBox non carica i dati online.</string>
-    <string name="health_connect_available">Health Connect è disponibile.</string>
     <string name="health_connect_not_installed">Health Connect non è disponibile su questo dispositivo. Controlla se ci sono aggiornamenti di sistema.</string>
     <string name="health_connect_update_required">Aggiorna Health Connect per poterlo usare.</string>
     <string name="health_connect_unavailable">Health Connect non è al momento disponibile.</string>

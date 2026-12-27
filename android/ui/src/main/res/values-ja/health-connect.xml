@@ -2,7 +2,6 @@
     <string name="health_connect_title">Health Connect</string>
     <string name="health_connect_settings_summary">このスマートフォンの他のアプリと健康データを共有</string>
     <string name="health_connect_intro">ウォッチの健康データのうち、選択した項目をこのスマートフォンの Health Connect に書き込みます。クラウドアカウントは不要です。TicBox がこのデータをアップロードすることはありません。</string>
-    <string name="health_connect_available">Health Connect を利用できます。</string>
     <string name="health_connect_not_installed">この端末では Health Connect を利用できません。システムアップデートがないか確認してください。</string>
     <string name="health_connect_update_required">Health Connect を利用するにはアップデートが必要です。</string>
     <string name="health_connect_unavailable">現在、Health Connect を利用できません。</string>

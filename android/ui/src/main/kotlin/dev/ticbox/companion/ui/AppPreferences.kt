@@ -28,24 +28,19 @@ data class AppearanceSettings(
     val appIcon: AppIconStyle = AppIconStyle.WARM_WHITE,
 )
 
-/** The app selects a language. The independent watch setting sends a concrete regional tag. */
-enum class AppLanguage(
-    val languageTag: String,
-    @param:StringRes val label: Int,
-    val watchTag: String?,
-    @param:StringRes val watchLabel: Int = label,
-) {
-    SYSTEM("", R.string.language_system, null, R.string.preferences_follow_phone),
-    ENGLISH("en", R.string.language_english, "en-US", R.string.preferences_language_en),
-    GERMAN("de", R.string.language_german, "de-DE"),
-    JAPANESE("ja", R.string.language_japanese, "ja-JP"),
-    FRENCH("fr", R.string.language_french, "fr-FR"),
-    SPANISH("es", R.string.language_spanish, "es-ES"),
-    BRAZILIAN_PORTUGUESE("pt-BR", R.string.language_brazilian_portuguese, "pt-BR"),
-    ITALIAN("it", R.string.language_italian, "it-IT"),
-    KOREAN("ko", R.string.language_korean, "ko-KR"),
-    SIMPLIFIED_CHINESE("zh-Hans", R.string.language_simplified_chinese, "zh-CN"),
-    TRADITIONAL_CHINESE("zh-Hant", R.string.language_traditional_chinese, "zh-TW");
+/** The phone app language is independent of the system language on either device. */
+enum class AppLanguage(val languageTag: String, @param:StringRes val label: Int) {
+    SYSTEM("", R.string.language_system),
+    ENGLISH("en", R.string.language_english),
+    GERMAN("de", R.string.language_german),
+    JAPANESE("ja", R.string.language_japanese),
+    FRENCH("fr", R.string.language_french),
+    SPANISH("es", R.string.language_spanish),
+    BRAZILIAN_PORTUGUESE("pt-BR", R.string.language_brazilian_portuguese),
+    ITALIAN("it", R.string.language_italian),
+    KOREAN("ko", R.string.language_korean),
+    SIMPLIFIED_CHINESE("zh-Hans", R.string.language_simplified_chinese),
+    TRADITIONAL_CHINESE("zh-Hant", R.string.language_traditional_chinese);
 
     companion object {
         private val byLanguage =

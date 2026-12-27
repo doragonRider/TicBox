@@ -1,9 +1,13 @@
 package dev.ticbox.companion.ui.notifications
 
-import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,6 +32,7 @@ import dev.ticbox.companion.ui.designsystem.BannerTone
 import dev.ticbox.companion.ui.designsystem.BusyBar
 import dev.ticbox.companion.ui.designsystem.FadeSwitch
 import dev.ticbox.companion.ui.designsystem.FootnoteText
+import dev.ticbox.companion.ui.designsystem.GrowingGaps
 import dev.ticbox.companion.ui.designsystem.ListGroup
 import dev.ticbox.companion.ui.designsystem.PageList
 import dev.ticbox.companion.ui.designsystem.PageScaffold
@@ -58,7 +63,11 @@ fun DndScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
         stringResource(R.string.dnd_page),
         onBack = onBack,
         actions = {
-            Reveal(showApps) {
+            AnimatedVisibility(
+                visible = showApps,
+                enter = fadeIn() + expandHorizontally(),
+                exit = fadeOut() + shrinkHorizontally(),
+            ) {
                 ActionIcon(
                     AppIcons.Filter,
                     stringResource(R.string.notifications_filter),
@@ -83,79 +92,75 @@ fun DndScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
                     else -> null
                 }
             item("whitelist") {
-                ListGroup(Modifier.animateItem().padding(top = 8.dp)) {
-                    SwitchRow(
-                        stringResource(R.string.dnd_whitelist),
-                        checked = whitelist.enabled,
-                        enabled =
-                            "whitelist" !in pending &&
-                                (current.alerts.applied || whitelist.enabled),
-                        onCheckedChange = vm::whitelist,
-                        modifier = Modifier.testTag("dnd_whitelist"),
-                    )
-                    FootnoteText(
-                        stringResource(R.string.dnd_whitelist_note),
-                        Modifier.padding(bottom = 12.dp),
-                    )
-                }
-                Reveal(!current.alerts.applied || status == WhitelistStatus.FAILED) {
-                    StatusBanner(
-                        stringResource(R.string.dnd_whitelist_setup),
-                        Modifier.padding(top = 8.dp),
-                        actionLabel = stringResource(R.string.module_title),
-                        onAction = { navigate(WatchModuleRoute) },
-                    )
-                }
-                FadeSwitch(status, Modifier.animateContentSize()) { sync ->
-                    when (sync) {
-                        WhitelistStatus.WAITING ->
-                            FootnoteText(stringResource(R.string.dnd_status_waiting_for_watch))
-                        WhitelistStatus.SENDING ->
-                            FootnoteText(stringResource(R.string.dnd_whitelist_sync))
-                        WhitelistStatus.FAILED ->
+                Column(Modifier.padding(top = 12.dp), verticalArrangement = GrowingGaps(8.dp)) {
+                    ListGroup {
+                        SwitchRow(
+                            stringResource(R.string.dnd_whitelist),
+                            checked = whitelist.enabled,
+                            enabled =
+                                "whitelist" !in pending &&
+                                    (current.alerts.applied || whitelist.enabled),
+                            onCheckedChange = vm::whitelist,
+                            modifier = Modifier.testTag("dnd_whitelist"),
+                        )
+                        FootnoteText(
+                            stringResource(R.string.dnd_whitelist_note),
+                            Modifier.padding(bottom = 12.dp),
+                        )
+                    }
+                    Reveal(!current.alerts.applied) {
+                        StatusBanner(
+                            stringResource(R.string.dnd_whitelist_setup),
+                            actionLabel = stringResource(R.string.module_title),
+                            onAction = { navigate(WatchModuleRoute) },
+                        )
+                    }
+                    FadeSwitch(status) { sync ->
+                        when (sync) {
+                            WhitelistStatus.WAITING ->
+                                FootnoteText(stringResource(R.string.dnd_status_waiting_for_watch))
+                            WhitelistStatus.SENDING ->
+                                FootnoteText(stringResource(R.string.dnd_whitelist_sync))
+                            WhitelistStatus.FAILED ->
+                                StatusBanner(
+                                    stringResource(R.string.dnd_whitelist_failed),
+                                    tone = BannerTone.Warning,
+                                    actionLabel = stringResource(R.string.action_try_again),
+                                    onAction = vm::retryWhitelist,
+                                )
+                            else -> Unit
+                        }
+                    }
+                    RevealValue(locked.takeIf { whitelist.enabled }) { message ->
+                        FadeSwitch(message) {
                             StatusBanner(
-                                stringResource(R.string.dnd_whitelist_failed),
-                                Modifier.padding(top = 8.dp),
-                                tone = BannerTone.Warning,
-                                actionLabel = stringResource(R.string.action_try_again),
-                                onAction = vm::retryWhitelist,
+                                stringResource(it),
+                                actionLabel = stringResource(R.string.notifications_title),
+                                onAction = { navigate(NotificationsRoute) },
                             )
-                        else -> Unit
+                        }
                     }
-                }
-                RevealValue(locked.takeIf { whitelist.enabled }) { message ->
-                    FadeSwitch(message) {
-                        StatusBanner(
-                            stringResource(it),
-                            Modifier.padding(top = 8.dp),
-                            actionLabel = stringResource(R.string.notifications_title),
-                            onAction = { navigate(NotificationsRoute) },
-                        )
-                    }
-                }
-                Reveal(showApps, spacing = 8.dp) {
-                    FadeSwitch(settings.dndRules().size) { count ->
-                        SectionTitle(
-                            stringResource(R.string.dnd_whitelist_apps, count),
-                            Modifier.padding(top = 12.dp),
-                        )
-                    }
-                    AppSearch(current, vm)
-                    Reveal(full) { FootnoteText(stringResource(R.string.dnd_whitelist_limit)) }
-                    BusyBar(current.apps is InstalledApps.Loading)
-                    Reveal(current.apps is InstalledApps.Failed) {
-                        StatusBanner(
-                            stringResource(R.string.notifications_apps_failed),
-                            tone = BannerTone.Error,
-                            actionLabel = stringResource(R.string.action_try_again),
-                            onAction = vm::reloadApps,
-                        )
-                    }
-                    Reveal(current.apps is InstalledApps.Loaded && current.visible.isEmpty()) {
-                        Text(
-                            stringResource(R.string.notifications_no_match),
-                            Modifier.padding(16.dp),
-                        )
+                    Reveal(showApps, spacing = 8.dp) {
+                        FadeSwitch(settings.dndRules().size) { count ->
+                            SectionTitle(
+                                stringResource(R.string.dnd_whitelist_apps, count),
+                                Modifier.padding(top = 12.dp),
+                            )
+                        }
+                        AppSearch(current, vm)
+                        Reveal(full) { FootnoteText(stringResource(R.string.dnd_whitelist_limit)) }
+                        BusyBar(current.apps is InstalledApps.Loading)
+                        Reveal(current.apps is InstalledApps.Failed) {
+                            StatusBanner(
+                                stringResource(R.string.notifications_apps_failed),
+                                tone = BannerTone.Error,
+                                actionLabel = stringResource(R.string.action_try_again),
+                                onAction = vm::reloadApps,
+                            )
+                        }
+                        Reveal(current.apps is InstalledApps.Loaded && current.visible.isEmpty()) {
+                            FootnoteText(stringResource(R.string.notifications_no_match))
+                        }
                     }
                 }
             }
@@ -190,7 +195,6 @@ fun DndScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
                                     whitelist = true,
                                 )
                             },
-                        modifier = Modifier.animateItem(),
                     ) { checked ->
                         vm.whitelistApp(name, checked)
                         if (checked || expanded == name) expanded = name.takeIf { checked }

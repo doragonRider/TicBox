@@ -277,10 +277,7 @@ internal fun AppAlertPanel(controls: AppAlertControls, packageName: String) {
     ) {
         AlertDimension(
             stringResource(R.string.notifications_alerts_sound),
-            stringResource(
-                if (controls.whitelist) R.string.dnd_whitelist_sound_off
-                else R.string.notifications_alert_sound_off
-            ),
+            stringResource(R.string.notifications_alert_sound_off),
             controls.settings.sound,
             controls.soundOn,
             ::soundIcon,
@@ -291,10 +288,7 @@ internal fun AppAlertPanel(controls: AppAlertControls, packageName: String) {
         )
         AlertDimension(
             stringResource(R.string.notifications_alerts_vibration),
-            stringResource(
-                if (controls.whitelist) R.string.dnd_whitelist_vibration_off
-                else R.string.notifications_alert_vibration_off
-            ),
+            stringResource(R.string.notifications_alert_vibration_off),
             controls.settings.vibration,
             controls.vibrationOn,
             ::vibrationIcon,
@@ -343,7 +337,8 @@ private fun AlertDimension(
             tag,
             binary,
         )
-        Reveal(!enabled) {
+        // The whitelist already shows a single global notice linking to Notifications.
+        Reveal(!enabled && !binary) {
             Text(
                 offNote,
                 style = MaterialTheme.typography.bodySmall,

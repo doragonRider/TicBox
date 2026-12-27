@@ -232,7 +232,7 @@
     <string name="preferences_24_hour">24시간제</string>
     <string name="preferences_12_hour">12시간제</string>
     <string name="preferences_language">워치 언어</string>
-    <string name="preferences_language_on_watch">워치에서 다른 언어 선택</string>
+    <string name="preferences_language_on_watch">워치에서 언어 선택</string>
     <string name="preferences_apply_note">변경 사항은 현재 워치가 연결되어 있지 않다면 다음에 워치가 연결될 때 적용됩니다.</string>
     <string name="preferences_open_on_watch">워치에서 열기</string>
     <string name="preferences_screen_display">표시</string>
@@ -740,7 +740,6 @@
     <string name="preferences_manage">관리</string>
     <string name="preferences_screen_main">설정 홈</string>
     <string name="preferences_screen_bluetooth">Bluetooth</string>
-    <string name="preferences_screen_language">언어</string>
     <string name="preferences_screen_date_time">날짜와 시간</string>
     <string name="preferences_screen_battery">배터리</string>
     <string name="preferences_heart_health">심장 건강</string>

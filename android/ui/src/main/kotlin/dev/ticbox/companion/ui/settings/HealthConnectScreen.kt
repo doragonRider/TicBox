@@ -1,6 +1,8 @@
 package dev.ticbox.companion.ui.settings
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -13,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ticbox.companion.api.HealthConnectAvailability
@@ -27,12 +30,17 @@ import dev.ticbox.companion.ui.common.SessionViewModel
 import dev.ticbox.companion.ui.common.currentLocale
 import dev.ticbox.companion.ui.common.formatDateTime
 import dev.ticbox.companion.ui.companionViewModel
-import dev.ticbox.companion.ui.designsystem.AppIcons
+import dev.ticbox.companion.ui.designsystem.BannerTone
 import dev.ticbox.companion.ui.designsystem.BusyBar
 import dev.ticbox.companion.ui.designsystem.FootnoteText
+import dev.ticbox.companion.ui.designsystem.GrowingGaps
 import dev.ticbox.companion.ui.designsystem.ListGroup
 import dev.ticbox.companion.ui.designsystem.PageColumn
 import dev.ticbox.companion.ui.designsystem.PageScaffold
+import dev.ticbox.companion.ui.designsystem.Reveal
+import dev.ticbox.companion.ui.designsystem.RevealValue
+import dev.ticbox.companion.ui.designsystem.SectionTitle
+import dev.ticbox.companion.ui.designsystem.StatusBanner
 import dev.ticbox.companion.ui.designsystem.SwitchRow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -125,35 +133,39 @@ fun HealthConnectScreen(onBack: () -> Unit) {
         PageColumn(padding) {
             val current = state
             if (current == null || !current.initialized) {
-                Text(stringResource(R.string.health_connect_unavailable))
+                StatusBanner(stringResource(R.string.health_connect_unavailable))
                 return@PageColumn
             }
             val running = current.running
             val pendingChange = running != null && running.settings != current.settings
-            FootnoteText(stringResource(R.string.health_connect_intro))
-            Text(
-                availabilityText(current.availability),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            SwitchRow(
-                stringResource(R.string.health_connect_enabled),
-                checked = current.settings.enabled,
-                onCheckedChange = { enabled ->
-                    when {
-                        !enabled && running != null -> confirming = TurnOff.EXPORT
-                        pendingChange ->
-                            viewModel.setEnabled(enabled, HealthConnectChangeTiming.AFTER_SYNC)
-                        else -> viewModel.setEnabled(enabled)
-                    }
-                },
-                summary = stringResource(R.string.health_connect_enabled_summary),
-                icon = AppIcons.Link,
-                enabled = "enabled" !in pending,
-            )
-            if (pendingChange && !current.settings.enabled) {
-                FootnoteText(stringResource(R.string.health_connect_pending_change))
+            val available = current.availability == HealthConnectAvailability.AVAILABLE
+            RevealValue(current.availability.warning) {
+                StatusBanner(stringResource(it), tone = BannerTone.Warning)
             }
-            if (current.phase == HealthConnectSyncPhase.NEEDS_PERMISSION) {
+            ListGroup {
+                SwitchRow(
+                    stringResource(R.string.health_connect_enabled),
+                    checked = current.settings.enabled,
+                    onCheckedChange = { enabled ->
+                        when {
+                            !enabled && running != null -> confirming = TurnOff.EXPORT
+                            pendingChange ->
+                                viewModel.setEnabled(enabled, HealthConnectChangeTiming.AFTER_SYNC)
+                            else -> viewModel.setEnabled(enabled)
+                        }
+                    },
+                    enabled = "enabled" !in pending,
+                )
+                FootnoteText(
+                    stringResource(R.string.health_connect_enabled_summary),
+                    Modifier.padding(bottom = 12.dp),
+                )
+            }
+            Reveal(pendingChange) {
+                StatusBanner(stringResource(R.string.health_connect_pending_change))
+            }
+            val needsPermission = current.phase == HealthConnectSyncPhase.NEEDS_PERMISSION
+            Reveal(needsPermission) {
                 Button(
                     onClick = system::requestHealthConnectPermissions,
                     modifier = Modifier.fillMaxWidth(),
@@ -172,88 +184,100 @@ fun HealthConnectScreen(onBack: () -> Unit) {
                         enabled = category !in pending,
                     )
                 }
+                SwitchRow(
+                    stringResource(R.string.health_connect_routes),
+                    checked = current.settings.includeRoutes,
+                    onCheckedChange = { enabled ->
+                        when {
+                            !enabled && running?.settings?.includeRoutes == true ->
+                                confirming = TurnOff.ROUTES
+                            pendingChange ->
+                                viewModel.setIncludeRoutes(
+                                    enabled,
+                                    HealthConnectChangeTiming.AFTER_SYNC,
+                                )
+                            else -> viewModel.setIncludeRoutes(enabled)
+                        }
+                    },
+                    summary = stringResource(R.string.health_connect_routes_summary),
+                    enabled =
+                        current.settings.enabled &&
+                            HealthConnectCategory.WORKOUTS in current.settings.categories &&
+                            "routes" !in pending,
+                )
             }
-            SwitchRow(
-                stringResource(R.string.health_connect_routes),
-                checked = current.settings.includeRoutes,
-                onCheckedChange = { enabled ->
-                    when {
-                        !enabled && running?.settings?.includeRoutes == true ->
-                            confirming = TurnOff.ROUTES
-                        pendingChange ->
-                            viewModel.setIncludeRoutes(
-                                enabled,
-                                HealthConnectChangeTiming.AFTER_SYNC,
-                            )
-                        else -> viewModel.setIncludeRoutes(enabled)
-                    }
-                },
-                summary = stringResource(R.string.health_connect_routes_summary),
-                icon = AppIcons.Location,
-                enabled =
-                    current.settings.enabled &&
-                        HealthConnectCategory.WORKOUTS in current.settings.categories &&
-                        "routes" !in pending,
-            )
-            if (pendingChange && current.settings.enabled) {
-                FootnoteText(stringResource(R.string.health_connect_pending_change))
-            }
-            if (current.settings.enabled && current.settings.categories.isEmpty()) {
+            Reveal(current.settings.enabled && current.settings.categories.isEmpty()) {
                 FootnoteText(stringResource(R.string.health_connect_choose_category))
             }
-            BusyBar(current.phase == HealthConnectSyncPhase.SYNCING)
-            Button(
-                onClick = viewModel::sync,
-                modifier = Modifier.fillMaxWidth(),
-                enabled =
-                    current.settings.enabled &&
-                        current.settings.categories.isNotEmpty() &&
-                        current.availability == HealthConnectAvailability.AVAILABLE &&
-                        current.requiredPermissions.isNotEmpty() &&
-                        current.grantedPermissions.containsAll(current.requiredPermissions) &&
-                        current.phase != HealthConnectSyncPhase.SYNCING &&
-                        "sync" !in pending,
-            ) {
-                Text(stringResource(R.string.health_connect_sync))
-            }
-            if (current.phase == HealthConnectSyncPhase.COMPLETED) {
-                Text(
-                    stringResource(
-                        R.string.health_connect_result,
-                        current.inserted,
-                        current.updated,
-                        current.skipped,
+            Column(verticalArrangement = GrowingGaps(8.dp)) {
+                BusyBar(current.phase == HealthConnectSyncPhase.SYNCING)
+                Reveal(!needsPermission) {
+                    Button(
+                        onClick = viewModel::sync,
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled =
+                            current.settings.enabled &&
+                                current.settings.categories.isNotEmpty() &&
+                                available &&
+                                current.requiredPermissions.isNotEmpty() &&
+                                current.grantedPermissions.containsAll(
+                                    current.requiredPermissions
+                                ) &&
+                                current.phase != HealthConnectSyncPhase.SYNCING &&
+                                "sync" !in pending,
+                    ) {
+                        Text(stringResource(R.string.health_connect_sync))
+                    }
+                }
+                Reveal(current.phase == HealthConnectSyncPhase.COMPLETED) {
+                    FootnoteText(
+                        stringResource(
+                            R.string.health_connect_result,
+                            current.inserted,
+                            current.updated,
+                            current.skipped,
+                        )
                     )
-                )
-            }
-            if (current.rejected > 0) {
-                Text(stringResource(R.string.health_connect_rejected, current.rejected))
-            }
-            current.lastSyncAtMillis?.let {
-                Text(
-                    stringResource(
-                        R.string.health_connect_last_sync,
-                        formatDateTime(it, currentLocale()),
+                }
+                RevealValue(current.lastSyncAtMillis) {
+                    FootnoteText(
+                        stringResource(
+                            R.string.health_connect_last_sync,
+                            formatDateTime(it, currentLocale()),
+                        )
                     )
-                )
+                }
+                RevealValue(current.rejected.takeIf { it > 0 }) {
+                    StatusBanner(
+                        stringResource(R.string.health_connect_rejected, it),
+                        tone = BannerTone.Warning,
+                    )
+                }
+                RevealValue(current.reason) {
+                    StatusBanner(
+                        stringResource(R.string.health_connect_failed, it),
+                        tone = BannerTone.Error,
+                    )
+                }
             }
-            current.reason?.let { Text(stringResource(R.string.health_connect_failed, it)) }
-            FootnoteText(stringResource(R.string.health_connect_storage))
-            FootnoteText(stringResource(R.string.health_connect_note))
+            Column(verticalArrangement = GrowingGaps(8.dp)) {
+                SectionTitle(stringResource(R.string.health_connect_privacy))
+                FootnoteText(stringResource(R.string.health_connect_intro))
+                FootnoteText(stringResource(R.string.health_connect_storage))
+                FootnoteText(stringResource(R.string.health_connect_note))
+            }
         }
     }
 }
 
-@Composable
-private fun availabilityText(availability: HealthConnectAvailability): String =
-    stringResource(
-        when (availability) {
-            HealthConnectAvailability.AVAILABLE -> R.string.health_connect_available
+private val HealthConnectAvailability.warning: Int?
+    get() =
+        when (this) {
+            HealthConnectAvailability.AVAILABLE -> null
             HealthConnectAvailability.NOT_INSTALLED -> R.string.health_connect_not_installed
             HealthConnectAvailability.UPDATE_REQUIRED -> R.string.health_connect_update_required
             HealthConnectAvailability.UNAVAILABLE -> R.string.health_connect_unavailable
         }
-    )
 
 private val HealthConnectCategory.title: Int
     get() =

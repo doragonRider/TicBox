@@ -1,12 +1,13 @@
 package dev.ticbox.companion.ui.device
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ticbox.companion.api.ConnectionPhase
 import dev.ticbox.companion.api.DeviceCommandResult
@@ -14,7 +15,6 @@ import dev.ticbox.companion.api.DeviceCommandStatus
 import dev.ticbox.companion.api.DeviceSettingsIssueKind
 import dev.ticbox.companion.api.DeviceSettingsState
 import dev.ticbox.companion.api.WatchSettingsScreen
-import dev.ticbox.companion.ui.AppLanguage
 import dev.ticbox.companion.ui.CompanionDependencies
 import dev.ticbox.companion.ui.R
 import dev.ticbox.companion.ui.common.SessionViewModel
@@ -70,8 +70,8 @@ class WatchPreferencesViewModel(dependencies: CompanionDependencies) :
     fun setTimeFormat(is24Hour: Boolean?) =
         command(TIME) { it.services.deviceSettings.set24HourFormat(is24Hour).message() }
 
-    fun setLanguage(tags: String?) =
-        command(LANGUAGE) { it.services.deviceSettings.setLanguageTags(tags).message() }
+    fun usePhoneLanguage() =
+        command(LANGUAGE) { it.services.deviceSettings.setLanguageTags(null).message() }
 
     fun open(screen: WatchSettingsScreen) =
         command(screen) { it.services.deviceSettings.openSettings(screen).message(opened = true) }
@@ -107,6 +107,7 @@ fun WatchPreferencesScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
     PageScaffold(
         stringResource(R.string.preferences_title),
         onBack = onBack,
+        compactTopBar = LocalWindowInfo.current.containerDpSize.width < 380.dp,
         actions = {
             ActionIcon(
                 AppIcons.Refresh,
@@ -162,16 +163,12 @@ fun WatchPreferencesScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
                     }
             }
             ListGroup(title = stringResource(R.string.preferences_language)) {
-                Column(Modifier.selectableGroup()) {
-                    AppLanguage.entries.forEach { option ->
-                        RadioRow(
-                            stringResource(option.watchLabel),
-                            selected = preferences.languageTags == option.watchTag,
-                            onClick = { viewModel.setLanguage(option.watchTag) },
-                            enabled = ready && WatchPreferencesViewModel.LANGUAGE !in pending,
-                        )
-                    }
-                }
+                RadioRow(
+                    stringResource(R.string.preferences_follow_phone),
+                    selected = preferences.languageTags == null,
+                    onClick = viewModel::usePhoneLanguage,
+                    enabled = ready && WatchPreferencesViewModel.LANGUAGE !in pending,
+                )
                 NavigationRow(
                     stringResource(R.string.preferences_language_on_watch),
                     onClick = { viewModel.open(WatchSettingsScreen.LANGUAGE) },
@@ -214,7 +211,6 @@ fun WatchPreferencesScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
                         WatchSettingsScreen.SOUND to R.string.preferences_screen_sound,
                         WatchSettingsScreen.WIFI to R.string.preferences_screen_wifi,
                         WatchSettingsScreen.BLUETOOTH to R.string.preferences_screen_bluetooth,
-                        WatchSettingsScreen.LANGUAGE to R.string.preferences_screen_language,
                         WatchSettingsScreen.DATE_TIME to R.string.preferences_screen_date_time,
                         WatchSettingsScreen.BATTERY to R.string.preferences_screen_battery,
                         WatchSettingsScreen.APPS to R.string.preferences_screen_apps,

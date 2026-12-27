@@ -2,7 +2,6 @@
     <string name="health_connect_title">Health Connect</string>
     <string name="health_connect_settings_summary">Gesundheitsdaten mit anderen Apps auf diesem Telefon teilen</string>
     <string name="health_connect_intro">Schreibt ausgewählte Gesundheitsdaten der Uhr in Health Connect auf diesem Telefon. Dafür wird kein Cloud-Konto benötigt und TicBox lädt nichts hoch.</string>
-    <string name="health_connect_available">Health Connect ist verfügbar.</string>
     <string name="health_connect_not_installed">Health Connect ist auf diesem Gerät nicht verfügbar. Suche nach Systemupdates.</string>
     <string name="health_connect_update_required">Health Connect muss vor der Verwendung aktualisiert werden.</string>
     <string name="health_connect_unavailable">Health Connect ist derzeit nicht verfügbar.</string>

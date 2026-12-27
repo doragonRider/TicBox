@@ -32,7 +32,6 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -526,26 +525,19 @@ class ToolboxPagesTest {
     }
 
     @Test
-    fun watchLanguageCanBeChangedIndependentlyOfTheApp() {
+    fun watchLanguageOffersOnlyPhoneDefaultAndWatchSettings() {
         val nav = show()
         nav.open(WatchPreferencesRoute)
-        text("Deutsch").performScrollTo().assertIsEnabled().performClick()
-        compose.waitUntil(5_000) {
-            compose
-                .onAllNodes(hasText("Deutsch") and isSelected())
-                .fetchSemanticsNodes()
-                .isNotEmpty()
-        }
+        val defaults = compose.onAllNodes(hasText("Same as phone"))
+        defaults.assertCountEquals(2)
+        defaults[1].performScrollTo().assertIsSelected().assertIsEnabled()
+        text("Deutsch").assertDoesNotExist()
+        text("English (US)").assertDoesNotExist()
+        text("Select language on watch").performScrollTo().assertIsEnabled().performClick()
+        waitFor("Opened on your watch")
         nav.open(LanguageRoute)
         text("System default").assertIsSelected()
-    }
-
-    @Test
-    fun theWatchCanPickFromAllItsLanguagesItself() {
-        val nav = show()
-        nav.open(WatchPreferencesRoute)
-        text("More languages on watch").performScrollTo().assertIsEnabled().performClick()
-        waitFor("Opened on your watch")
+        text("Deutsch").assertExists()
     }
 
     @Test

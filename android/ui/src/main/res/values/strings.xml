@@ -232,7 +232,7 @@
     <string name="preferences_24_hour">24-hour</string>
     <string name="preferences_12_hour">12-hour</string>
     <string name="preferences_language">Watch language</string>
-    <string name="preferences_language_on_watch">More languages on watch</string>
+    <string name="preferences_language_on_watch">Select language on watch</string>
     <string name="preferences_apply_note">Changes apply the next time your watch connects, if it isn\'t connected now.</string>
     <string name="preferences_open_on_watch">Open on watch</string>
     <string name="preferences_screen_display">Display</string>
@@ -759,7 +759,6 @@
     <string name="preferences_manage">Manage</string>
     <string name="preferences_screen_main">Settings home</string>
     <string name="preferences_screen_bluetooth">Bluetooth</string>
-    <string name="preferences_screen_language">Language</string>
     <string name="preferences_screen_date_time">Date and time</string>
     <string name="preferences_screen_battery">Battery</string>
     <string name="preferences_heart_health">Heart health</string>

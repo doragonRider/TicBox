@@ -22,13 +22,25 @@ class StringResourcesTest {
                 (locales.item(it) as Element).getAttribute("android:name")
             }
         assertEquals(languages.map { it.languageTag }, tags)
-        assertEquals(null, AppLanguage.SYSTEM.watchTag)
         languages.forEach {
             assertEquals(it, AppLanguage.fromTag(it.languageTag))
-            assertEquals(it, AppLanguage.fromTag(it.watchTag))
-            val regional = Locale.forLanguageTag(requireNotNull(it.watchTag))
-            assertEquals(regional, contentLocale(regional))
         }
+        listOf(
+                "en-US",
+                "de-DE",
+                "ja-JP",
+                "fr-FR",
+                "es-ES",
+                "pt-BR",
+                "it-IT",
+                "ko-KR",
+                "zh-CN",
+                "zh-TW",
+            )
+            .forEach { tag ->
+                val regional = Locale.forLanguageTag(tag)
+                assertEquals(regional, contentLocale(regional))
+            }
         assertEquals(AppLanguage.GERMAN, AppLanguage.fromTag("de-AT"))
         assertEquals(AppLanguage.TRADITIONAL_CHINESE, AppLanguage.fromTag("zh-HK"))
         assertEquals(AppLanguage.SIMPLIFIED_CHINESE, AppLanguage.fromTag("zh-Hans-TW"))
