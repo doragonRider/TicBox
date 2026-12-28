@@ -21,6 +21,7 @@ import dev.ticbox.companion.platform.notification.NotificationAccess
 import dev.ticbox.companion.platform.sos.AndroidSosAuthorizationLaunch
 import dev.ticbox.companion.platform.sos.SosAuthorizationAction
 import dev.ticbox.companion.ui.CompanionApp
+import dev.ticbox.companion.ui.PhoneGoogleIdentity
 import dev.ticbox.companion.ui.R
 import dev.ticbox.companion.ui.SosAccess
 import dev.ticbox.companion.ui.SystemActions
@@ -32,6 +33,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class CompanionActivity : ComponentActivity(), SystemActions {
+    override val googleIdentity: PhoneGoogleIdentity by lazy { AndroidGoogleIdentity(this) }
+
     private val app
         get() = application as CompanionApplication
 

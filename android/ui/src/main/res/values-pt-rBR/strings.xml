@@ -136,7 +136,7 @@
     <string name="setup_start">Comece a configuração</string>
     <string name="setup_check_status">Verificar status do relógio</string>
     <string name="setup_status_checked">Status do relógio atualizado</string>
-    <string name="setup_account_skipped">A transferência de conta do Google é ignorada. Você pode adicionar uma conta no relógio mais tarde.</string>
+    <string name="setup_account_skipped">A configuração pula a transferência da conta do Google. Se você pedir para adicionar uma conta depois, o Google poderá recusar.</string>
     <string name="setup_cancel">Cancelar a configuração</string>
     <string name="setup_progress">Progresso</string>
     <string name="setup_failed_title">A configuração não foi concluída</string>
@@ -564,7 +564,7 @@
     <string name="home_calling_summary">Responder e gerenciar chamadas de celular no relógio</string>
     <string name="settings_cloud_group">Contas e nuvem</string>
     <string name="settings_account_summary">Faça login e sincronize os dados de saúde na nuvem</string>
-    <string name="settings_google_summary">Mova sua conta do Google para o relógio</string>
+    <string name="settings_google_summary">Confirme sua identidade neste celular ou gerencie os serviços do relógio</string>
     <string name="metric_calories">Calorias</string>
     <string name="metric_distance">Distância</string>
     <string name="metric_exercise">Tempo de exercício</string>

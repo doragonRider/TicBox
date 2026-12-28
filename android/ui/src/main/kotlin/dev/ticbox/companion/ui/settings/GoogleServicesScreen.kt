@@ -3,6 +3,7 @@ package dev.ticbox.companion.ui.settings
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,6 +43,8 @@ data class GoogleUiState(
     val privacy: CloudPrivacySettings,
     val google: GoogleServicesState,
     val linkReady: Boolean,
+    val isDemo: Boolean,
+    val connectionId: Long,
 )
 
 class GoogleServicesViewModel(dependencies: CompanionDependencies) :
@@ -53,6 +56,8 @@ class GoogleServicesViewModel(dependencies: CompanionDependencies) :
                     it.services.privacy.state.value,
                     it.services.google.state.value,
                     it.client.state.value.connection.phase == ConnectionPhase.LINK_READY,
+                    it.isDemo,
+                    it.client.state.value.connection.sessionId,
                 )
             },
             updates = { session ->
@@ -65,6 +70,8 @@ class GoogleServicesViewModel(dependencies: CompanionDependencies) :
                         privacy,
                         google,
                         watch.connection.phase == ConnectionPhase.LINK_READY,
+                        session.isDemo,
+                        watch.connection.sessionId,
                     )
                 }
             },
@@ -157,13 +164,8 @@ fun GoogleServicesScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
         val transferAllowed = current.privacy.allows(CloudCapability.GOOGLE_ACCOUNT_TRANSFER)
         val syncAllowed = current.privacy.allows(CloudCapability.GOOGLE_CLOUD_SYNC)
         PageColumn(padding) {
-            Reveal(!transferAllowed || !syncAllowed) {
-                StatusBanner(
-                    stringResource(R.string.google_disabled),
-                    tone = BannerTone.Warning,
-                    actionLabel = stringResource(R.string.account_open_privacy),
-                    onAction = { navigate(PrivacyRoute) },
-                )
+            key(current.isDemo, current.connectionId, current.linkReady) {
+                GoogleIdentityPanel(current.isDemo)
             }
             AccountTransfer(
                 current,
@@ -173,6 +175,9 @@ fun GoogleServicesScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
                         GoogleServicesViewModel.TRANSFER !in pending,
                 onStart = viewModel::transferAccount,
                 onAbort = viewModel::abortTransfer,
+                privacy = {
+                    PrivacyNotice(!transferAllowed, R.string.privacy_google_account, navigate)
+                },
             )
             CloudSync(
                 enabled =
@@ -180,8 +185,8 @@ fun GoogleServicesScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
                         current.linkReady &&
                         GoogleServicesViewModel.CLOUD_SYNC !in pending,
                 onSet = viewModel::setCloudSync,
+                privacy = { PrivacyNotice(!syncAllowed, R.string.privacy_google_sync, navigate) },
             )
-            FootnoteText(stringResource(R.string.google_note))
         }
     }
 }
@@ -192,6 +197,7 @@ private fun AccountTransfer(
     enabled: Boolean,
     onStart: () -> Unit,
     onAbort: () -> Unit,
+    privacy: @Composable () -> Unit,
 ) {
     val phase = state.google.accountTransfer
     ListGroup(title = stringResource(R.string.google_account)) {
@@ -214,7 +220,9 @@ private fun AccountTransfer(
                 )
             }
         }
+        privacy()
     }
+    FootnoteText(stringResource(R.string.identity_watch_note))
     BusyBar(phase.inProgress)
     RevealValue(phase.status) { status ->
         val result = state.google.lastAccountResult
@@ -240,7 +248,7 @@ private fun transferResult(result: GoogleServiceResult): String =
 
 /** Write-only: the watch reports no current value, so there is nothing to show as on or off. */
 @Composable
-private fun CloudSync(enabled: Boolean, onSet: (Boolean) -> Unit) {
+private fun CloudSync(enabled: Boolean, onSet: (Boolean) -> Unit, privacy: @Composable () -> Unit) {
     ListGroup(title = stringResource(R.string.google_cloud_sync)) {
         NavigationRow(
             stringResource(R.string.google_cloud_sync_on),
@@ -253,6 +261,19 @@ private fun CloudSync(enabled: Boolean, onSet: (Boolean) -> Unit) {
             onClick = { onSet(false) },
             enabled = enabled,
             trailingIcon = null,
+        )
+        privacy()
+    }
+}
+
+@Composable
+private fun PrivacyNotice(disabled: Boolean, feature: Int, navigate: (Any) -> Unit) {
+    Reveal(disabled) {
+        NavigationRow(
+            stringResource(R.string.account_open_privacy),
+            summary = stringResource(R.string.identity_privacy_off, stringResource(feature)),
+            icon = AppIcons.Privacy,
+            onClick = { navigate(PrivacyRoute) },
         )
     }
 }

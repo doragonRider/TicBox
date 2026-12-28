@@ -1,0 +1,31 @@
+<resources>
+    <string name="identity_title">Cuenta de Google en este teléfono</string>
+    <string name="identity_verify">Verificar con Google</string>
+    <string name="identity_consent">Conéctate a Google para verificar tu identidad en este teléfono. No se añadirá ni se transferirá ninguna cuenta al reloj.</string>
+    <string name="identity_demo">Prueba con una cuenta de ejemplo. El modo de demostración no se conecta a Google ni guarda datos.</string>
+    <string name="identity_remember">Recordar esta cuenta</string>
+    <string name="identity_remember_detail">Cifrar y guardar en este teléfono la dirección de correo, el ID de la cuenta y la fecha de verificación. Es posible que tengas que volver a iniciar sesión.</string>
+    <string name="identity_saved">Guardada en este teléfono · %1$s</string>
+    <string name="identity_verified">Verificada en este teléfono</string>
+    <string name="identity_verified_saved">Verificada y guardada en este teléfono</string>
+    <string name="identity_sample">Cuenta de ejemplo</string>
+    <string name="identity_forget">Olvidar en este teléfono</string>
+    <string name="identity_forget_detail">Se borrarán los datos guardados en TicBox. Tu sesión seguirá abierta en tus dispositivos.</string>
+    <string name="identity_none">No hay ninguna cuenta de Google disponible. Revisa las cuentas del teléfono y los Servicios de Google Play.</string>
+    <string name="identity_provider_error">No se pudo abrir la pantalla de inicio de sesión de Google. Revisa los Servicios de Google Play y vuelve a intentarlo.</string>
+    <string name="identity_network_error">No se pudo conectar con Google para verificar tu cuenta. Comprueba la conexión y vuelve a intentarlo.</string>
+    <string name="identity_invalid">No se pudo verificar la cuenta de Google. Comprueba la fecha y la hora de este teléfono y vuelve a intentarlo.</string>
+    <string name="identity_storage_error">No se pudo acceder a los datos guardados de la cuenta. Prueba la opción «Olvidar en este teléfono».</string>
+    <string name="identity_save_error">Se verificó la cuenta en este teléfono, pero no se pudieron guardar sus datos.</string>
+    <string name="identity_privacy_off">La opción «%1$s» está desactivada en Privacidad.</string>
+    <string name="identity_watch_note">Aunque verifiques tu identidad en este teléfono, Google podría rechazar la transferencia de la cuenta.</string>
+    <string name="pair_new_watch">Vincular un reloj nuevo</string>
+    <string name="pair_transfer_watch">Transferir un reloj existente</string>
+    <string name="pair_check_accounts">Antes de iniciar la transferencia, revisa las cuentas en los ajustes del reloj. Mantén el reloj vinculado a tu teléfono anterior.</string>
+    <string name="pair_no_account">No hay cuenta de Google en el reloj</string>
+    <string name="pair_keep_account">Conservar tu cuenta de Google</string>
+    <string name="pair_keep_preview">Puedes verificar tu cuenta en este teléfono. TicBox aún no puede transferir un reloj con una cuenta de Google. Mantén el reloj vinculado a tu teléfono anterior.</string>
+    <string name="pair_sign_out">Cerrar sesión en tu cuenta de Google</string>
+    <string name="pair_sign_out_help">Quita una cuenta en los ajustes del reloj solo si aceptas perder el acceso a Google Play en el reloj. Es posible que TicBox no pueda volver a añadirla. Cuando no queden cuentas, vuelve aquí y elige «No hay cuenta de Google en el reloj».</string>
+    <string name="pair_transfer_prepare">Primero abre en el reloj la opción de transferirlo a un teléfono nuevo. Mantén el reloj vinculado al teléfono anterior hasta que termine la transferencia.</string>
+</resources>

@@ -136,7 +136,7 @@
     <string name="setup_start">設定を開始</string>
     <string name="setup_check_status">ウォッチの状態を確認する</string>
     <string name="setup_status_checked">ウォッチの状態を更新しました</string>
-    <string name="setup_account_skipped">Googleアカウントの転送はスキップされました。後でウォッチにアカウントを追加できます。</string>
+    <string name="setup_account_skipped">セットアップでは Google アカウントの転送をスキップします。後でアカウントを追加しようとしても、Google が許可しない場合があります。</string>
     <string name="setup_cancel">設定をキャンセル</string>
     <string name="setup_progress">進捗</string>
     <string name="setup_failed_title">設定が完了しなかった</string>
@@ -529,7 +529,7 @@
     <string name="home_calling_summary">ウォッチから電話の応答と管理を行う</string>
     <string name="settings_cloud_group">アカウントとクラウド</string>
     <string name="settings_account_summary">ログインして、クラウドの健康データを同期する</string>
-    <string name="settings_google_summary">Googleアカウントをウォッチに移行する</string>
+    <string name="settings_google_summary">このスマートフォンで本人確認を行うか、ウォッチのサービスを管理する</string>
     <string name="metric_calories">カロリー</string>
     <string name="metric_distance">距離</string>
     <string name="metric_exercise">運動時間</string>

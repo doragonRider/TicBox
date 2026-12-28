@@ -136,7 +136,7 @@
     <string name="setup_start">Start setup</string>
     <string name="setup_check_status">Check watch status</string>
     <string name="setup_status_checked">Watch status updated</string>
-    <string name="setup_account_skipped">Google account transfer is skipped. You can add an account on the watch later.</string>
+    <string name="setup_account_skipped">Setup skips Google account transfer. Google may decline requests to add an account later.</string>
     <string name="setup_cancel">Cancel setup</string>
     <string name="setup_progress">Progress</string>
     <string name="setup_failed_title">Setup didn\'t finish</string>
@@ -546,7 +546,7 @@
     <string name="home_calling_summary">Answer and manage phone calls from the watch</string>
     <string name="settings_cloud_group">Accounts and cloud</string>
     <string name="settings_account_summary">Sign in and sync cloud health data</string>
-    <string name="settings_google_summary">Move your Google account to the watch</string>
+    <string name="settings_google_summary">Verify your identity on this phone or manage watch services</string>
     <string name="metric_calories">Calories</string>
     <string name="metric_distance">Distance</string>
     <string name="metric_exercise">Exercise time</string>

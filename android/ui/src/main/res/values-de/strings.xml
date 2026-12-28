@@ -136,7 +136,7 @@
     <string name="setup_start">Einrichtung starten</string>
     <string name="setup_check_status">Uhrenstatus prüfen</string>
     <string name="setup_status_checked">Uhrenstatus aktualisiert</string>
-    <string name="setup_account_skipped">Die Übertragung des Google-Kontos wird übersprungen. Du kannst später ein Konto auf der Uhr hinzufügen.</string>
+    <string name="setup_account_skipped">Bei der Einrichtung wird die Übertragung des Google-Kontos übersprungen. Wenn du später ein Konto hinzufügen möchtest, kann Google deine Anfrage ablehnen.</string>
     <string name="setup_cancel">Einrichtung abbrechen</string>
     <string name="setup_progress">Fortschritt</string>
     <string name="setup_failed_title">Einrichtung nicht abgeschlossen</string>
@@ -546,7 +546,7 @@
     <string name="home_calling_summary">Anrufe des Telefons über die Uhr annehmen und verwalten</string>
     <string name="settings_cloud_group">Konten und Cloud</string>
     <string name="settings_account_summary">Anmelden und Gesundheitsdaten aus der Cloud synchronisieren</string>
-    <string name="settings_google_summary">Dein Google-Konto auf die Uhr übertragen</string>
+    <string name="settings_google_summary">Identität auf diesem Telefon bestätigen oder Dienste der Uhr verwalten</string>
     <string name="metric_calories">Kalorien</string>
     <string name="metric_distance">Distanz</string>
     <string name="metric_exercise">Trainingszeit</string>

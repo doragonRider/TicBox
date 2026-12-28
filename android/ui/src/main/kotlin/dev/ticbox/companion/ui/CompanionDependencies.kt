@@ -54,6 +54,9 @@ enum class SosAccess {
 
 /** Activity-bound system screens. */
 interface SystemActions {
+    val googleIdentity: PhoneGoogleIdentity?
+        get() = null
+
     fun openNotificationAccess()
 
     fun openAppNotificationSettings()

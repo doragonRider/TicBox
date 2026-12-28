@@ -1,0 +1,31 @@
+<resources>
+    <string name="identity_title">Compte Google sur ce téléphone</string>
+    <string name="identity_verify">Vérifier avec Google</string>
+    <string name="identity_consent">Connectez-vous à Google pour confirmer votre identité sur ce téléphone. Aucun compte ne sera ajouté ni transféré à votre montre.</string>
+    <string name="identity_demo">Essayez avec un compte de démonstration. Le mode démo ne contacte pas Google et n’enregistre rien.</string>
+    <string name="identity_remember">Mémoriser ce compte</string>
+    <string name="identity_remember_detail">Chiffrer et enregistrer l’adresse e-mail, l’identifiant du compte et la date de vérification sur ce téléphone. Vous devrez peut-être vous reconnecter.</string>
+    <string name="identity_saved">Enregistré sur ce téléphone · %1$s</string>
+    <string name="identity_verified">Vérifié sur ce téléphone</string>
+    <string name="identity_verified_saved">Vérifié et enregistré sur ce téléphone</string>
+    <string name="identity_sample">Compte de démonstration</string>
+    <string name="identity_forget">Oublier sur ce téléphone</string>
+    <string name="identity_forget_detail">Les informations enregistrées dans TicBox seront supprimées. Vos sessions resteront ouvertes sur vos appareils.</string>
+    <string name="identity_none">Aucun compte Google disponible. Vérifiez les comptes de votre téléphone et les services Google Play.</string>
+    <string name="identity_provider_error">Impossible d’ouvrir la page de connexion à Google. Vérifiez les services Google Play et réessayez.</string>
+    <string name="identity_network_error">Impossible de joindre Google pour vérifier votre compte. Vérifiez votre connexion et réessayez.</string>
+    <string name="identity_invalid">Impossible de vérifier le compte Google. Vérifiez la date et l’heure de ce téléphone et réessayez.</string>
+    <string name="identity_storage_error">Impossible d’accéder aux informations du compte enregistrées. Essayez l’option « Oublier sur ce téléphone ».</string>
+    <string name="identity_save_error">Compte vérifié sur ce téléphone, mais impossible d’enregistrer les informations du compte.</string>
+    <string name="identity_privacy_off">L’option « %1$s » est désactivée dans Confidentialité.</string>
+    <string name="identity_watch_note">Même après la vérification de votre identité sur ce téléphone, Google peut refuser le transfert du compte.</string>
+    <string name="pair_new_watch">Appairer une nouvelle montre</string>
+    <string name="pair_transfer_watch">Transférer une montre existante</string>
+    <string name="pair_check_accounts">Avant le transfert, vérifiez les comptes dans les paramètres de la montre. Gardez la montre appairée à votre ancien téléphone.</string>
+    <string name="pair_no_account">Aucun compte Google sur la montre</string>
+    <string name="pair_keep_account">Conserver votre compte Google</string>
+    <string name="pair_keep_preview">Vous pouvez vérifier votre compte sur ce téléphone. TicBox ne peut pas encore transférer une montre avec un compte Google. Gardez la montre appairée à votre ancien téléphone.</string>
+    <string name="pair_sign_out">Se déconnecter de votre compte Google</string>
+    <string name="pair_sign_out_help">Ne retirez un compte dans les paramètres de la montre que si vous acceptez de perdre l’accès à Google Play sur la montre. TicBox ne pourra peut-être pas le rétablir. Une fois tous les comptes retirés, revenez ici et choisissez « Aucun compte Google sur la montre ».</string>
+    <string name="pair_transfer_prepare">Sur la montre, ouvrez d’abord l’option de transfert vers un nouveau téléphone. Gardez la montre appairée à votre ancien téléphone jusqu’à la fin du transfert.</string>
+</resources>

@@ -1,5 +1,9 @@
 # Pinned stable releases; upgrade them in their own commits.
 [versions]
+fragment = "1.9.2"
+credentials = "1.6.0"
+googleid = "1.2.1"
+tink = "1.24.0"
 agp = "9.5.1"
 kotlin = "2.4.21"
 coroutines = "1.11.0"
@@ -21,6 +25,11 @@ robolectric = "4.17"
 junit4 = "4.13.2"
 
 [libraries]
+fragment = { module = "androidx.fragment:fragment", version.ref = "fragment" }
+credentials-core = { module = "androidx.credentials:credentials", version.ref = "credentials" }
+credentials-play = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentials" }
+googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleid" }
+tink = { module = "com.google.crypto.tink:tink-android", version.ref = "tink" }
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }

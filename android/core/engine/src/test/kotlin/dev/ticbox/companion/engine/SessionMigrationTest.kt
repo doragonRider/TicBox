@@ -81,6 +81,23 @@ class SessionMigrationTest {
         f.engine.close()
     }
 
+    @Test fun `multiple watch accounts stop migration without disclosing any identities`() = runTest {
+        val f = Fixture(this)
+        val transfer = f.enterTransfer()
+        val accounts = listOf("reader@example.org", "next@example.org").mapIndexed { index, name ->
+            GmsStructs.decode("AccountIdentity", GmsStructs.encode("AccountIdentity",
+                mapOf("accountId" to "watch-id-$index", "accountName" to name)))
+        }
+        transfer.receive(MigrationProtocol.encode(MigrationControlMessage(5, MigrationAccountMessage(2, accounts))))
+        runCurrent()
+        assertEquals(ConnectionPhase.FAILED, f.engine.state.value.phase)
+        assertEquals(listOf(MigrationProtocol.GET_ACCOUNTS), transfer.operations())
+        assertTrue(f.ready.isEmpty())
+        assertFalse(f.notes.toString().contains("example.org"))
+        assertFalse(f.notes.toString().contains("watch-id-"))
+        f.engine.close()
+    }
+
     @Test fun `unreadable inventory cannot be mistaken for an empty watch account list`() = runTest {
         val f = Fixture(this)
         val transfer = f.enterTransfer()

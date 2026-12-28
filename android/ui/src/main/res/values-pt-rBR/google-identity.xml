@@ -1,0 +1,31 @@
+<resources>
+    <string name="identity_title">Conta do Google neste celular</string>
+    <string name="identity_verify">Verificar com o Google</string>
+    <string name="identity_consent">Conecte-se ao Google para confirmar sua identidade neste celular. Nenhuma conta será adicionada ou transferida para o relógio.</string>
+    <string name="identity_demo">Experimente com uma conta de exemplo. O modo de demonstração não se conecta ao Google nem salva dados.</string>
+    <string name="identity_remember">Lembrar desta conta</string>
+    <string name="identity_remember_detail">Criptografar e salvar neste celular o endereço de e-mail, o ID da conta e a data da verificação. Talvez seja preciso fazer login de novo.</string>
+    <string name="identity_saved">Salva neste celular · %1$s</string>
+    <string name="identity_verified">Verificada neste celular</string>
+    <string name="identity_verified_saved">Verificada e salva neste celular</string>
+    <string name="identity_sample">Conta de exemplo</string>
+    <string name="identity_forget">Esquecer neste celular</string>
+    <string name="identity_forget_detail">Os dados salvos no TicBox serão excluídos. Você continuará conectado nos seus dispositivos.</string>
+    <string name="identity_none">Nenhuma conta do Google disponível. Confira as contas do celular e o Google Play Services.</string>
+    <string name="identity_provider_error">Não foi possível abrir a tela de login do Google. Confira o Google Play Services e tente de novo.</string>
+    <string name="identity_network_error">Não foi possível estabelecer conexão com o Google para verificar sua conta. Confira sua conexão e tente de novo.</string>
+    <string name="identity_invalid">Não foi possível verificar a conta do Google. Confira a data e a hora deste celular e tente de novo.</string>
+    <string name="identity_storage_error">Não foi possível acessar os dados salvos da conta. Tente usar a opção “Esquecer neste celular”.</string>
+    <string name="identity_save_error">A conta foi verificada neste celular, mas não foi possível salvar os dados.</string>
+    <string name="identity_privacy_off">A opção “%1$s” está desativada em Privacidade.</string>
+    <string name="identity_watch_note">Mesmo que você confirme sua identidade neste celular, o Google pode recusar a transferência da conta.</string>
+    <string name="pair_new_watch">Parear um novo relógio</string>
+    <string name="pair_transfer_watch">Transferir um relógio existente</string>
+    <string name="pair_check_accounts">Antes de iniciar a transferência, confira as contas nas configurações do relógio. Mantenha o relógio pareado com o celular antigo.</string>
+    <string name="pair_no_account">Nenhuma conta do Google no relógio</string>
+    <string name="pair_keep_account">Manter sua conta do Google</string>
+    <string name="pair_keep_preview">Você pode verificar sua conta neste celular. O TicBox ainda não consegue transferir um relógio com uma conta do Google. Mantenha o relógio pareado com o celular antigo.</string>
+    <string name="pair_sign_out">Sair da sua conta do Google</string>
+    <string name="pair_sign_out_help">Só remova uma conta nas configurações do relógio se aceitar perder o acesso ao Google Play no relógio. Talvez o TicBox não consiga adicionar a conta de novo. Depois de remover todas as contas, volte aqui e escolha “Nenhuma conta do Google no relógio”.</string>
+    <string name="pair_transfer_prepare">Primeiro, abra no relógio a opção de transferência para um novo celular. Mantenha o relógio pareado com o celular antigo até o fim da transferência.</string>
+</resources>

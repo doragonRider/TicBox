@@ -1,0 +1,84 @@
+package dev.ticbox.companion
+
+import android.app.Activity
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.NoCredentialException
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import dev.ticbox.companion.ui.PhoneAccount
+import dev.ticbox.companion.ui.PhoneGoogleIdentity
+import dev.ticbox.companion.ui.PhoneVerification
+import dev.ticbox.companion.ui.PhoneVerification.Failure
+import java.io.IOException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+
+private fun GoogleIdentity.display() = PhoneAccount(email, verifiedAtMillis)
+
+internal class AndroidGoogleIdentity(
+    activity: Activity,
+    private val store: GoogleIdentityStore = GoogleIdentityStore(activity.noBackupFilesDir),
+    private val verifier: GoogleIdentityVerifier = GoogleIdentityVerifier(),
+    private val requestToken: suspend (String) -> String = { nonce ->
+        val option =
+            GetGoogleIdOption.Builder()
+                .setServerClientId(WEB_CLIENT)
+                .setFilterByAuthorizedAccounts(false)
+                .setAutoSelectEnabled(false)
+                .setNonce(nonce)
+                .build()
+        val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
+        val credential =
+            CredentialManager.create(activity).getCredential(activity, request).credential
+        require(
+            credential is CustomCredential &&
+                credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+        )
+        GoogleIdTokenCredential.createFrom(credential.data).idToken
+    },
+) : PhoneGoogleIdentity {
+    override suspend fun saved() = withContext(Dispatchers.IO) { store.load()?.display() }
+
+    override suspend fun forget() = withContext(Dispatchers.IO) { store.forget() }
+
+    override suspend fun verify(rememberAccount: Boolean): PhoneVerification {
+        val nonce = newGoogleNonce()
+        val token =
+            try {
+                withTimeoutOrNull(120_000) { requestToken(nonce) } ?: return Failure.Cancelled
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: GetCredentialCancellationException) {
+                return Failure.Cancelled
+            } catch (_: NoCredentialException) {
+                return Failure.NoAccount
+            } catch (_: Exception) {
+                return Failure.Provider
+            }
+        return withContext(Dispatchers.IO) {
+            val identity =
+                try {
+                    verifier.verify(token, nonce)
+                } catch (_: IOException) {
+                    return@withContext Failure.Network
+                } catch (_: Exception) {
+                    return@withContext Failure.Invalid
+                }
+            ensureActive()
+            if (rememberAccount) {
+                try {
+                    store.save(identity)
+                } catch (_: Exception) {
+                    return@withContext Failure.Save
+                }
+            }
+            PhoneVerification.Verified(identity.display(), rememberAccount)
+        }
+    }
+}

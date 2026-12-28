@@ -136,7 +136,7 @@
     <string name="setup_start">Commencer la configuration</string>
     <string name="setup_check_status">Vérifiez l’état de la montre</string>
     <string name="setup_status_checked">État de la montre actualisé</string>
-    <string name="setup_account_skipped">Le transfert d’un compte Google est ignoré. Vous pouvez ajouter un compte sur la montre plus tard.</string>
+    <string name="setup_account_skipped">La configuration ignore le transfert du compte Google. Si vous demandez à ajouter un compte plus tard, Google peut refuser.</string>
     <string name="setup_cancel">Annuler la configuration</string>
     <string name="setup_progress">Progrès</string>
     <string name="setup_failed_title">La configuration n’a pas été terminée</string>
@@ -564,7 +564,7 @@
     <string name="home_calling_summary">Répondre et gérer les appels téléphoniques depuis la montre</string>
     <string name="settings_cloud_group">Comptes et cloud</string>
     <string name="settings_account_summary">Se connecter et synchroniser les données de santé en ligne</string>
-    <string name="settings_google_summary">Transférez votre compte Google sur la montre</string>
+    <string name="settings_google_summary">Confirmez votre identité sur ce téléphone ou gérez les services de la montre</string>
     <string name="metric_calories">Calories</string>
     <string name="metric_distance">Distance</string>
     <string name="metric_exercise">Durée d’exercice</string>

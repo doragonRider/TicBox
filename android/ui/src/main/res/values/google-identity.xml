@@ -1,0 +1,31 @@
+<resources>
+    <string name="identity_title">Google account on this phone</string>
+    <string name="identity_verify">Verify with Google</string>
+    <string name="identity_consent">Connect to Google to check your identity on this phone. This won’t add or move an account to your watch.</string>
+    <string name="identity_demo">Try with a sample account. Demo mode won’t contact Google or save anything.</string>
+    <string name="identity_remember">Remember this account</string>
+    <string name="identity_remember_detail">Encrypt and save the email, account ID and verification date on this phone. You may need to sign in again.</string>
+    <string name="identity_saved">Saved on this phone · %1$s</string>
+    <string name="identity_verified">Verified on this phone</string>
+    <string name="identity_verified_saved">Verified and saved on this phone</string>
+    <string name="identity_sample">Sample account</string>
+    <string name="identity_forget">Forget on this phone</string>
+    <string name="identity_forget_detail">Removes the saved details from TicBox. You’ll stay signed in on your devices.</string>
+    <string name="identity_none">No Google account is available. Check your phone’s accounts and Google Play services.</string>
+    <string name="identity_provider_error">Couldn’t open Google sign-in. Check Google Play services and try again.</string>
+    <string name="identity_network_error">Couldn’t reach Google to verify your account. Check your connection and try again.</string>
+    <string name="identity_invalid">Couldn’t verify the Google account. Check the date and time on this phone and try again.</string>
+    <string name="identity_storage_error">Couldn’t access the saved account details. Try forgetting them on this phone.</string>
+    <string name="identity_save_error">Verified on this phone, but couldn’t save the account details.</string>
+    <string name="identity_privacy_off">%1$s is off in Privacy.</string>
+    <string name="identity_watch_note">Google may decline account transfer even after you verify your identity on this phone.</string>
+    <string name="pair_new_watch">Pair a new watch</string>
+    <string name="pair_transfer_watch">Transfer an existing watch</string>
+    <string name="pair_check_accounts">Check the accounts in Settings on your watch before starting a transfer. Keep your old phone paired.</string>
+    <string name="pair_no_account">No Google account on the watch</string>
+    <string name="pair_keep_account">Keep your Google account</string>
+    <string name="pair_keep_preview">You can verify your account on this phone. TicBox can’t yet transfer a watch with a Google account. Keep the watch paired with your old phone.</string>
+    <string name="pair_sign_out">Sign out of your Google account</string>
+    <string name="pair_sign_out_help">Only remove an account in the watch’s settings if you’re ready to lose access to Google Play on the watch. TicBox may be unable to add it back. Once there are no accounts left, go back and choose “No Google account on the watch”.</string>
+    <string name="pair_transfer_prepare">Open the transfer to a new phone option on the watch first. Keep your old phone paired until the transfer finishes.</string>
+</resources>

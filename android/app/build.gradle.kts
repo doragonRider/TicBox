@@ -75,6 +75,12 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.health.connect)
+    implementation(libs.credentials.core)
+    implementation(libs.credentials.play)
+    // Play services pulls an older FragmentActivity incompatible with Activity Result contracts.
+    constraints { implementation(libs.fragment) }
+    implementation(libs.googleid)
+    implementation(libs.tink)
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.robolectric)
     testImplementation(libs.junit4)

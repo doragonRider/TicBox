@@ -136,7 +136,7 @@
     <string name="setup_start">설정 시작</string>
     <string name="setup_check_status">워치 상태 확인</string>
     <string name="setup_status_checked">워치 상태가 업데이트되었습니다</string>
-    <string name="setup_account_skipped">Google 계정 전송은 건너뛰었습니다. 나중에 워치에 계정을 추가할 수 있습니다.</string>
+    <string name="setup_account_skipped">설정 중에는 Google 계정 전송을 건너뜁니다. 나중에 계정 추가를 요청해도 Google에서 거부할 수 있습니다.</string>
     <string name="setup_cancel">설정 취소</string>
     <string name="setup_progress">진행률</string>
     <string name="setup_failed_title">설정이 완료되지 않았습니다</string>
@@ -529,7 +529,7 @@
     <string name="home_calling_summary">워치에서 답변하고 휴대전화 통화를 관리하세요</string>
     <string name="settings_cloud_group">계정 및 클라우드</string>
     <string name="settings_account_summary">로그인하여 클라우드 건강 데이터를 동기화하세요</string>
-    <string name="settings_google_summary">Google 계정을 워치로 옮기기</string>
+    <string name="settings_google_summary">이 휴대전화에서 본인 확인 또는 워치 서비스 관리</string>
     <string name="metric_calories">칼로리</string>
     <string name="metric_distance">거리</string>
     <string name="metric_exercise">운동 시간</string>

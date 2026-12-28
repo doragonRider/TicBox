@@ -1,0 +1,31 @@
+<resources>
+    <string name="identity_title">这台手机上的 Google 账号</string>
+    <string name="identity_verify">通过 Google 验证</string>
+    <string name="identity_consent">连接 Google，在这台手机上验证身份。此操作不会向手表添加或迁移账号。</string>
+    <string name="identity_demo">使用示例账号体验。演示模式不会连接 Google 或保存账号。</string>
+    <string name="identity_remember">记住此账号</string>
+    <string name="identity_remember_detail">在这台手机上加密保存邮箱、账号 ID 和验证日期。以后可能仍需重新登录。</string>
+    <string name="identity_saved">已保存在本机 · %1$s</string>
+    <string name="identity_verified">已在本机验证</string>
+    <string name="identity_verified_saved">已在本机验证并保存</string>
+    <string name="identity_sample">示例账号</string>
+    <string name="identity_forget">清除本机记录</string>
+    <string name="identity_forget_detail">仅清除 TicBox 保存的账号信息。手机和手表会保持登录。</string>
+    <string name="identity_none">没有可用的 Google 账号。请检查手机上的账号和 Google Play 服务。</string>
+    <string name="identity_provider_error">无法打开 Google 登录页面。请检查 Google Play 服务后重试。</string>
+    <string name="identity_network_error">无法连接 Google 验证账号。请检查网络后重试。</string>
+    <string name="identity_invalid">未能验证 Google 账号。请检查本机日期和时间后重试。</string>
+    <string name="identity_storage_error">无法访问已保存的账号信息。请尝试清除本机记录。</string>
+    <string name="identity_save_error">已在本机验证，但未能保存账号信息。</string>
+    <string name="identity_privacy_off">已在「隐私」中关闭「%1$s」。</string>
+    <string name="identity_watch_note">即使已在手机上验证身份，Google 仍可能拒绝将账号传输到手表。</string>
+    <string name="pair_new_watch">配对新手表</string>
+    <string name="pair_transfer_watch">迁移已有手表</string>
+    <string name="pair_check_accounts">请先在手表的设置中查看已登录的账号，暂时不要与旧手机解除配对。</string>
+    <string name="pair_no_account">手表上没有 Google 账号</string>
+    <string name="pair_keep_account">保留 Google 账号</string>
+    <string name="pair_keep_preview">可以先在本机验证身份。TicBox 暂时无法迁移已登录 Google 账号的手表。请保持手表与旧手机配对。</string>
+    <string name="pair_sign_out">退出 Google 账号</string>
+    <string name="pair_sign_out_help">在手表设置中移除账号后，手表将无法使用该账号访问 Google Play，TicBox 也可能无法重新添加账号。确认手表上已没有账号后，可返回选择「手表上没有 Google 账号」。</string>
+    <string name="pair_transfer_prepare">请先在手表上打开迁移到新手机的选项。迁移完成前，请保持旧手机与手表配对。</string>
+</resources>

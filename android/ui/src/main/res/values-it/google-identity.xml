@@ -1,0 +1,31 @@
+<resources>
+    <string name="identity_title">Account Google su questo telefono</string>
+    <string name="identity_verify">Verifica con Google</string>
+    <string name="identity_consent">Connettiti a Google per verificare la tua identità su questo telefono. Nessun account verrà aggiunto o trasferito all’orologio.</string>
+    <string name="identity_demo">Prova con un account di esempio. In modalità demo, TicBox non si connette a Google e non salva nulla.</string>
+    <string name="identity_remember">Ricorda questo account</string>
+    <string name="identity_remember_detail">Cripta e salva su questo telefono l’indirizzo email, l’ID dell’account e la data di verifica. Potresti dover accedere di nuovo.</string>
+    <string name="identity_saved">Salvato su questo telefono · %1$s</string>
+    <string name="identity_verified">Verificato su questo telefono</string>
+    <string name="identity_verified_saved">Verificato e salvato su questo telefono</string>
+    <string name="identity_sample">Account di esempio</string>
+    <string name="identity_forget">Dimentica su questo telefono</string>
+    <string name="identity_forget_detail">I dati salvati in TicBox verranno rimossi. L’accesso sui tuoi dispositivi resterà attivo.</string>
+    <string name="identity_none">Nessun account Google disponibile. Controlla gli account del telefono e Google Play Services.</string>
+    <string name="identity_provider_error">Impossibile aprire la schermata di accesso a Google. Controlla Google Play Services e riprova.</string>
+    <string name="identity_network_error">Impossibile connettersi a Google per verificare il tuo account. Controlla la connessione e riprova.</string>
+    <string name="identity_invalid">Impossibile verificare l’account Google. Controlla la data e l’ora di questo telefono e riprova.</string>
+    <string name="identity_storage_error">Impossibile accedere ai dati salvati dell’account. Prova a selezionare “Dimentica su questo telefono”.</string>
+    <string name="identity_save_error">Account verificato su questo telefono, ma non è stato possibile salvarne i dati.</string>
+    <string name="identity_privacy_off">L’opzione “%1$s” è disattivata in Privacy.</string>
+    <string name="identity_watch_note">Anche dopo la verifica della tua identità su questo telefono, Google potrebbe rifiutare il trasferimento dell’account.</string>
+    <string name="pair_new_watch">Abbina un nuovo orologio</string>
+    <string name="pair_transfer_watch">Trasferisci un orologio esistente</string>
+    <string name="pair_check_accounts">Prima di avviare il trasferimento, controlla gli account nelle impostazioni dell’orologio. Mantieni l’orologio abbinato al vecchio telefono.</string>
+    <string name="pair_no_account">Nessun account Google sull’orologio</string>
+    <string name="pair_keep_account">Mantieni il tuo account Google</string>
+    <string name="pair_keep_preview">Puoi verificare il tuo account su questo telefono. TicBox non può ancora trasferire un orologio con un account Google. Mantieni l’orologio abbinato al vecchio telefono.</string>
+    <string name="pair_sign_out">Esci dal tuo account Google</string>
+    <string name="pair_sign_out_help">Rimuovi un account dalle impostazioni dell’orologio solo se accetti di perdere l’accesso a Google Play sull’orologio. TicBox potrebbe non riuscire ad aggiungerlo di nuovo. Una volta rimossi tutti gli account, torna qui e scegli “Nessun account Google sull’orologio”.</string>
+    <string name="pair_transfer_prepare">Apri prima sull’orologio l’opzione per il trasferimento a un nuovo telefono. Mantieni l’orologio abbinato al vecchio telefono fino al termine del trasferimento.</string>
+</resources>

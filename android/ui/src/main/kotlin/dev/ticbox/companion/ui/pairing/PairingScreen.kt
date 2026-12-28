@@ -1,5 +1,6 @@
 package dev.ticbox.companion.ui.pairing
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -44,15 +48,19 @@ import dev.ticbox.companion.ui.CompanionDependencies
 import dev.ticbox.companion.ui.R
 import dev.ticbox.companion.ui.common.SessionViewModel
 import dev.ticbox.companion.ui.companionViewModel
+import dev.ticbox.companion.ui.designsystem.AppIcons
 import dev.ticbox.companion.ui.designsystem.BannerTone
 import dev.ticbox.companion.ui.designsystem.FadeSwitch
 import dev.ticbox.companion.ui.designsystem.GrowingGaps
+import dev.ticbox.companion.ui.designsystem.ListGroup
+import dev.ticbox.companion.ui.designsystem.NavigationRow
 import dev.ticbox.companion.ui.designsystem.PageColumn
 import dev.ticbox.companion.ui.designsystem.PageScaffold
 import dev.ticbox.companion.ui.designsystem.Reveal
 import dev.ticbox.companion.ui.designsystem.RevealValue
 import dev.ticbox.companion.ui.designsystem.StatusBanner
 import dev.ticbox.companion.ui.designsystem.WatchIllustration
+import dev.ticbox.companion.ui.settings.GoogleIdentityPanel
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 
@@ -159,36 +167,64 @@ fun PairingScreen(onBack: () -> Unit, onPaired: () -> Unit) {
             onPaired()
         }
     }
-    PageScaffold(stringResource(R.string.pairing_title), onBack = onBack) { padding ->
+    var step by rememberSaveable { mutableStateOf(PairStep.Start) }
+    val choosingOther = current?.linkReady == true && step != PairStep.Start
+    val nested = step != PairStep.Start && current?.active == false
+    fun back() {
+        if (!nested) onBack()
+        else
+            step =
+                when (step) {
+                    PairStep.Keep,
+                    PairStep.SignOut,
+                    PairStep.NoAccount -> PairStep.Transfer
+                    PairStep.New,
+                    PairStep.Transfer -> if (choosingOther) PairStep.Other else PairStep.Start
+                    else -> PairStep.Start
+                }
+    }
+    BackHandler(nested) { back() }
+    PageScaffold(stringResource(R.string.pairing_title), onBack = ::back) { padding ->
         PageColumn(padding) {
-            WatchIllustration(Modifier.fillMaxWidth().height(180.dp))
+            Reveal(step != PairStep.Keep || current?.active == true) {
+                WatchIllustration(Modifier.fillMaxWidth().height(180.dp))
+            }
             FadeSwitch(
-                current,
-                key = {
+                current to step,
+                key = { (state, page) ->
                     when {
-                        it == null -> 0
-                        it.active -> 1
-                        it.linkReady -> 2
-                        else -> 3
+                        state == null -> 0
+                        state.active -> 1
+                        state.linkReady && page == PairStep.Start -> 2
+                        else -> page
                     }
                 },
-            ) { shown ->
+            ) { (shown, page) ->
                 Column(Modifier.fillMaxWidth(), verticalArrangement = GrowingGaps(20.dp)) {
                     when {
                         shown == null ->
                             StatusBanner(stringResource(R.string.pairing_service_starting))
                         shown.active -> InProgress(shown.pairing.phase, viewModel::cancel)
-                        shown.linkReady -> Connected(shown, pending, viewModel, onSetup = onPaired)
-                        else ->
-                            Instructions(
+                        shown.linkReady && page == PairStep.Start ->
+                            Connected(
                                 shown,
-                                PairingViewModel.START in pending,
-                                viewModel::choose,
+                                pending,
+                                viewModel,
+                                onSetup = onPaired,
+                                onOther = { step = PairStep.Other },
                             )
+                        page == PairStep.New || page == PairStep.NoAccount -> {
+                            if (page == PairStep.NoAccount)
+                                StatusBanner(stringResource(R.string.pair_transfer_prepare))
+                            Instructions(shown, PairingViewModel.START in pending) {
+                                viewModel.choose(reuseAssociation = !shown.linkReady)
+                            }
+                        }
+                        else -> PairingOptionsPage(page, shown.isDemo) { step = it }
                     }
                 }
             }
-            Reveal(current?.isDemo == false && !current.active) {
+            Reveal(current?.isDemo == false && !current.active && step == PairStep.Start) {
                 TextButton(
                     onClick = viewModel::enterDemo,
                     modifier = Modifier.align(Alignment.CenterHorizontally).testTag("try_demo"),
@@ -197,6 +233,63 @@ fun PairingScreen(onBack: () -> Unit, onPaired: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+private enum class PairStep {
+    Start,
+    Other,
+    New,
+    Transfer,
+    NoAccount,
+    Keep,
+    SignOut,
+}
+
+@Composable
+private fun PairingOptionsPage(page: PairStep, demo: Boolean, open: (PairStep) -> Unit) {
+    when (page) {
+        PairStep.Start,
+        PairStep.Other ->
+            ListGroup {
+                NavigationRow(
+                    stringResource(R.string.pair_new_watch),
+                    { open(PairStep.New) },
+                    icon = AppIcons.Watch,
+                )
+                NavigationRow(
+                    stringResource(R.string.pair_transfer_watch),
+                    { open(PairStep.Transfer) },
+                    icon = AppIcons.Link,
+                )
+            }
+        PairStep.Transfer -> {
+            StatusBanner(stringResource(R.string.pair_check_accounts))
+            ListGroup {
+                NavigationRow(
+                    stringResource(R.string.pair_no_account),
+                    { open(PairStep.NoAccount) },
+                )
+                NavigationRow(stringResource(R.string.pair_keep_account), { open(PairStep.Keep) })
+                NavigationRow(stringResource(R.string.pair_sign_out), { open(PairStep.SignOut) })
+            }
+        }
+        PairStep.Keep -> {
+            StatusBanner(
+                stringResource(R.string.pair_keep_preview),
+                title = stringResource(R.string.pair_keep_account),
+                tone = BannerTone.Warning,
+            )
+            GoogleIdentityPanel(demo)
+        }
+        PairStep.SignOut ->
+            StatusBanner(
+                stringResource(R.string.pair_sign_out_help),
+                title = stringResource(R.string.pair_sign_out),
+                tone = BannerTone.Warning,
+            )
+        PairStep.New,
+        PairStep.NoAccount -> Unit
     }
 }
 
@@ -286,6 +379,7 @@ private fun Connected(
     pending: Set<Any>,
     viewModel: PairingViewModel,
     onSetup: () -> Unit,
+    onOther: () -> Unit,
 ) {
     StatusBanner(
         stringResource(R.string.pairing_connected_body),
@@ -304,7 +398,7 @@ private fun Connected(
         }
     }
     OutlinedButton(
-        onClick = { viewModel.choose(reuseAssociation = false) },
+        onClick = onOther,
         enabled = PairingViewModel.START !in pending && !state.setupRunning,
         modifier = Modifier.fillMaxWidth(),
     ) {

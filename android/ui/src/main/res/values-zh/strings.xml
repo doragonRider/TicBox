@@ -136,7 +136,7 @@
     <string name="setup_start">开始设置</string>
     <string name="setup_check_status">检查手表状态</string>
     <string name="setup_status_checked">已更新手表状态</string>
-    <string name="setup_account_skipped">将跳过 Google 帐号转移，之后可以在手表上添加帐号。</string>
+    <string name="setup_account_skipped">设置时会跳过 Google 账号传输。稍后添加账号时，Google 可能会拒绝请求。</string>
     <string name="setup_cancel">取消设置</string>
     <string name="setup_progress">进度</string>
     <string name="setup_failed_title">设置未完成</string>
@@ -529,7 +529,7 @@
     <string name="home_calling_summary">在手表上接听和管理手机来电</string>
     <string name="settings_cloud_group">账号与云服务</string>
     <string name="settings_account_summary">登录并同步云端健康数据</string>
-    <string name="settings_google_summary">把 Google 账号转移到手表</string>
+    <string name="settings_google_summary">在本机验证身份或管理手表上的 Google 服务</string>
     <string name="metric_calories">热量</string>
     <string name="metric_distance">距离</string>
     <string name="metric_exercise">运动时长</string>

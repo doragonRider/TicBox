@@ -136,7 +136,7 @@
     <string name="setup_start">開始設定</string>
     <string name="setup_check_status">檢查手錶狀態</string>
     <string name="setup_status_checked">已更新手錶狀態</string>
-    <string name="setup_account_skipped">將略過 Google 帳戶轉移，之後可以在手錶上新增帳戶。</string>
+    <string name="setup_account_skipped">設定時會略過 Google 帳戶轉移。日後如果你要求新增帳戶，Google 可能會拒絕。</string>
     <string name="setup_cancel">取消設定</string>
     <string name="setup_progress">進度</string>
     <string name="setup_failed_title">設定未完成</string>
@@ -529,7 +529,7 @@
     <string name="home_calling_summary">在手錶上接聽和管理手機來電</string>
     <string name="settings_cloud_group">帳號與雲服務</string>
     <string name="settings_account_summary">登入並同步雲端健康資料</string>
-    <string name="settings_google_summary">把 Google 帳號轉移到手錶</string>
+    <string name="settings_google_summary">在這支手機上驗證身分或管理手錶服務</string>
     <string name="metric_calories">熱量</string>
     <string name="metric_distance">距離</string>
     <string name="metric_exercise">運動時長</string>

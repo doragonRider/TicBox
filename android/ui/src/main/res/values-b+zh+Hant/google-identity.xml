@@ -1,0 +1,31 @@
+<resources>
+    <string name="identity_title">這支手機上的 Google 帳戶</string>
+    <string name="identity_verify">透過 Google 驗證身分</string>
+    <string name="identity_consent">連線至 Google，在這支手機上驗證你的身分。這項操作不會在手錶上新增帳戶，也不會將帳戶轉移到手錶。</string>
+    <string name="identity_demo">使用範例帳戶試用。示範模式不會連線至 Google，也不會儲存任何資料。</string>
+    <string name="identity_remember">記住這個帳戶</string>
+    <string name="identity_remember_detail">將電子郵件地址、帳戶 ID 和驗證日期加密後儲存在這支手機上。你可能需要重新登入。</string>
+    <string name="identity_saved">已儲存在這支手機上 · %1$s</string>
+    <string name="identity_verified">已在這支手機上驗證</string>
+    <string name="identity_verified_saved">已在這支手機上驗證並儲存</string>
+    <string name="identity_sample">範例帳戶</string>
+    <string name="identity_forget">清除這支手機上儲存的帳戶資料</string>
+    <string name="identity_forget_detail">移除 TicBox 儲存的資料。你的裝置仍會保持登入狀態。</string>
+    <string name="identity_none">沒有可用的 Google 帳戶。請檢查手機上的帳戶和 Google Play 服務。</string>
+    <string name="identity_provider_error">無法開啟 Google 登入畫面。請檢查 Google Play 服務後再試一次。</string>
+    <string name="identity_network_error">無法連線至 Google 驗證帳戶。請檢查網路連線後再試一次。</string>
+    <string name="identity_invalid">無法驗證 Google 帳戶。請檢查這支手機的日期和時間後再試一次。</string>
+    <string name="identity_storage_error">無法存取已儲存的帳戶資料。請嘗試清除這支手機上儲存的帳戶資料。</string>
+    <string name="identity_save_error">已在這支手機上完成驗證，但無法儲存帳戶資料。</string>
+    <string name="identity_privacy_off">「隱私權」中的「%1$s」已關閉。</string>
+    <string name="identity_watch_note">即使你已在這支手機上驗證身分，Google 仍可能拒絕轉移帳戶。</string>
+    <string name="pair_new_watch">配對新手錶</string>
+    <string name="pair_transfer_watch">轉移現有手錶</string>
+    <string name="pair_check_accounts">開始轉移前，請先在手錶的「設定」中查看帳戶。請讓手錶與舊手機保持配對。</string>
+    <string name="pair_no_account">手錶上沒有 Google 帳戶</string>
+    <string name="pair_keep_account">保留 Google 帳戶</string>
+    <string name="pair_keep_preview">你可以在這支手機上驗證帳戶。TicBox 目前無法轉移已加入 Google 帳戶的手錶。請讓手錶與舊手機保持配對。</string>
+    <string name="pair_sign_out">登出 Google 帳戶</string>
+    <string name="pair_sign_out_help">移除帳戶後，你將無法在手錶上使用 Google Play。如果你能接受這項影響，再到手錶的「設定」中移除帳戶。TicBox 可能無法重新加入該帳戶。移除所有帳戶後，請返回這裡，選擇「手錶上沒有 Google 帳戶」。</string>
+    <string name="pair_transfer_prepare">請先在手錶上開啟轉移至新手機的選項。轉移完成前，請讓手錶與舊手機保持配對。</string>
+</resources>
