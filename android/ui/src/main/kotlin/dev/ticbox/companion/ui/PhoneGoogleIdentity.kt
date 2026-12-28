@@ -22,7 +22,7 @@ sealed interface PhoneVerification {
 
     enum class Failure : PhoneVerification {
         Cancelled,
-        NoAccount,
+        NoCredential,
         Provider,
         Network,
         Invalid,

@@ -2,6 +2,9 @@ package dev.ticbox.companion
 
 import android.app.Activity
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.NoCredentialException
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import dev.ticbox.companion.ui.PhoneVerification
 import java.io.File
 import java.io.IOException
@@ -54,6 +57,23 @@ class GoogleIdentityTest {
     }
 
     private val verifier = GoogleIdentityVerifier(clock) { keys() }
+
+    @Test
+    fun explicitLoginUsesOnlyTheGoogleButtonOptionWithTheWebAudienceAndNonce() {
+        val nonce = newGoogleNonce()
+        val request = googleSignInRequest(nonce)
+        val option = assertIs<GetSignInWithGoogleOption>(request.credentialOptions.single())
+        assertEquals(
+            GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_SIWG_CREDENTIAL,
+            option.candidateQueryData.getString(
+                GoogleIdTokenCredential.BUNDLE_KEY_GOOGLE_ID_TOKEN_SUBTYPE
+            ),
+        )
+        val sent = GetSignInWithGoogleOption.createFrom(option.requestData)
+        assertEquals(WEB_CLIENT, sent.serverClientId)
+        assertEquals(nonce, sent.nonce)
+        assertNull(sent.hostedDomainFilter)
+    }
 
     private fun issue(
         nonce: String,
@@ -201,6 +221,19 @@ class GoogleIdentityTest {
         assertTrue(proof.matches("sample-12345", "reader@gmail.com"))
         proof.clear()
         assertFalse(proof.matches("sample-12345", "reader@gmail.com"))
+    }
+
+    @Test
+    fun noCredentialPreservesTheStoredAccountAndDoesNotRetrySilently() = runBlocking {
+        service { issue(it) }.verify(true)
+        var attempts = 0
+        val unavailable = service {
+            attempts++
+            throw NoCredentialException()
+        }
+        assertEquals(PhoneVerification.Failure.NoCredential, unavailable.verify(true, true))
+        assertEquals(1, attempts)
+        assertEquals("reader@example.org", unavailable.saved()?.email)
     }
 
     @Test

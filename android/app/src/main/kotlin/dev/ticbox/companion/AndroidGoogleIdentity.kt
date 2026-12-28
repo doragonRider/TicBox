@@ -6,7 +6,7 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.NoCredentialException
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import dev.ticbox.companion.api.WatchAccountMatch
 import dev.ticbox.companion.ui.PhoneAccount
@@ -22,19 +22,18 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 private fun GoogleIdentity.display() = PhoneAccount(email, verifiedAtMillis)
 
+// Both entry points are explicit taps. The bottom sheet can be suppressed by account settings.
+internal fun googleSignInRequest(nonce: String): GetCredentialRequest =
+    GetCredentialRequest.Builder()
+        .addCredentialOption(GetSignInWithGoogleOption.Builder(WEB_CLIENT).setNonce(nonce).build())
+        .build()
+
 internal class AndroidGoogleIdentity(
     activity: Activity,
     private val store: GoogleIdentityStore = GoogleIdentityStore(activity.noBackupFilesDir),
     private val verifier: GoogleIdentityVerifier = GoogleIdentityVerifier(),
     private val requestToken: suspend (String) -> String = { nonce ->
-        val option =
-            GetGoogleIdOption.Builder()
-                .setServerClientId(WEB_CLIENT)
-                .setFilterByAuthorizedAccounts(false)
-                .setAutoSelectEnabled(false)
-                .setNonce(nonce)
-                .build()
-        val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
+        val request = googleSignInRequest(nonce)
         val credential =
             CredentialManager.create(activity).getCredential(activity, request).credential
         require(
@@ -58,7 +57,7 @@ internal class AndroidGoogleIdentity(
             } catch (_: GetCredentialCancellationException) {
                 return Failure.Cancelled
             } catch (_: NoCredentialException) {
-                return Failure.NoAccount
+                return Failure.NoCredential
             } catch (_: Exception) {
                 return Failure.Provider
             }

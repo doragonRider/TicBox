@@ -25,7 +25,7 @@ API：[MobvoiAccountHealth.kt](../../android/core/api/src/main/kotlin/dev/ticbox
 
 手机上的「通过 Google 验证」是用户主动发起的单次联网操作。已配对用户可从「设置 → Google 服务」进入，新手机可从「添加手表 → 迁移已有手表 → 保留 Google 账号」进入。演示手表只显示示例数据。打开页面只读取本机记录。验证不会修改任何云开关，也不会发起配对、DirectTransfer 或账号删除。
 
-- 使用 [Credential Manager](https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation) 选择账号，关闭自动选择。Android OAuth 客户端对应包名和实际签名，Web 客户端 ID 用作受众。两者是公开标识，APK 不需要客户端密钥。
+- 设置与换机页面都在用户主动点击验证后，通过 [Credential Manager 的按钮登录流程](https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation)（`GetSignInWithGoogleOption`）选择账号。该流程允许重新认证，也不依赖 Google 账号的登录提示开关。按钮请求由 Google SDK 管理账号选择，允许自动选择。TicBox 不在页面打开时发起请求。`NoCredentialException` 仅表示未取得登录凭据。Android OAuth 客户端对应包名和实际签名，Web 客户端 ID 用作受众。两者是公开标识，APK 不需要客户端密钥。
 - 每次请求生成随机 nonce。手机从 Google 固定地址读取公钥并在内存中按有效期缓存。使用 Tink 检查 [Google ID token](https://developers.google.com/identity/openid-connect/openid-connect) 的签名、发行方、受众、有效期、签发时间、nonce、邮箱验证状态、账号标识和可选的 azp。系统选择器取消或验证失败时停止。
 - 未勾选「记住此账号」时，当前验证不会写入或替换已保存记录。勾选并验证成功后，邮箱、sub 和验证时间会覆盖本机唯一一条记录。数据保存在 noBackupFilesDir，使用 Android Keystore 的 AES-GCM 密钥加密。令牌和 nonce 不落盘，不导出。清除记录无需联网。记录只能用于展示，不能授权后续操作。
 - 在「保留 Google 账号」页面，只有刚完成的个人 Gmail 验证能生成一次性的内存比对对象，有效期五分钟。用户还要主动选择手表并通过系统配对。在新手机收到真实的换机账号清单后，要求唯一记录的 ID 与 sub、账号名与验证邮箱逐字相等。没有公开契约保证这两个 ID 一定互通，字段缺失、不同或无法解析均停止。设置页登录和历史记录不会产生此对象。

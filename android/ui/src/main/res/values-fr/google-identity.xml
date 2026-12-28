@@ -11,7 +11,7 @@
     <string name="identity_sample">Compte de démonstration</string>
     <string name="identity_forget">Oublier sur ce téléphone</string>
     <string name="identity_forget_detail">Les informations enregistrées dans TicBox seront supprimées. Vos sessions resteront ouvertes sur vos appareils.</string>
-    <string name="identity_none">Aucun compte Google disponible. Vérifiez les comptes de votre téléphone et les services Google Play.</string>
+    <string name="identity_none">Google n’a fourni aucun identifiant de connexion. Vérifiez que vous êtes bien connecté sur ce téléphone et réessayez.</string>
     <string name="identity_provider_error">Impossible d’ouvrir la page de connexion à Google. Vérifiez les services Google Play et réessayez.</string>
     <string name="identity_network_error">Impossible de joindre Google pour vérifier votre compte. Vérifiez votre connexion et réessayez.</string>
     <string name="identity_invalid">Impossible de vérifier le compte Google. Vérifiez la date et l’heure de ce téléphone et réessayez.</string>

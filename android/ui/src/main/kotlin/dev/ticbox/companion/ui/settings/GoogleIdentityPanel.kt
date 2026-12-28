@@ -215,7 +215,7 @@ private val Failure.message: Int?
     get() =
         when (this) {
             Failure.Cancelled -> null
-            Failure.NoAccount -> R.string.identity_none
+            Failure.NoCredential -> R.string.identity_none
             Failure.Provider -> R.string.identity_provider_error
             Failure.Network -> R.string.identity_network_error
             Failure.Invalid -> R.string.identity_invalid

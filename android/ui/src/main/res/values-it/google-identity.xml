@@ -11,7 +11,7 @@
     <string name="identity_sample">Account di esempio</string>
     <string name="identity_forget">Dimentica su questo telefono</string>
     <string name="identity_forget_detail">I dati salvati in TicBox verranno rimossi. L’accesso sui tuoi dispositivi resterà attivo.</string>
-    <string name="identity_none">Nessun account Google disponibile. Controlla gli account del telefono e Google Play Services.</string>
+    <string name="identity_none">Google non ha fornito le credenziali di accesso. Controlla di aver effettuato l’accesso su questo telefono e riprova.</string>
     <string name="identity_provider_error">Impossibile aprire la schermata di accesso a Google. Controlla Google Play Services e riprova.</string>
     <string name="identity_network_error">Impossibile connettersi a Google per verificare il tuo account. Controlla la connessione e riprova.</string>
     <string name="identity_invalid">Impossibile verificare l’account Google. Controlla la data e l’ora di questo telefono e riprova.</string>

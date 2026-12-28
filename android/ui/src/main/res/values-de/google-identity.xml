@@ -11,7 +11,7 @@
     <string name="identity_sample">Beispielkonto</string>
     <string name="identity_forget">Auf diesem Telefon vergessen</string>
     <string name="identity_forget_detail">Die in TicBox gespeicherten Angaben werden gelöscht. Auf deinen Geräten bleibst du angemeldet.</string>
-    <string name="identity_none">Kein Google-Konto verfügbar. Prüfe die Konten auf deinem Telefon und die Google Play-Dienste.</string>
+    <string name="identity_none">Google hat keine Anmeldedaten übermittelt. Prüfe, ob du auf diesem Telefon angemeldet bist, und versuche es erneut.</string>
     <string name="identity_provider_error">Die Google-Anmeldung konnte nicht geöffnet werden. Prüfe die Google Play-Dienste und versuche es erneut.</string>
     <string name="identity_network_error">Google war zur Bestätigung deines Kontos nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="identity_invalid">Das Google-Konto konnte nicht bestätigt werden. Prüfe Datum und Uhrzeit auf diesem Telefon und versuche es erneut.</string>

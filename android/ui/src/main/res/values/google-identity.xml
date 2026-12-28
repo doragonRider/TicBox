@@ -11,7 +11,7 @@
     <string name="identity_sample">Sample account</string>
     <string name="identity_forget">Forget on this phone</string>
     <string name="identity_forget_detail">Removes the saved details from TicBox. You’ll stay signed in on your devices.</string>
-    <string name="identity_none">No Google account is available. Check your phone’s accounts and Google Play services.</string>
+    <string name="identity_none">Google didn’t return a sign-in credential. Check that you’re signed in on this phone and try again.</string>
     <string name="identity_provider_error">Couldn’t open Google sign-in. Check Google Play services and try again.</string>
     <string name="identity_network_error">Couldn’t reach Google to verify your account. Check your connection and try again.</string>
     <string name="identity_invalid">Couldn’t verify the Google account. Check the date and time on this phone and try again.</string>

@@ -11,7 +11,7 @@
     <string name="identity_sample">Conta de exemplo</string>
     <string name="identity_forget">Esquecer neste celular</string>
     <string name="identity_forget_detail">Os dados salvos no TicBox serão excluídos. Você continuará conectado nos seus dispositivos.</string>
-    <string name="identity_none">Nenhuma conta do Google disponível. Confira as contas do celular e o Google Play Services.</string>
+    <string name="identity_none">O Google não forneceu credenciais de login. Confira se você fez login neste celular e tente de novo.</string>
     <string name="identity_provider_error">Não foi possível abrir a tela de login do Google. Confira o Google Play Services e tente de novo.</string>
     <string name="identity_network_error">Não foi possível estabelecer conexão com o Google para verificar sua conta. Confira sua conexão e tente de novo.</string>
     <string name="identity_invalid">Não foi possível verificar a conta do Google. Confira a data e a hora deste celular e tente de novo.</string>

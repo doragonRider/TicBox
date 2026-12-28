@@ -58,6 +58,7 @@ class GoogleIdentityRenderTest {
     private val requests = mutableListOf<Boolean>()
     private val cancelled = CompletableDeferred<Unit>()
     private var stall = false
+    private var noCredential = false
     private var transfers = 0
     private val phoneClient =
         object : WatchClient by UnpairedClient() {
@@ -88,6 +89,7 @@ class GoogleIdentityRenderTest {
                 forTransfer: Boolean,
             ): PhoneVerification {
                 requests.add(rememberAccount)
+                if (noCredential) return PhoneVerification.Failure.NoCredential
                 if (stall) {
                     try {
                         awaitCancellation()
@@ -252,6 +254,20 @@ class GoogleIdentityRenderTest {
         text(R.string.pair_keep_continue).assertDoesNotExist()
         text(R.string.pair_keep_mismatch).performScrollTo().assertIsDisplayed()
         capture("en-mismatch")
+    }
+
+    @Test
+    fun missingCredentialAllowsExplicitRetry() {
+        show()
+        noCredential = true
+        click(R.string.identity_verify)
+        text(R.string.identity_none).assertIsDisplayed()
+        capture("en-no-credential")
+        noCredential = false
+        click(R.string.identity_verify)
+        text(R.string.identity_none).assertDoesNotExist()
+        text(R.string.identity_verified).assertIsDisplayed()
+        assertEquals(listOf(false, false), requests)
     }
 
     @Test

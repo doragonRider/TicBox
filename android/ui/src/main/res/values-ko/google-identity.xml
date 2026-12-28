@@ -11,7 +11,7 @@
     <string name="identity_sample">예시 계정</string>
     <string name="identity_forget">이 휴대전화에서 저장된 정보 삭제</string>
     <string name="identity_forget_detail">TicBox에 저장된 정보를 삭제합니다. 기기에서 로그인 상태는 유지됩니다.</string>
-    <string name="identity_none">사용 가능한 Google 계정이 없습니다. 휴대전화의 계정과 Google Play 서비스를 확인하세요.</string>
+    <string name="identity_none">Google에서 로그인 인증 정보를 받지 못했습니다. 이 휴대전화에서 로그인했는지 확인한 후 다시 시도하세요.</string>
     <string name="identity_provider_error">Google 로그인 화면을 열 수 없습니다. Google Play 서비스를 확인한 후 다시 시도하세요.</string>
     <string name="identity_network_error">Google에 연결할 수 없어 계정을 확인하지 못했습니다. 네트워크 연결을 확인한 후 다시 시도하세요.</string>
     <string name="identity_invalid">Google 계정을 확인하지 못했습니다. 이 휴대전화의 날짜와 시간을 확인한 후 다시 시도하세요.</string>

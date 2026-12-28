@@ -11,7 +11,7 @@
     <string name="identity_sample">範例帳戶</string>
     <string name="identity_forget">清除這支手機上儲存的帳戶資料</string>
     <string name="identity_forget_detail">移除 TicBox 儲存的資料。你的裝置仍會保持登入狀態。</string>
-    <string name="identity_none">沒有可用的 Google 帳戶。請檢查手機上的帳戶和 Google Play 服務。</string>
+    <string name="identity_none">Google 未傳回登入憑證。請確認你已在這支手機上登入，然後再試一次。</string>
     <string name="identity_provider_error">無法開啟 Google 登入畫面。請檢查 Google Play 服務後再試一次。</string>
     <string name="identity_network_error">無法連線至 Google 驗證帳戶。請檢查網路連線後再試一次。</string>
     <string name="identity_invalid">無法驗證 Google 帳戶。請檢查這支手機的日期和時間後再試一次。</string>
