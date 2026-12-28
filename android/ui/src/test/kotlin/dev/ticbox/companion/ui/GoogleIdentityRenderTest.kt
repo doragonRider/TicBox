@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -59,6 +60,7 @@ class GoogleIdentityRenderTest {
     private val context = RuntimeEnvironment.getApplication()
     private val watch = demoWatch(context)
     private var savedAccount: PhoneAccount? = null
+    private var forgetFails = false
     private val requests = mutableListOf<Boolean>()
     private val cancelled = CompletableDeferred<Unit>()
     private var stall = false
@@ -86,6 +88,7 @@ class GoogleIdentityRenderTest {
             override suspend fun saved() = savedAccount
 
             override suspend fun forget() {
+                if (forgetFails) error("Storage unavailable")
                 savedAccount = null
             }
 
@@ -164,17 +167,14 @@ class GoogleIdentityRenderTest {
         compose.waitForIdle()
     }
 
-    private fun capture(name: String, settle: Boolean = true) {
+    private fun capture(name: String, settle: Boolean = true, dialog: Boolean = false) {
         if (settle) compose.mainClock.advanceTimeBy(1000)
         compose.waitForIdle()
         val file = File("build/screens/google-$name.png")
         file.parentFile?.mkdirs()
         file.outputStream().use {
-            compose
-                .onRoot()
-                .captureToImage()
-                .asAndroidBitmap()
-                .compress(Bitmap.CompressFormat.PNG, 100, it)
+            val target = if (dialog) compose.onNode(isDialog()) else compose.onRoot()
+            target.captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
         }
     }
 
@@ -247,8 +247,11 @@ class GoogleIdentityRenderTest {
         show(pairing = true)
         click(R.string.pair_transfer_watch)
         click(R.string.pair_keep_account)
+        rememberSwitch().assertIsOn()
         text(R.string.pair_keep_continue).assertDoesNotExist()
         click(R.string.identity_verify)
+        assertEquals(listOf(true), requests)
+        assertEquals("reader@gmail.com", savedAccount?.email)
         assertEquals(0, transfers)
         click(R.string.pair_keep_continue)
         assertEquals(1, transfers)
@@ -288,20 +291,106 @@ class GoogleIdentityRenderTest {
         rememberSwitch().assertIsOn()
         capture("en-remember")
         click(R.string.identity_verify)
-        rememberSwitch().assertIsOff()
+        rememberSwitch().assertIsOn()
         assertEquals(listOf(true), requests)
         text(R.string.identity_verified_saved).assertIsDisplayed()
         capture("en-saved")
         back()
         compose.runOnIdle { nav.navigate(GoogleServicesRoute) }
         compose.onNodeWithText("reader@example.org").assertIsDisplayed()
+        rememberSwitch().assertIsOn()
         text(R.string.identity_verified_saved).assertDoesNotExist()
+        capture("en-reopened")
+        click(R.string.identity_remember)
+        capture("en-clear-dialog", dialog = true)
+        text(R.string.action_cancel).performClick()
+        rememberSwitch().assertIsOn()
+        assertEquals("reader@example.org", savedAccount?.email)
         click(R.string.identity_forget)
+        assertEquals("reader@example.org", savedAccount?.email)
+        text(R.string.action_clear).performClick()
+        rememberSwitch().assertIsOff()
         assertNull(savedAccount)
         assertEquals(before, watch.privacy.state.value)
         compose.onNodeWithText("reader@example.org").assertDoesNotExist()
         text(R.string.google_cloud_sync_off).performScrollTo()
         capture("en-privacy")
+    }
+
+    @Test
+    fun switchingOffBeforeSavingOnlyWithdrawsTheOptIn() {
+        show()
+        click(R.string.identity_remember)
+        click(R.string.identity_remember)
+        rememberSwitch().assertIsOff()
+        compose.onNode(isDialog()).assertDoesNotExist()
+        click(R.string.identity_verify)
+        assertEquals(listOf(false), requests)
+        assertNull(savedAccount)
+    }
+
+    @Config(qualifiers = "zh-rCN-w360dp-h780dp-xhdpi")
+    @Test
+    fun switchStaysOnUntilTheSavedRecordIsActuallyCleared() {
+        savedAccount = PhoneAccount("saved@example.org", 1797897600000)
+        show()
+        rememberSwitch().assertIsOn()
+        capture("zh-reopened")
+        forgetFails = true
+        click(R.string.identity_remember)
+        capture("zh-clear-dialog", dialog = true)
+        text(R.string.action_clear).performClick()
+        text(R.string.identity_storage_error).assertIsDisplayed()
+        rememberSwitch().assertIsOn()
+        compose.onNodeWithText("saved@example.org").assertIsDisplayed()
+        forgetFails = false
+        click(R.string.identity_remember)
+        text(R.string.action_clear).performClick()
+        rememberSwitch().assertIsOff()
+        assertNull(savedAccount)
+        text(R.string.identity_storage_error).assertDoesNotExist()
+        back()
+        compose.runOnIdle { nav.navigate(GoogleServicesRoute) }
+        rememberSwitch().assertIsOff()
+    }
+
+    @Test
+    fun cancellingForgetKeepsTheVerifiedTransferButClearingItRequiresNewVerification() {
+        show(pairing = true)
+        click(R.string.pair_transfer_watch)
+        click(R.string.pair_keep_account)
+        click(R.string.identity_remember)
+        click(R.string.identity_verify)
+        click(R.string.identity_remember)
+        text(R.string.action_cancel).performClick()
+        rememberSwitch().assertIsOn()
+        text(R.string.pair_keep_continue).assertExists()
+        click(R.string.identity_remember)
+        text(R.string.action_clear).performClick()
+        rememberSwitch().assertIsOff()
+        text(R.string.pair_keep_continue).assertDoesNotExist()
+        assertNull(savedAccount)
+        assertEquals(0, transfers)
+    }
+
+    @Test
+    fun unsuccessfulReplacementKeepsThePreviousAccountAndTheSwitchOn() {
+        val previous = PhoneAccount("previous@example.org", 123)
+        savedAccount = previous
+        show()
+        for (problem in
+            listOf(
+                PhoneVerification.Failure.Cancelled,
+                PhoneVerification.Failure.Invalid,
+                PhoneVerification.Failure.Save,
+            )) {
+            failure = problem
+            click(R.string.identity_verify)
+            assertEquals(previous, savedAccount)
+            rememberSwitch().assertIsOn()
+            compose.onNodeWithText(previous.email).assertIsDisplayed()
+        }
+        assertEquals(listOf(true, true, true), requests)
     }
 
     @Test
@@ -319,8 +408,9 @@ class GoogleIdentityRenderTest {
         compose.waitForIdle()
         val end = top()
         assertTrue(start < opening && opening < end)
+        click(R.string.identity_forget)
         compose.mainClock.autoAdvance = false
-        text(R.string.identity_forget).performClick()
+        text(R.string.action_clear).performClick()
         compose.mainClock.advanceTimeBy(80)
         val closing = top()
         compose.onNodeWithText("reader@example.org").assertIsDisplayed()
@@ -336,7 +426,7 @@ class GoogleIdentityRenderTest {
     fun replacingASavedAccountFadesBetweenRows() {
         savedAccount = PhoneAccount("previous@example.org", 123)
         show()
-        click(R.string.identity_remember)
+        rememberSwitch().assertIsOn()
         compose.mainClock.autoAdvance = false
         text(R.string.identity_verify).performClick()
         compose.mainClock.advanceTimeBy(80)
@@ -346,6 +436,8 @@ class GoogleIdentityRenderTest {
         compose.waitForIdle()
         compose.onNodeWithText("previous@example.org").assertDoesNotExist()
         compose.onNodeWithText("reader@example.org").assertIsDisplayed()
+        rememberSwitch().assertIsOn()
+        assertEquals(listOf(true), requests)
     }
 
     @Test
@@ -365,7 +457,7 @@ class GoogleIdentityRenderTest {
         phoneClient.state.value = connected
         compose.waitForIdle()
         text(R.string.identity_verified_saved).assertIsDisplayed()
-        rememberSwitch().assertIsOff()
+        rememberSwitch().assertIsOn()
         assertEquals(listOf(true), requests)
         assertEquals("reader@example.org", savedAccount?.email)
     }

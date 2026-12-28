@@ -103,7 +103,7 @@ A reset erases everything on the watch, so keep it as the [last resort](#reset-t
 3. TicBox checks that both the account ID and email match. Missing or different details, several accounts, or an interrupted transfer stop the attempt. If it stops, inspect both devices before retrying. Neither account removal nor account copying is requested.
 4. After confirmation, finish setup. On the watch, check the account and try installing a free app from Google Play. Restart the watch and check again before clearing any old pairing record.
 
-You can try “Verify with Google” under Settings → Google services without changing your pairing. It contacts Google to verify your identity on this phone. It cannot authorize watch transfer or copy the account. “Remember this account” is optional. TicBox stores the email, account ID and verification date encrypted on the phone, outside backups. “Forget on this phone” deletes that record and leaves both devices signed in.
+You can try “Verify with Google” under Settings → Google services without changing your pairing. It contacts Google to verify your identity on this phone. It cannot authorize watch transfer or copy the account. Turn on “Remember this account” before verifying to save the email, account ID and verification date encrypted on this phone, outside backups. The switch stays on while a record is saved. Verifying another account replaces the record only on success. Turn the switch off or tap “Forget on this phone” and confirm to clear the record. Both devices stay signed in.
 
 Watch transfer needs Wear OS 4. Keep the watch connected to the old phone, with enough battery. Until the transfer has finished, don't unpair the watch on the old phone or forget it in the old phone's Bluetooth settings.
 

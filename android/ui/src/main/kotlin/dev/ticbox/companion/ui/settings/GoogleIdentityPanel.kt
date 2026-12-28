@@ -2,8 +2,10 @@ package dev.ticbox.companion.ui.settings
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,7 +40,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Scoped to the page. Neither the result nor the opt-in survives recreation. */
+/** Only a saved record keeps the switch on across visits. Transfer proof stays page-local. */
 @Composable
 internal fun GoogleIdentityPanel(
     demo: Boolean,
@@ -46,9 +48,11 @@ internal fun GoogleIdentityPanel(
 ) {
     val identity = if (demo) null else LocalSystemActions.current.googleIdentity
     val scope = rememberCoroutineScope()
-    var rememberAccount by remember { mutableStateOf(false) }
+    var pendingOptIn by remember { mutableStateOf(false) }
+    var confirmingForget by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(identity != null) }
     var saved by remember { mutableStateOf<PhoneAccount?>(null) }
+    val rememberAccount = saved != null || pendingOptIn
     var storageError by remember { mutableStateOf(false) }
     // Only restore the fact that a request was interrupted, never credentials or consent.
     var signingIn by rememberSaveable { mutableStateOf(false) }
@@ -60,6 +64,7 @@ internal fun GoogleIdentityPanel(
         try {
             if (forget) identity?.forget()
             saved = if (forget) null else identity?.saved()
+            if (forget) pendingOptIn = false
             storageError = false
         } catch (e: CancellationException) {
             throw e
@@ -79,7 +84,10 @@ internal fun GoogleIdentityPanel(
             SwitchRow(
                 stringResource(R.string.identity_remember),
                 checked = rememberAccount,
-                onCheckedChange = { rememberAccount = it },
+                onCheckedChange = { checked ->
+                    if (!checked && saved != null) confirmingForget = true
+                    else pendingOptIn = checked
+                },
                 summary = stringResource(R.string.identity_remember_detail),
                 enabled = !busy,
             )
@@ -111,7 +119,7 @@ internal fun GoogleIdentityPanel(
                             if (response is PhoneVerification.Verified && response.saved) {
                                 saved = response.account
                                 storageError = false
-                                rememberAccount = false
+                                pendingOptIn = false
                             }
                             result = response
                         } finally {
@@ -204,20 +212,39 @@ internal fun GoogleIdentityPanel(
             }
             NavigationRow(
                 stringResource(R.string.identity_forget),
-                onClick = {
-                    if (!busy && showCard) {
-                        busy = true
-                        (result as? PhoneVerification.Verified)?.watchAccount?.clear()
-                        result = null
-                        scope.launch { accessStorage(true) }
-                    }
-                },
+                onClick = { confirmingForget = true },
                 summary = stringResource(R.string.identity_forget_detail),
                 icon = AppIcons.Delete,
                 enabled = !busy && showCard,
                 trailingIcon = null,
             )
         }
+    }
+    if (confirmingForget && showCard) {
+        AlertDialog(
+            onDismissRequest = { confirmingForget = false },
+            title = { Text(stringResource(R.string.identity_forget)) },
+            text = { Text(stringResource(R.string.identity_forget_detail)) },
+            confirmButton = {
+                TextButton(
+                    enabled = !busy,
+                    onClick = {
+                        confirmingForget = false
+                        busy = true
+                        (result as? PhoneVerification.Verified)?.watchAccount?.clear()
+                        result = null
+                        scope.launch { accessStorage(true) }
+                    },
+                ) {
+                    Text(stringResource(R.string.action_clear))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmingForget = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
     }
 }
 
