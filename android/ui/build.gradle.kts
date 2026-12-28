@@ -9,7 +9,14 @@ android {
     namespace = "dev.ticbox.companion.ui"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     buildToolsVersion = "37.0.0"
-    defaultConfig { minSdk = 34 }
+    defaultConfig {
+        minSdk = 34
+        buildConfigField(
+            "String",
+            "TICBOX_VERSION",
+            "\"${rootProject.extra["companionVersionName"]}\"",
+        )
+    }
     testOptions {
         unitTests.isIncludeAndroidResources = true
         // Plain JVM tests may reach android.util.Log through production code.
@@ -27,7 +34,10 @@ android {
                 .forEach { key -> System.getProperty(key)?.let { task.systemProperty(key, it) } }
         }
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

@@ -1,0 +1,26 @@
+<resources>
+    <string name="transfer_stage_identity">Login com o Google</string>
+    <string name="transfer_stage_verify">Verificação da conta</string>
+    <string name="transfer_stage_store">Salvamento da conta</string>
+    <string name="transfer_stage_permissions">Acesso ao Bluetooth</string>
+    <string name="transfer_stage_select">Seleção do relógio</string>
+    <string name="transfer_stage_bond">Pareamento Bluetooth</string>
+    <string name="transfer_stage_connect">Conexão com o relógio</string>
+    <string name="transfer_stage_mode">Verificação do modo de transferência</string>
+    <string name="transfer_stage_inventory">Leitura das contas do relógio</string>
+    <string name="transfer_stage_match">Comparação das contas</string>
+    <string name="transfer_stage_confirm">Confirmação da conta no relógio</string>
+    <string name="transfer_stage_resume">Restabelecimento da conexão</string>
+    <string name="transfer_stage_prepare">Preparação das configurações do relógio</string>
+    <string name="transfer_stage_finish">Aguardando o relógio concluir a configuração</string>
+    <string name="transfer_no_accounts">O relógio não informou nenhuma conta. Confira as contas do Google no relógio antes de continuar.</string>
+    <string name="transfer_multiple_accounts">Este teste só funciona se houver uma única Conta do Google no relógio. Mantenha o pareamento atual.</string>
+    <string name="transfer_invalid_reply">O TicBox não conseguiu ler a resposta do relógio. Confira se há alguma mensagem na tela do relógio.</string>
+    <string name="transfer_rejected">O relógio interrompeu a transferência. Confira os dois dispositivos antes de tentar de novo.</string>
+    <string name="transfer_report_button">Exportar relatório anônimo</string>
+    <string name="transfer_report_title">Revisar relatório</string>
+    <string name="transfer_report_note">Só os dados abaixo serão salvos. Nada será enviado. Você pode anexar o arquivo a uma issue no GitHub.</string>
+    <string name="transfer_report_save">Salvar arquivo</string>
+    <string name="transfer_report_saved">Relatório salvo</string>
+    <string name="transfer_report_failed">Não foi possível salvar o relatório. Tente outro local.</string>
+</resources>

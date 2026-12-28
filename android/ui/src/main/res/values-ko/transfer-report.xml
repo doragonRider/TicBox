@@ -1,0 +1,26 @@
+<resources>
+    <string name="transfer_stage_identity">Google 로그인</string>
+    <string name="transfer_stage_verify">계정 인증</string>
+    <string name="transfer_stage_store">계정 저장</string>
+    <string name="transfer_stage_permissions">블루투스 접근 권한</string>
+    <string name="transfer_stage_select">워치 선택</string>
+    <string name="transfer_stage_bond">블루투스 페어링</string>
+    <string name="transfer_stage_connect">워치 연결</string>
+    <string name="transfer_stage_mode">이전 모드 확인</string>
+    <string name="transfer_stage_inventory">워치 계정 불러오기</string>
+    <string name="transfer_stage_match">계정 일치 여부 확인</string>
+    <string name="transfer_stage_confirm">워치에서 계정 확인</string>
+    <string name="transfer_stage_resume">연결 복구</string>
+    <string name="transfer_stage_prepare">워치 설정 준비</string>
+    <string name="transfer_stage_finish">워치 설정 완료 대기</string>
+    <string name="transfer_no_accounts">워치에서 계정 정보를 보내지 않았습니다. 계속하기 전에 워치의 Google 계정을 확인하세요.</string>
+    <string name="transfer_multiple_accounts">이번 테스트는 워치에 Google 계정이 하나만 있는 경우에만 지원됩니다. 기존 페어링을 유지하세요.</string>
+    <string name="transfer_invalid_reply">TicBox에서 워치의 응답을 읽을 수 없습니다. 워치에 안내 메시지가 표시되는지 확인하세요.</string>
+    <string name="transfer_rejected">워치에서 이전을 중단했습니다. 휴대전화와 워치를 확인한 후 다시 시도하세요.</string>
+    <string name="transfer_report_button">익명 보고서 내보내기</string>
+    <string name="transfer_report_title">보고서 미리보기</string>
+    <string name="transfer_report_note">아래 내용만 저장되며 아무것도 업로드되지 않습니다. 파일을 GitHub 이슈에 첨부할 수 있습니다.</string>
+    <string name="transfer_report_save">파일 저장</string>
+    <string name="transfer_report_saved">보고서가 저장되었습니다</string>
+    <string name="transfer_report_failed">보고서를 저장할 수 없습니다. 다른 위치를 선택하세요.</string>
+</resources>

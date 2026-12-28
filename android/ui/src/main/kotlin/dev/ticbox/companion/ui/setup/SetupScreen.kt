@@ -66,6 +66,9 @@ import dev.ticbox.companion.ui.designsystem.PageScaffold
 import dev.ticbox.companion.ui.designsystem.Reveal
 import dev.ticbox.companion.ui.designsystem.RevealValue
 import dev.ticbox.companion.ui.designsystem.StatusBanner
+import dev.ticbox.companion.ui.pairing.TransferFailureBanner
+import dev.ticbox.companion.ui.pairing.TransferReport
+import dev.ticbox.companion.ui.pairing.switchProblem
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 
@@ -91,7 +94,10 @@ class SetupViewModel(dependencies: CompanionDependencies) : SessionViewModel(dep
                 pairing.watchAccountMatched &&
                 pairing.peer == link.peer &&
                 pairing.linkSessionId == link.sessionId
-        val switching = link.phoneSwitch || matched
+        val switching =
+            link.phoneSwitch ||
+                matched ||
+                (setup.phoneSwitch && !ready && setup.phase == SetupPhase.FAILED)
         // An old Setup run can outlive its watch. Never reuse its success for a new transfer.
         val stale =
             setup.phase == SetupPhase.COMPLETED &&
@@ -178,17 +184,41 @@ fun SetupScreen(onBack: () -> Unit, onDone: () -> Unit) {
                 StatusBanner(stringResource(R.string.pair_keep_confirmed))
             }
             RevealValue(setup.failure) { failure ->
-                StatusBanner(
-                    stringResource(
-                        if (current.phoneSwitch && failure.kind == SetupFailureKind.REMOTE_REJECTED)
-                            R.string.setup_failure_closed
-                        else failure.kind.message
-                    ),
-                    tone = BannerTone.Error,
-                    title = stringResource(R.string.setup_failed_title),
-                )
+                if (setup.phoneSwitch || current.phoneSwitch) {
+                    TransferFailureBanner(
+                        TransferReport(
+                            setup.switchProblem(),
+                            settingsPrepared = setup.dataPreparationCompleted,
+                        ),
+                        if (failure.kind == SetupFailureKind.REMOTE_REJECTED)
+                            R.string.transfer_rejected
+                        else failure.kind.message,
+                    )
+                } else {
+                    StatusBanner(
+                        stringResource(failure.kind.message),
+                        tone = BannerTone.Error,
+                        title = stringResource(R.string.setup_failed_title),
+                    )
+                }
             }
             RevealValue(setup.action) { action ->
+                if (
+                    current.phoneSwitch &&
+                        action.kind in
+                            setOf(
+                                SetupActionKind.INITIAL_DATA_PREPARATION,
+                                SetupActionKind.DATA_SYNC_COMPLETION,
+                            )
+                ) {
+                    TransferFailureBanner(
+                        TransferReport(
+                            setup.switchProblem(),
+                            settingsPrepared = setup.dataPreparationCompleted,
+                        ),
+                        R.string.setup_failure_dependency,
+                    )
+                }
                 ActionCard(setup.runId, action, pending, viewModel)
             }
             Reveal(setup.progress.isNotEmpty()) { StepList(setup, current.phoneSwitch) }

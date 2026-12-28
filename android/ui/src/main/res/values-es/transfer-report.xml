@@ -1,0 +1,26 @@
+<resources>
+    <string name="transfer_stage_identity">Inicio de sesión en Google</string>
+    <string name="transfer_stage_verify">Verificación de la cuenta</string>
+    <string name="transfer_stage_store">Guardado de la cuenta</string>
+    <string name="transfer_stage_permissions">Acceso a Bluetooth</string>
+    <string name="transfer_stage_select">Selección del reloj</string>
+    <string name="transfer_stage_bond">Vinculación por Bluetooth</string>
+    <string name="transfer_stage_connect">Conexión con el reloj</string>
+    <string name="transfer_stage_mode">Comprobación del modo de transferencia</string>
+    <string name="transfer_stage_inventory">Lectura de las cuentas del reloj</string>
+    <string name="transfer_stage_match">Comparación de cuentas</string>
+    <string name="transfer_stage_confirm">Confirmación de la cuenta en el reloj</string>
+    <string name="transfer_stage_resume">Restablecimiento de la conexión</string>
+    <string name="transfer_stage_prepare">Preparación de los ajustes del reloj</string>
+    <string name="transfer_stage_finish">Esperando a que el reloj termine la configuración</string>
+    <string name="transfer_no_accounts">El reloj no ha indicado ninguna cuenta. Comprueba las cuentas de Google del reloj antes de continuar.</string>
+    <string name="transfer_multiple_accounts">Esta prueba solo admite una cuenta de Google en el reloj. Mantén la vinculación actual.</string>
+    <string name="transfer_invalid_reply">TicBox no ha podido leer la respuesta del reloj. Comprueba si hay algún aviso en el reloj.</string>
+    <string name="transfer_rejected">El reloj ha detenido la transferencia. Comprueba ambos dispositivos antes de volver a intentarlo.</string>
+    <string name="transfer_report_button">Exportar informe anónimo</string>
+    <string name="transfer_report_title">Revisar informe</string>
+    <string name="transfer_report_note">Solo se guardarán los datos que se muestran a continuación. No se subirá nada. Puedes adjuntar el archivo a una incidencia en GitHub.</string>
+    <string name="transfer_report_save">Guardar archivo</string>
+    <string name="transfer_report_saved">Informe guardado</string>
+    <string name="transfer_report_failed">No se ha podido guardar el informe. Prueba con otra ubicación.</string>
+</resources>

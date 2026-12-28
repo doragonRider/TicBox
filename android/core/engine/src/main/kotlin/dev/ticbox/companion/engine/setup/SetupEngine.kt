@@ -95,7 +95,7 @@ class SetupEngine(
         }
         Run(ids.incrementAndGet(), peer, link.sessionId, options, link.phoneSwitch, owner).also {
             active = it
-            mutableState.value = SetupSnapshot(runId = it.id, peer = peer, sessionId = it.session, phase = SetupPhase.RUNNING)
+            mutableState.value = SetupSnapshot(runId = it.id, peer = peer, sessionId = it.session, phase = SetupPhase.RUNNING, phoneSwitch = it.phoneSwitch)
             val run = it
             run.job.invokeOnCompletion {
                 synchronized(lock) {

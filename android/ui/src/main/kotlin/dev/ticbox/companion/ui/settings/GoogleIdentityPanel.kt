@@ -17,6 +17,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.ticbox.companion.api.TransferCause
+import dev.ticbox.companion.api.TransferProblem
+import dev.ticbox.companion.api.TransferStage
 import dev.ticbox.companion.api.WatchAccountMatch
 import dev.ticbox.companion.ui.LocalSystemActions
 import dev.ticbox.companion.ui.PhoneAccount
@@ -34,6 +37,9 @@ import dev.ticbox.companion.ui.designsystem.RevealValue
 import dev.ticbox.companion.ui.designsystem.StatusBanner
 import dev.ticbox.companion.ui.designsystem.SwitchRow
 import dev.ticbox.companion.ui.designsystem.ValueRow
+import dev.ticbox.companion.ui.pairing.TransferFailureBanner
+import dev.ticbox.companion.ui.pairing.TransferReport
+import dev.ticbox.companion.ui.pairing.transferProblem
 import java.text.DateFormat
 import java.util.Date
 import kotlinx.coroutines.CancellationException
@@ -45,6 +51,7 @@ import kotlinx.coroutines.launch
 internal fun GoogleIdentityPanel(
     demo: Boolean,
     onTransfer: ((WatchAccountMatch) -> Unit)? = null,
+    onVerificationStarted: () -> Unit = {},
 ) {
     val identity = if (demo) null else LocalSystemActions.current.googleIdentity
     val scope = rememberCoroutineScope()
@@ -97,6 +104,7 @@ internal fun GoogleIdentityPanel(
             onClick = {
                 if (!busy) {
                     busy = true
+                    onVerificationStarted()
                     signingIn = !demo
                     (result as? PhoneVerification.Verified)?.watchAccount?.clear()
                     result = null
@@ -162,10 +170,18 @@ internal fun GoogleIdentityPanel(
             }
         }
         Reveal(verified != null && account == null) {
-            StatusBanner(stringResource(R.string.pair_keep_unsupported), tone = BannerTone.Warning)
+            TransferFailureBanner(
+                TransferReport(TransferProblem(TransferStage.VERIFY, TransferCause.UNSUPPORTED)),
+                R.string.pair_keep_unsupported,
+                BannerTone.Warning,
+            )
         }
         Reveal(expired) {
-            StatusBanner(stringResource(R.string.pair_keep_expired), tone = BannerTone.Warning)
+            TransferFailureBanner(
+                TransferReport(TransferProblem(TransferStage.VERIFY, TransferCause.EXPIRED)),
+                R.string.pair_keep_expired,
+                BannerTone.Warning,
+            )
         }
         Reveal(account != null && !expired, spacing = 12.dp) {
             StatusBanner(stringResource(R.string.pair_keep_ready))
@@ -184,10 +200,10 @@ internal fun GoogleIdentityPanel(
         }
     }
     RevealValue(result as? Failure) {
-        StatusBanner(
-            stringResource(it.message),
-            tone = if (it == Failure.Cancelled) BannerTone.Info else BannerTone.Error,
-        )
+        val tone = if (it == Failure.Cancelled) BannerTone.Info else BannerTone.Error
+        if (onTransfer != null && !demo)
+            TransferFailureBanner(TransferReport(it.transferProblem()), it.message, tone)
+        else StatusBanner(stringResource(it.message), tone = tone)
     }
     Reveal(storageError) {
         StatusBanner(stringResource(R.string.identity_storage_error), tone = BannerTone.Error)

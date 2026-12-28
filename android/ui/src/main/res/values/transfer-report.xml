@@ -1,0 +1,26 @@
+<resources>
+    <string name="transfer_stage_identity">Google sign-in</string>
+    <string name="transfer_stage_verify">Account verification</string>
+    <string name="transfer_stage_store">Saving the account</string>
+    <string name="transfer_stage_permissions">Bluetooth access</string>
+    <string name="transfer_stage_select">Watch selection</string>
+    <string name="transfer_stage_bond">Bluetooth pairing</string>
+    <string name="transfer_stage_connect">Connecting to the watch</string>
+    <string name="transfer_stage_mode">Checking transfer mode</string>
+    <string name="transfer_stage_inventory">Reading watch accounts</string>
+    <string name="transfer_stage_match">Matching accounts</string>
+    <string name="transfer_stage_confirm">Confirming the account on the watch</string>
+    <string name="transfer_stage_resume">Restoring the connection</string>
+    <string name="transfer_stage_prepare">Preparing watch settings</string>
+    <string name="transfer_stage_finish">Waiting for the watch to finish setup</string>
+    <string name="transfer_no_accounts">The watch reported no accounts. Check its Google accounts before continuing.</string>
+    <string name="transfer_multiple_accounts">This test supports only one Google account on the watch. Keep your existing pairing.</string>
+    <string name="transfer_invalid_reply">TicBox couldn’t read the watch’s reply. Check the watch for a prompt.</string>
+    <string name="transfer_rejected">The watch stopped the transfer. Check both devices before trying again.</string>
+    <string name="transfer_report_button">Export anonymous report</string>
+    <string name="transfer_report_title">Review report</string>
+    <string name="transfer_report_note">Only the details below will be saved. Nothing is uploaded. You can attach the file to a GitHub issue.</string>
+    <string name="transfer_report_save">Save file</string>
+    <string name="transfer_report_saved">Report saved</string>
+    <string name="transfer_report_failed">Couldn’t save the report. Try another location.</string>
+</resources>

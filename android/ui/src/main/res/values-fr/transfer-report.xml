@@ -1,0 +1,26 @@
+<resources>
+    <string name="transfer_stage_identity">Connexion à Google</string>
+    <string name="transfer_stage_verify">Vérification du compte</string>
+    <string name="transfer_stage_store">Enregistrement du compte</string>
+    <string name="transfer_stage_permissions">Accès au Bluetooth</string>
+    <string name="transfer_stage_select">Sélection de la montre</string>
+    <string name="transfer_stage_bond">Association Bluetooth</string>
+    <string name="transfer_stage_connect">Connexion à la montre</string>
+    <string name="transfer_stage_mode">Vérification du mode de transfert</string>
+    <string name="transfer_stage_inventory">Lecture des comptes de la montre</string>
+    <string name="transfer_stage_match">Comparaison des comptes</string>
+    <string name="transfer_stage_confirm">Confirmation du compte sur la montre</string>
+    <string name="transfer_stage_resume">Rétablissement de la connexion</string>
+    <string name="transfer_stage_prepare">Préparation des paramètres de la montre</string>
+    <string name="transfer_stage_finish">En attente de la fin de la configuration sur la montre</string>
+    <string name="transfer_no_accounts">La montre n’a signalé aucun compte. Vérifiez les comptes Google de la montre avant de continuer.</string>
+    <string name="transfer_multiple_accounts">Ce test ne prend en charge qu’un seul compte Google sur la montre. Conservez l’association actuelle.</string>
+    <string name="transfer_invalid_reply">TicBox n’a pas pu lire la réponse de la montre. Vérifiez si un message s’affiche sur la montre.</string>
+    <string name="transfer_rejected">La montre a interrompu le transfert. Vérifiez les deux appareils avant de réessayer.</string>
+    <string name="transfer_report_button">Exporter un rapport anonyme</string>
+    <string name="transfer_report_title">Vérifier le rapport</string>
+    <string name="transfer_report_note">Seuls les détails ci-dessous seront enregistrés. Rien ne sera envoyé. Vous pouvez joindre le fichier à un ticket sur GitHub.</string>
+    <string name="transfer_report_save">Enregistrer le fichier</string>
+    <string name="transfer_report_saved">Rapport enregistré</string>
+    <string name="transfer_report_failed">Impossible d’enregistrer le rapport. Essayez un autre emplacement.</string>
+</resources>

@@ -1,5 +1,7 @@
 package dev.ticbox.companion.engine
 
+import dev.ticbox.companion.api.TransferCause
+import dev.ticbox.companion.api.TransferStage
 import dev.ticbox.companion.api.WatchAccountMatch
 import dev.ticbox.companion.protocol.DecodedStruct
 import dev.ticbox.companion.protocol.MigrationProtocol
@@ -18,6 +20,7 @@ internal class MigrationAccountNegotiation(
     private val queryIntervalMillis: Long,
     private val send: suspend (ByteArray) -> Unit,
     private val receive: suspend () -> List<DecodedStruct>,
+    private val onStage: (TransferStage) -> Unit = {},
     private val diagnostic: (String, Map<String, String>) -> Unit,
 ) {
     suspend fun awaitConfirmation() = coroutineScope {
@@ -31,7 +34,8 @@ internal class MigrationAccountNegotiation(
                 diagnostic("accounts_query_written", mapOf("attempt" to (attempt + 1).toString()))
                 if (withTimeoutOrNull(queryIntervalMillis) { accountsReceived.await(); true } == true) return@launch
             }
-            throw IOException("Watch transfer account query received no response")
+            if (account == null) throw IOException("Watch transfer account query received no response")
+            throw MigrationProtocolException("Watch transfer account query received no response", TransferCause.TIMEOUT)
         }
         var emptyDecisionWritten = false
         while (true) {
@@ -48,12 +52,12 @@ internal class MigrationAccountNegotiation(
                     MigrationProtocol.ACCOUNT_MATCHING -> {
                         val matching = control.accountMatching
                         if (matching == null) {
-                            if (account != null) throw MigrationProtocolException("transfer_mismatch")
+                            if (account != null) throw MigrationProtocolException("transfer_invalid_reply", TransferCause.MALFORMED_REPLY)
                             continue
                         }
                         if (account != null && (matching.errorMessage != null || envelope.notices.isNotEmpty() ||
                             control.unknownFields.isNotEmpty() || matching.unknownFields.isNotEmpty())) {
-                            throw MigrationProtocolException("transfer_mismatch")
+                            throw MigrationProtocolException("transfer_invalid_reply", TransferCause.MALFORMED_REPLY)
                         }
                         when (matching.operation) {
                             MigrationProtocol.ACCOUNTS_RESPONSE -> {
@@ -67,22 +71,29 @@ internal class MigrationAccountNegotiation(
                                         "Watch transfer with Google accounts requires account matching; no accounts were removed",
                                     )
                                 } else {
+                                    onStage(TransferStage.MATCH)
                                     val record = matching.accounts.singleOrNull()
-                                    if (!account.isFresh()) throw MigrationProtocolException("transfer_expired")
-                                    if (record == null || record.unknownFields.isNotEmpty() ||
-                                        !account.matches(record["accountId"] as? String, record["accountName"] as? String)) {
-                                        throw MigrationProtocolException("transfer_mismatch")
+                                    if (!account.isFresh()) throw MigrationProtocolException("transfer_expired", TransferCause.EXPIRED)
+                                    val cause = when {
+                                        matching.accounts.isEmpty() -> TransferCause.NO_ACCOUNT
+                                        record == null -> TransferCause.MULTIPLE_ACCOUNTS
+                                        record.unknownFields.isNotEmpty() || (record["accountId"] as? String).isNullOrBlank() ||
+                                            (record["accountName"] as? String).isNullOrBlank() -> TransferCause.MALFORMED_REPLY
+                                        !account.matches(record["accountId"] as? String, record["accountName"] as? String) -> TransferCause.MISMATCH
+                                        else -> null
                                     }
+                                    if (cause != null) throw MigrationProtocolException("transfer_mismatch", cause)
                                 }
                                 decisionNeeded = !emptyDecisionWritten
+                                if (emptyDecisionWritten) onStage(TransferStage.CONFIRM)
                             }
                             MigrationProtocol.REMOVE_ACCOUNTS_CONFIRM -> {
-                                if (account != null && matching.accounts.isNotEmpty()) throw MigrationProtocolException("transfer_mismatch")
+                                if (account != null && matching.accounts.isNotEmpty()) throw MigrationProtocolException("transfer_invalid_reply", TransferCause.MALFORMED_REPLY)
                                 if (decisionWrittenBeforeRead) confirmed = true
                                 else diagnostic("unsolicited_confirmation_ignored", emptyMap())
                             }
                             else -> {
-                                if (account != null) throw MigrationProtocolException("transfer_mismatch")
+                                if (account != null) throw MigrationProtocolException("transfer_invalid_reply", TransferCause.MALFORMED_REPLY)
                                 diagnostic("account_operation_ignored", mapOf("operation" to matching.operation.toString()))
                             }
                         }
@@ -93,6 +104,7 @@ internal class MigrationAccountNegotiation(
             // Validate the entire read (including any subsequent cancellation or conflicting
             // inventory) before responding. This operation never encodes account records.
             if (decisionNeeded) {
+                onStage(TransferStage.CONFIRM)
                 send(MigrationProtocol.accountOperation(MigrationProtocol.REMOVE_ACCOUNTS))
                 emptyDecisionWritten = true
                 diagnostic("empty_account_decision_written", mapOf("removalCount" to "0"))
@@ -113,12 +125,14 @@ internal fun checkSessionControl(envelope: DecodedStruct) {
         MigrationProtocol.TERMINATE_ASSOCIATION -> throw AssociationTerminatedException()
         MigrationProtocol.MIGRATION_FAILED, MigrationProtocol.MIGRATION_CANCELLED -> throw MigrationProtocolException(
             "Watch transfer was stopped by the watch (control ${control.type})",
+            if (control.type == MigrationProtocol.MIGRATION_CANCELLED) TransferCause.WATCH_CANCELLED else TransferCause.WATCH_REJECTED,
         )
         MigrationProtocol.ACCOUNT_MATCHING -> {
             val operation = control.accountMatching?.operation
             when (operation) {
                 MigrationProtocol.CANCEL, MigrationProtocol.REMOTE_ERROR -> throw MigrationProtocolException(
                     "Watch rejected transfer account negotiation (operation $operation)",
+                    if (operation == MigrationProtocol.CANCEL) TransferCause.WATCH_CANCELLED else TransferCause.WATCH_REJECTED,
                 )
             }
         }
@@ -126,4 +140,4 @@ internal fun checkSessionControl(envelope: DecodedStruct) {
 }
 
 internal class AssociationTerminatedException : IOException("Watch terminated this peer association")
-internal class MigrationProtocolException(message: String) : IOException(message)
+internal class MigrationProtocolException(message: String, val fault: TransferCause = TransferCause.PROTOCOL) : IOException(message)

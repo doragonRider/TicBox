@@ -1,6 +1,11 @@
 package dev.ticbox.companion.ui
 
 import android.graphics.Bitmap
+import android.net.Uri
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -22,6 +27,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.core.app.ActivityOptionsCompat
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import dev.ticbox.companion.api.PairingClient
@@ -45,6 +51,7 @@ import dev.ticbox.companion.ui.navigation.PairingRoute
 import dev.ticbox.companion.ui.navigation.SetupRoute
 import dev.ticbox.companion.ui.session.SessionState
 import dev.ticbox.companion.ui.settings.GoogleIdentityPanel
+import java.io.ByteArrayOutputStream
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -57,6 +64,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -274,6 +282,8 @@ class GoogleIdentityRenderTest {
                 sessionId = link.sessionId,
                 phase = SetupPhase.RUNNING,
                 currentStep = SetupStep.COMPLETE,
+                dataPreparationCompleted = true,
+                phoneSwitch = true,
                 progress = progress(SetupStepState.RUNNING),
             )
         setup.state.value = running
@@ -287,6 +297,11 @@ class GoogleIdentityRenderTest {
             )
         capture("$prefix-switch-timeout")
         text(R.string.setup_failure_timeout).assertIsDisplayed()
+        click(R.string.transfer_report_button)
+        compose.onNodeWithText("code=T14-02", substring = true).assertIsDisplayed()
+        capture("$prefix-report", dialog = true)
+        text(R.string.action_cancel).performClick()
+        compose.waitForIdle()
         text(R.string.pair_transfer_watch).assertIsDisplayed()
         text(R.string.action_try_again).performScrollTo().assertIsDisplayed()
         text(R.string.setup_complete_title).assertDoesNotExist()
@@ -350,12 +365,68 @@ class GoogleIdentityRenderTest {
             PairingSnapshot(
                 operationId = 57,
                 phase = PairingPhase.FAILED,
+                associationObserved = true,
+                bonded = true,
                 failure = PairingFailure(PairingFailureKind.LINK, "transfer_mismatch"),
             )
         compose.waitForIdle()
         text(R.string.pair_keep_continue).assertDoesNotExist()
         text(R.string.pair_keep_mismatch).performScrollTo().assertIsDisplayed()
         capture("en-mismatch")
+        click(R.string.transfer_report_button)
+        compose.onNodeWithText("code=T10-17", substring = true).assertIsDisplayed()
+        capture("en-match-report", dialog = true)
+    }
+
+    @Test
+    fun signInFailureCanBeReviewedAndSavedWithoutSendingAnything() {
+        val uri = Uri.parse("content://example.test/transfer-report")
+        val stream = ByteArrayOutputStream()
+        shadowOf(context.contentResolver).registerOutputStream(uri, stream)
+        val launches = mutableListOf<String>()
+        val documents =
+            object : ActivityResultRegistryOwner {
+                override val activityResultRegistry =
+                    object : ActivityResultRegistry() {
+                        override fun <I, O> onLaunch(
+                            requestCode: Int,
+                            contract: ActivityResultContract<I, O>,
+                            input: I,
+                            options: ActivityOptionsCompat?,
+                        ) {
+                            launches.add(input.toString())
+                            dispatchResult(requestCode, uri)
+                        }
+                    }
+            }
+        failure = PhoneVerification.Failure.Network
+        savedAccount = PhoneAccount("private@example.org", 1800000000000)
+        val base = watch.session(key = "service", client = phoneClient)
+        val deps = TestDependencies(FakeSessions(SessionState.Ready(base)))
+        compose.setContent {
+            CompositionLocalProvider(LocalActivityResultRegistryOwner provides documents) {
+                nav = rememberNavController()
+                CompanionApp(deps, actions, nav)
+            }
+        }
+        compose.runOnIdle { nav.navigate(PairingRoute) }
+        click(R.string.pair_transfer_watch)
+        click(R.string.pair_keep_account)
+        click(R.string.identity_verify)
+        click(R.string.transfer_report_button)
+        compose.onNodeWithText("code=T02-06", substring = true).assertIsDisplayed()
+        text(R.string.action_cancel).performClick()
+        compose.waitForIdle()
+        assertTrue(launches.isEmpty())
+        click(R.string.transfer_report_button)
+        text(R.string.transfer_report_save).performClick()
+        compose.waitUntil(5000) { stream.size() > 0 }
+        assertEquals(listOf("ticbox-T02-06.txt"), launches)
+        val content = stream.toString("UTF-8")
+        assertTrue("stage=VERIFY" in content && "cause=NETWORK" in content)
+        assertTrue("app=" + BuildConfig.TICBOX_VERSION in content)
+        assertTrue("private" !in content && "1800000000000" !in content)
+        assertEquals(0, transfers)
     }
 
     @Test

@@ -1,0 +1,26 @@
+<resources>
+    <string name="transfer_stage_identity">Google ログイン</string>
+    <string name="transfer_stage_verify">アカウントの確認</string>
+    <string name="transfer_stage_store">アカウントの保存</string>
+    <string name="transfer_stage_permissions">Bluetooth の使用許可</string>
+    <string name="transfer_stage_select">ウォッチの選択</string>
+    <string name="transfer_stage_bond">Bluetooth ペア設定</string>
+    <string name="transfer_stage_connect">ウォッチへの接続</string>
+    <string name="transfer_stage_mode">移行モードの確認</string>
+    <string name="transfer_stage_inventory">ウォッチのアカウントの読み取り</string>
+    <string name="transfer_stage_match">アカウントの照合</string>
+    <string name="transfer_stage_confirm">ウォッチでのアカウント確認</string>
+    <string name="transfer_stage_resume">接続の復元</string>
+    <string name="transfer_stage_prepare">ウォッチの設定の準備</string>
+    <string name="transfer_stage_finish">ウォッチの設定完了待ち</string>
+    <string name="transfer_no_accounts">ウォッチからアカウント情報が返されませんでした。続行する前にウォッチの Google アカウントを確認してください。</string>
+    <string name="transfer_multiple_accounts">今回のテストでは、ウォッチの Google アカウントが 1 つの場合のみ対応しています。現在のペア設定は解除しないでください。</string>
+    <string name="transfer_invalid_reply">TicBox でウォッチの応答を読み取れませんでした。ウォッチにメッセージが表示されていないか確認してください。</string>
+    <string name="transfer_rejected">ウォッチが移行を停止しました。スマートフォンとウォッチを確認してから、もう一度お試しください。</string>
+    <string name="transfer_report_button">匿名レポートをエクスポート</string>
+    <string name="transfer_report_title">レポートの確認</string>
+    <string name="transfer_report_note">以下の内容のみが保存されます。データはアップロードされません。ファイルは GitHub の Issue に添付できます。</string>
+    <string name="transfer_report_save">ファイルを保存</string>
+    <string name="transfer_report_saved">レポートを保存しました</string>
+    <string name="transfer_report_failed">レポートを保存できませんでした。別の保存先をお試しください。</string>
+</resources>

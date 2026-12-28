@@ -1,0 +1,26 @@
+<resources>
+    <string name="transfer_stage_identity">Google 登入</string>
+    <string name="transfer_stage_verify">驗證帳戶</string>
+    <string name="transfer_stage_store">儲存帳戶</string>
+    <string name="transfer_stage_permissions">藍牙權限</string>
+    <string name="transfer_stage_select">選取手錶</string>
+    <string name="transfer_stage_bond">藍牙配對</string>
+    <string name="transfer_stage_connect">連線至手錶</string>
+    <string name="transfer_stage_mode">檢查轉移模式</string>
+    <string name="transfer_stage_inventory">讀取手錶上的帳戶</string>
+    <string name="transfer_stage_match">比對帳戶</string>
+    <string name="transfer_stage_confirm">在手錶上確認帳戶</string>
+    <string name="transfer_stage_resume">恢復連線</string>
+    <string name="transfer_stage_prepare">準備手錶設定</string>
+    <string name="transfer_stage_finish">等待手錶完成設定</string>
+    <string name="transfer_no_accounts">手錶未傳回任何帳戶。請先檢查手錶上的 Google 帳戶，再繼續操作。</string>
+    <string name="transfer_multiple_accounts">這次測試僅適用於手錶上只有一個 Google 帳戶的情況。請保留現有配對。</string>
+    <string name="transfer_invalid_reply">TicBox 無法讀取手錶的回應。請查看手錶上是否出現提示。</string>
+    <string name="transfer_rejected">手錶已停止轉移。請檢查手機和手錶後再試一次。</string>
+    <string name="transfer_report_button">匯出匿名報告</string>
+    <string name="transfer_report_title">預覽報告</string>
+    <string name="transfer_report_note">只會儲存以下內容，不會上傳任何資料。你可以將檔案附加到 GitHub Issue。</string>
+    <string name="transfer_report_save">儲存檔案</string>
+    <string name="transfer_report_saved">已儲存報告</string>
+    <string name="transfer_report_failed">無法儲存報告，請嘗試其他位置。</string>
+</resources>

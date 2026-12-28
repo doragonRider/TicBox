@@ -9,6 +9,9 @@ import dev.ticbox.companion.api.ProtocolDiagnostic
 import dev.ticbox.companion.api.ChannelBackend
 import dev.ticbox.companion.api.WearChannel
 import dev.ticbox.companion.api.WatchAccountMatch
+import dev.ticbox.companion.api.TransferStage
+import dev.ticbox.companion.api.TransferProblem
+import dev.ticbox.companion.api.TransferCause
 import dev.ticbox.companion.api.PairingFailure
 import dev.ticbox.companion.api.PairingFailureKind
 import dev.ticbox.companion.api.PairingWorkflowException
@@ -163,16 +166,28 @@ class SessionEngine(
 
     private class WatchTransfer(val account: WatchAccountMatch, val owner: Job) {
         val result = CompletableDeferred<ConnectionState>()
+        var stage = TransferStage.CONNECT
         var watchNode: String? = null
         var previousNode: String? = null
 
         fun checkActive() {
-            if (!owner.isActive || !account.isFresh()) throw MigrationProtocolException("transfer_expired")
+            if (!owner.isActive || !account.isFresh()) throw MigrationProtocolException("transfer_expired", TransferCause.EXPIRED)
         }
     }
 
-    private fun transferFailure(reason: String) =
-        PairingWorkflowException(PairingFailure(PairingFailureKind.LINK, reason))
+    private fun transferFailure(reason: String, problem: TransferProblem? = null) =
+        PairingWorkflowException(PairingFailure(PairingFailureKind.LINK, reason, transferProblem = problem))
+
+    private fun transferCause(failure: Exception) = when (failure) {
+        is MigrationProtocolException -> failure.fault
+        is AssociationTerminatedException -> TransferCause.ASSOCIATION_ENDED
+        is ClientTimeoutException -> TransferCause.TIMEOUT
+        is SecurityException -> TransferCause.DENIED
+        is ProtocolSessionException, is dev.ticbox.companion.protocol.ProtocolException -> TransferCause.PROTOCOL
+        is EOFException, is NotConnectedException -> TransferCause.DISCONNECTED
+        is IOException -> TransferCause.TRANSPORT
+        else -> TransferCause.UNKNOWN
+    }
 
     private suspend fun startConnection(peer: PeerAddress, transfer: WatchTransfer?): Long = lifecycle.withLock {
         scope.coroutineContext.ensureActive()
@@ -636,6 +651,8 @@ class SessionEngine(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
+            transfer?.result?.completeExceptionally(transferFailure("transfer_interrupted",
+                TransferProblem(TransferStage.CONNECT, TransferCause.STORAGE)))
             publish(epoch, ConnectionState(
                 phase = ConnectionPhase.FAILED,
                 peer = peer,
@@ -692,11 +709,12 @@ class SessionEngine(
                 mutableEvents.tryEmit(BackendEvent.ConnectionInterrupted(peer, sessionId, description, retry))
                 if (!retry) {
                     if (awaitingMatch) {
-                        val reason = when (failure.message) {
+                        val reason = when ((failure as? MigrationProtocolException)?.message) {
                             "transfer_mismatch", "transfer_expired", "transfer_mode" -> failure.message!!
                             else -> "transfer_interrupted"
                         }
-                        transfer?.result?.completeExceptionally(transferFailure(reason))
+                        val attempt = checkNotNull(transfer)
+                        attempt.result.completeExceptionally(transferFailure(reason, TransferProblem(attempt.stage, transferCause(failure))))
                     }
                     return
                 }
@@ -735,8 +753,10 @@ class SessionEngine(
         try {
             // Assignment happens inside the timeout, so finally also owns a transport acquired
             // just as the timeout expires. Acquisition's earlier race is the factory's contract.
+            transfer?.stage = TransferStage.CONNECT
             trace("transport_connect_started")
             clientTimeout(config.connectTimeoutMillis, "Transport connection") { acquired = transports.open(peer) }
+            transfer?.stage = TransferStage.MODE
             stage = "sending_connect"
             trace("rfcomm_opened")
             val current = ActiveSession(epoch, sessionId, peer, checkNotNull(acquired), identity)
@@ -812,11 +832,15 @@ class SessionEngine(
             val peerMigrating = connect.isMigrating == true
             if (transfer != null) {
                 transfer.checkActive()
-                if (!peerMigrating || connect.previousNodeId.isNullOrBlank() || connect.previousNodeId == identity.nodeId ||
+                val blocked = when {
+                    !peerMigrating -> TransferCause.NOT_MIGRATING
+                    connect.previousNodeId.isNullOrBlank() -> TransferCause.OLD_NODE_MISSING
+                    connect.previousNodeId == identity.nodeId -> TransferCause.SAME_NODE
                     (transfer.watchNode != null && transfer.watchNode != connect.nodeId) ||
-                    (transfer.previousNode != null && transfer.previousNode != connect.previousNodeId)) {
-                    throw MigrationProtocolException("transfer_mode")
+                        (transfer.previousNode != null && transfer.previousNode != connect.previousNodeId) -> TransferCause.PEER_CHANGED
+                    else -> null
                 }
+                if (blocked != null) throw MigrationProtocolException("transfer_mode", blocked)
                 transfer.watchNode = connect.nodeId
                 transfer.previousNode = connect.previousNodeId
             }
@@ -828,6 +852,7 @@ class SessionEngine(
             }
             if (peerMigrating) {
                 stage = "migration_accounts"
+                transfer?.stage = TransferStage.INVENTORY
                 recordDiagnostic(ProtocolDiagnostic("migration", "negotiation_started", peer = peer, sessionId = sessionId,
                     details = mapOf("previousNodePresent" to (connect.previousNodeId != null).toString(),
                         "previousNodeMatchesLocal" to (connect.previousNodeId == identity.nodeId).toString())))
@@ -836,6 +861,7 @@ class SessionEngine(
                 clientTimeout(config.migrationTimeoutMillis, "Watch transfer negotiation") {
                     MigrationAccountNegotiation(
                         account = transfer?.account,
+                        onStage = { transfer?.stage = it },
                         queryIntervalMillis = config.migrationQueryIntervalMillis,
                         send = { envelope ->
                             clientTimeout(config.writeTimeoutMillis, "Migration control write") {
@@ -861,7 +887,7 @@ class SessionEngine(
                             }
                             val envelopes = messages.mapNotNull { message ->
                                 val decoded = decodeEnvelope(current, message)
-                                if (transfer != null && decoded == null) throw MigrationProtocolException("transfer_mismatch")
+                                if (transfer != null && decoded == null) throw MigrationProtocolException("transfer_invalid_reply", TransferCause.MALFORMED_REPLY)
                                 decoded?.also { envelope ->
                                     checkSessionControl(envelope)
                                     WearMessages.connectOrNull(envelope)?.let { validateConnect(it, identity, connect) }
@@ -883,6 +909,7 @@ class SessionEngine(
                 // this transport, decoder, assembler and writer; only a real later disconnect
                 // starts an ordinary CONNECT. The buffered confirmation batch has been fully
                 // checked for cancellation or termination before any business callback starts.
+                transfer?.stage = TransferStage.RESUME
                 readiness.nextMigrationMode = false
             }
             current.phoneSwitch = phoneSwitches.open(peer, identity.nodeId, connect.nodeId, starting = peerMigrating)

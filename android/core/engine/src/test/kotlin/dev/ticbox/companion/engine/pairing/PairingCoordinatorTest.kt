@@ -251,6 +251,7 @@ class PairingCoordinatorTest {
             runCurrent()
             val result = coordinator.state.value
             assertEquals(!alreadyPaired, result.watchAccountMatched)
+            if (alreadyPaired) assertEquals("T05-10", result.failure?.transferProblem?.code)
             assertEquals(if (alreadyPaired) PairingPhase.FAILED else PairingPhase.COMPLETED, result.phase)
             assertEquals(if (alreadyPaired) 0 else 1, requests)
             assertTrue(platform.cleared.isEmpty())

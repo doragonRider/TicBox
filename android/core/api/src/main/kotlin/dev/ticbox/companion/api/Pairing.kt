@@ -30,7 +30,8 @@ data class PairingOptions(
 data class PairingAssociation(val id: Int, val peer: PeerAddress?, val displayName: String? = null, val watchProfile: Boolean = false)
 data class AssociationMapping(val associationId: Int, val peer: PeerAddress, val watchProfile: Boolean, val observedAtMillis: Long)
 enum class PairingFailureKind { PLATFORM_UNAVAILABLE, PERMISSION_DENIED, ASSOCIATION, BOND, LINK, PERMISSION_TRANSFER, TIMEOUT, UNEXPECTED }
-data class PairingFailure(val kind: PairingFailureKind, val reason: String, val retryable: Boolean = true)
+data class PairingFailure(val kind: PairingFailureKind, val reason: String, val retryable: Boolean = true,
+    val transferProblem: TransferProblem? = null)
 
 data class PairingSnapshot(
     val operationId: Long = 0,

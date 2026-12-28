@@ -1,0 +1,26 @@
+<resources>
+    <string name="transfer_stage_identity">Bei Google anmelden</string>
+    <string name="transfer_stage_verify">Konto bestätigen</string>
+    <string name="transfer_stage_store">Konto speichern</string>
+    <string name="transfer_stage_permissions">Bluetooth-Zugriff</string>
+    <string name="transfer_stage_select">Uhr auswählen</string>
+    <string name="transfer_stage_bond">Bluetooth-Kopplung</string>
+    <string name="transfer_stage_connect">Verbindung zur Uhr herstellen</string>
+    <string name="transfer_stage_mode">Übertragungsmodus prüfen</string>
+    <string name="transfer_stage_inventory">Konten auf der Uhr auslesen</string>
+    <string name="transfer_stage_match">Konten abgleichen</string>
+    <string name="transfer_stage_confirm">Konto auf der Uhr bestätigen</string>
+    <string name="transfer_stage_resume">Verbindung wiederherstellen</string>
+    <string name="transfer_stage_prepare">Uhreinstellungen vorbereiten</string>
+    <string name="transfer_stage_finish">Auf Abschluss der Einrichtung auf der Uhr warten</string>
+    <string name="transfer_no_accounts">Die Uhr hat keine Konten gemeldet. Prüfe die Google-Konten auf der Uhr, bevor du fortfährst.</string>
+    <string name="transfer_multiple_accounts">Für diesen Test darf auf der Uhr nur ein Google-Konto eingerichtet sein. Behalte die bestehende Kopplung bei.</string>
+    <string name="transfer_invalid_reply">TicBox konnte die Antwort der Uhr nicht lesen. Prüfe, ob auf der Uhr eine Aufforderung angezeigt wird.</string>
+    <string name="transfer_rejected">Die Uhr hat die Übertragung abgebrochen. Prüfe beide Geräte, bevor du es erneut versuchst.</string>
+    <string name="transfer_report_button">Anonymen Bericht exportieren</string>
+    <string name="transfer_report_title">Bericht prüfen</string>
+    <string name="transfer_report_note">Nur die folgenden Angaben werden gespeichert. Es wird nichts hochgeladen. Du kannst die Datei an ein GitHub-Issue anhängen.</string>
+    <string name="transfer_report_save">Datei speichern</string>
+    <string name="transfer_report_saved">Bericht gespeichert</string>
+    <string name="transfer_report_failed">Der Bericht konnte nicht gespeichert werden. Wähle einen anderen Speicherort.</string>
+</resources>

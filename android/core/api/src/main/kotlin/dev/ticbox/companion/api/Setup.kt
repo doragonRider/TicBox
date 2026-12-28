@@ -103,6 +103,8 @@ data class SetupSnapshot(
     val watchOobeDoneObserved: Boolean = false,
     /** Dedicated watch_setup_complete notification from the switching watch. */
     val phoneSwitchConfirmed: Boolean = false,
+    /** Retain the type of this run even when the link drops during setup. */
+    val phoneSwitch: Boolean = false,
     /** Local locale/settings preparation, independent from wire data synchronization. */
     val dataPreparationCompleted: Boolean = false,
     val dataSyncCompletionObserved: Boolean = false,

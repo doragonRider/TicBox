@@ -167,7 +167,15 @@ class PairingCoordinator(
             phase(operation, PairingPhase.COMPLETED)
         } catch (cancelled: CancellationException) {
             val failure = synchronized(lock) { operation.linkFailure }
-            if (failure == null) phase(operation, PairingPhase.CANCELLED) else fail(operation, failure)
+            when {
+                failure != null -> fail(operation, failure)
+                // A dismissed system chooser cancels its own deferred. An explicit TicBox
+                // cancellation already detached the operation and must not become an error.
+                operation.account != null && operation.job.isActive && state.value.phase == PairingPhase.ASSOCIATING ->
+                    fail(operation, PairingFailure(PairingFailureKind.ASSOCIATION, "association_cancelled",
+                        transferProblem = TransferProblem(TransferStage.SELECT, TransferCause.CANCELLED)))
+                else -> phase(operation, PairingPhase.CANCELLED)
+            }
         } catch (problem: PairingWorkflowException) {
             fail(operation, problem.failure)
         } catch (problem: Exception) {
@@ -236,8 +244,37 @@ class PairingCoordinator(
     }
     private fun fail(operation: Operation, failure: PairingFailure) {
         log(operation, "failed", mapOf("kind" to failure.kind.name, "reason" to failure.reason))
-        update(operation) { it.copy(phase = PairingPhase.FAILED, failure = failure,
-            permissionTransfer = if (it.permissionTransfer in setOf(PairingPermissionTransfer.WAITING_FOR_CONSENT, PairingPermissionTransfer.TRANSFERRING)) PairingPermissionTransfer.FAILED else it.permissionTransfer) }
+        update(operation) { snapshot ->
+            val detail = if (operation.account != null && failure.transferProblem == null) {
+                failure.copy(transferProblem = transferProblem(snapshot.phase, failure))
+            } else failure
+            snapshot.copy(phase = PairingPhase.FAILED, failure = detail,
+            permissionTransfer = if (snapshot.permissionTransfer in setOf(PairingPermissionTransfer.WAITING_FOR_CONSENT, PairingPermissionTransfer.TRANSFERRING)) PairingPermissionTransfer.FAILED else snapshot.permissionTransfer)
+        }
+    }
+
+    private fun transferProblem(phase: PairingPhase, failure: PairingFailure): TransferProblem {
+        val stage = when (phase) {
+            PairingPhase.PREPARING -> TransferStage.BLUETOOTH
+            PairingPhase.ASSOCIATING -> TransferStage.SELECT
+            PairingPhase.BONDING, PairingPhase.CLEARING_OLD_BOND -> TransferStage.BOND
+            else -> TransferStage.CONNECT
+        }
+        val cause = when (failure.reason) {
+            "transfer_expired" -> TransferCause.EXPIRED
+            "transfer_existing_pairing" -> TransferCause.EXISTING_PAIRING
+            "transfer_interrupted" -> return TransferProblem(TransferStage.RESUME, TransferCause.INTERRUPTED)
+            "bluetooth_enable_declined", "bluetooth_disabled_during_bond" -> TransferCause.BLUETOOTH_OFF
+            else -> when (failure.kind) {
+                PairingFailureKind.TIMEOUT -> TransferCause.TIMEOUT
+                PairingFailureKind.PLATFORM_UNAVAILABLE -> TransferCause.UNAVAILABLE
+                PairingFailureKind.PERMISSION_DENIED -> TransferCause.DENIED
+                PairingFailureKind.ASSOCIATION -> TransferCause.SELECTION
+                PairingFailureKind.BOND -> TransferCause.BOND_FAILED
+                else -> TransferCause.UNKNOWN
+            }
+        }
+        return TransferProblem(stage, cause)
     }
     private fun update(operation: Operation, change: (PairingSnapshot) -> PairingSnapshot) = synchronized(lock) {
         if (active === operation) mutableState.value = change(mutableState.value)

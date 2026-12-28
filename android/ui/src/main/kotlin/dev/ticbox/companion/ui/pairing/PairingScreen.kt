@@ -38,12 +38,16 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import dev.ticbox.companion.api.ConnectionPhase
+import dev.ticbox.companion.api.PairingBusyException
 import dev.ticbox.companion.api.PairingFailureKind
 import dev.ticbox.companion.api.PairingOptions
 import dev.ticbox.companion.api.PairingPermissionTransfer
 import dev.ticbox.companion.api.PairingPhase
 import dev.ticbox.companion.api.PairingSnapshot
 import dev.ticbox.companion.api.SetupPhase
+import dev.ticbox.companion.api.TransferCause
+import dev.ticbox.companion.api.TransferProblem
+import dev.ticbox.companion.api.TransferStage
 import dev.ticbox.companion.api.WatchAccountMatch
 import dev.ticbox.companion.ui.CompanionDependencies
 import dev.ticbox.companion.ui.R
@@ -63,6 +67,8 @@ import dev.ticbox.companion.ui.designsystem.RevealValue
 import dev.ticbox.companion.ui.designsystem.StatusBanner
 import dev.ticbox.companion.ui.designsystem.WatchIllustration
 import dev.ticbox.companion.ui.settings.GoogleIdentityPanel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 
@@ -126,10 +132,28 @@ class PairingViewModel(
             null
         }
 
+    val startProblem = MutableStateFlow<TransferProblem?>(null)
+
     fun keepAccount(account: WatchAccountMatch) =
         command(START) { session ->
-            if (!session.isDemo)
-                saved[REQUESTED] = session.services.pairing.transferWithAccount(account)
+            if (!session.isDemo) {
+                try {
+                    saved[REQUESTED] = session.services.pairing.transferWithAccount(account)
+                } catch (cancelled: CancellationException) {
+                    account.clear()
+                    throw cancelled
+                } catch (error: Exception) {
+                    startProblem.value =
+                        when {
+                            error is PairingBusyException ->
+                                TransferProblem(TransferStage.SELECT, TransferCause.BUSY)
+                            !account.isFresh() ->
+                                TransferProblem(TransferStage.VERIFY, TransferCause.EXPIRED)
+                            else -> TransferProblem(TransferStage.SELECT, TransferCause.UNAVAILABLE)
+                        }
+                    account.clear()
+                }
+            } else account.clear()
             null
         }
 
@@ -147,6 +171,7 @@ class PairingViewModel(
 
     fun consumeRequest() {
         saved[REQUESTED] = null
+        startProblem.value = null
     }
 
     fun enterDemo() = sessions.enterDemo()
@@ -167,6 +192,7 @@ fun PairingScreen(onBack: () -> Unit, onPaired: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val pending by viewModel.pending.collectAsStateWithLifecycle()
     val requested by viewModel.requestedOperation.collectAsStateWithLifecycle()
+    val startProblem by viewModel.startProblem.collectAsStateWithLifecycle()
     val current = state
     LaunchedEffect(current, requested) {
         if (
@@ -241,6 +267,8 @@ fun PairingScreen(onBack: () -> Unit, onPaired: () -> Unit) {
                                 page,
                                 shown,
                                 requested,
+                                startProblem = startProblem,
+                                onVerificationStarted = viewModel::consumeRequest,
                                 keepAccount = { account ->
                                     // An outgoing page can still receive taps during the fade.
                                     val latest = state
@@ -286,6 +314,8 @@ private fun PairingOptionsPage(
     page: PairStep,
     state: PairingUiState,
     requested: Long?,
+    startProblem: TransferProblem?,
+    onVerificationStarted: () -> Unit,
     keepAccount: (WatchAccountMatch) -> Unit,
     open: (PairStep) -> Unit,
 ) {
@@ -321,29 +351,30 @@ private fun PairingOptionsPage(
                 title = stringResource(R.string.pair_keep_account),
                 tone = BannerTone.Warning,
             )
+            val selected = state.pairing.takeIf { requested == it.operationId }
+            val problem =
+                startProblem
+                    ?: selected?.failure?.problemForTransfer()
+                    ?: if (selected?.phase == PairingPhase.COMPLETED && !state.linkReady)
+                        TransferProblem(TransferStage.RESUME, TransferCause.DISCONNECTED)
+                    else null
+            RevealValue(problem) { issue ->
+                TransferFailureBanner(
+                    TransferReport(issue, selected?.associationObserved, selected?.bonded),
+                    issue.explanation(
+                        selected?.failure?.kind?.message ?: R.string.pair_keep_failed
+                    ),
+                )
+            }
             if (state.keepBlocked) {
-                StatusBanner(stringResource(R.string.pair_keep_mode), tone = BannerTone.Info)
+                if (problem == null)
+                    StatusBanner(stringResource(R.string.pair_keep_mode), tone = BannerTone.Info)
             } else {
-                RevealValue(
-                    state.pairing.failure.takeIf { requested == state.pairing.operationId }
-                ) { failure ->
-                    val message =
-                        when (failure.reason) {
-                            "transfer_mismatch" -> R.string.pair_keep_mismatch
-                            "transfer_existing_pairing",
-                            "transfer_mode" -> R.string.pair_keep_mode
-                            "transfer_expired" -> R.string.pair_keep_expired
-                            "transfer_interrupted",
-                            "pairing_link_timeout" -> R.string.pair_keep_failed
-                            else -> failure.kind.message
-                        }
-                    StatusBanner(
-                        stringResource(message),
-                        tone = BannerTone.Error,
-                        title = stringResource(R.string.pairing_failed_title),
-                    )
-                }
-                GoogleIdentityPanel(state.isDemo, onTransfer = keepAccount)
+                GoogleIdentityPanel(
+                    state.isDemo,
+                    onTransfer = keepAccount,
+                    onVerificationStarted = onVerificationStarted,
+                )
             }
         }
         PairStep.SignOut ->

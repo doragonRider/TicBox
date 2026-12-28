@@ -1,0 +1,26 @@
+<resources>
+    <string name="transfer_stage_identity">Accesso a Google</string>
+    <string name="transfer_stage_verify">Verifica dell’account</string>
+    <string name="transfer_stage_store">Salvataggio dell’account</string>
+    <string name="transfer_stage_permissions">Accesso al Bluetooth</string>
+    <string name="transfer_stage_select">Selezione dell’orologio</string>
+    <string name="transfer_stage_bond">Accoppiamento Bluetooth</string>
+    <string name="transfer_stage_connect">Connessione all’orologio</string>
+    <string name="transfer_stage_mode">Verifica della modalità di trasferimento</string>
+    <string name="transfer_stage_inventory">Lettura degli account sull’orologio</string>
+    <string name="transfer_stage_match">Confronto degli account</string>
+    <string name="transfer_stage_confirm">Conferma dell’account sull’orologio</string>
+    <string name="transfer_stage_resume">Ripristino della connessione</string>
+    <string name="transfer_stage_prepare">Preparazione delle impostazioni dell’orologio</string>
+    <string name="transfer_stage_finish">In attesa che l’orologio completi la configurazione</string>
+    <string name="transfer_no_accounts">L’orologio non ha segnalato alcun account. Controlla gli account Google sull’orologio prima di continuare.</string>
+    <string name="transfer_multiple_accounts">Questo test supporta un solo account Google sull’orologio. Mantieni l’accoppiamento attuale.</string>
+    <string name="transfer_invalid_reply">TicBox non ha potuto leggere la risposta dell’orologio. Controlla se sull’orologio è comparso un messaggio.</string>
+    <string name="transfer_rejected">L’orologio ha interrotto il trasferimento. Controlla entrambi i dispositivi prima di riprovare.</string>
+    <string name="transfer_report_button">Esporta report anonimo</string>
+    <string name="transfer_report_title">Controlla il report</string>
+    <string name="transfer_report_note">Verranno salvati solo i dati riportati di seguito. Non verrà caricato nulla. Puoi allegare il file a una segnalazione su GitHub.</string>
+    <string name="transfer_report_save">Salva file</string>
+    <string name="transfer_report_saved">Report salvato</string>
+    <string name="transfer_report_failed">Impossibile salvare il report. Prova a scegliere un’altra posizione.</string>
+</resources>

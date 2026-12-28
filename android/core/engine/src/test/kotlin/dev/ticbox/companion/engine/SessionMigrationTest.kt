@@ -245,6 +245,40 @@ class SessionMigrationTest {
         f.engine.close()
     }
 
+    @Test fun `reports separate inventory matching confirmation and remote cancellation without identity data`() = runTest {
+        for ((input, expected) in mapOf(
+            "silence" to "T09-02", "empty" to "T10-15", "multiple" to "T10-16",
+            "missing" to "T10-18", "mismatch" to "T10-17", "confirm" to "T11-02",
+            "cancel" to "T11-20", "reject" to "T09-19", "drop" to "T09-21",
+        )) {
+            val f = Fixture(this)
+            val pending = beginKeep(f, WatchAccountMatch("sample-sub", "reader@gmail.com"))
+            val watch = exchange(f)
+            when (input) {
+                "empty" -> watch.receive(inventory(count = 0))
+                "multiple" -> watch.receive(inventory(count = 2))
+                "missing" -> watch.receive(inventory(id = null))
+                "mismatch" -> watch.receive(inventory(email = "other@gmail.com"))
+                "confirm", "cancel" -> {
+                    watch.receive(inventory())
+                    runCurrent()
+                    if (input == "cancel") watch.receive(account(MigrationProtocol.CANCEL))
+                }
+                "reject" -> watch.receive(MigrationProtocol.encode(MigrationControlMessage(5,
+                    MigrationAccountMessage(MigrationProtocol.REMOTE_ERROR, errorMessage = "reader@gmail.com"))))
+                "drop" -> watch.end()
+            }
+            advanceTimeBy(1200)
+            runCurrent()
+            val failure = assertIs<PairingWorkflowException>(pending.await().exceptionOrNull()).failure
+            assertEquals(expected, failure.transferProblem?.code, input)
+            assertFalse(failure.toString().contains("gmail.com"))
+            assertTrue(watch.controls().all { it.accountMatching!!.accounts.isEmpty() })
+            assertTrue(f.ready.isEmpty())
+            f.engine.close()
+        }
+    }
+
     @Test fun `missing multiple different or conflicting accounts stop without a decision`() = runTest {
         for (messages in listOf(
             listOf(inventory(count = 0)), listOf(inventory(count = 2)), listOf(inventory(id = null)),
