@@ -9,6 +9,7 @@ import kotlin.test.*
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.*
 
 /** Synthetic framed peers exercise physical reconnects; these are not device observations. */
@@ -96,6 +97,119 @@ class SessionMigrationTest {
         assertFalse(f.notes.toString().contains("example.org"))
         assertFalse(f.notes.toString().contains("watch-id-"))
         f.engine.close()
+    }
+
+    private fun inventory(id: String? = "sample-sub", email: String? = "reader@gmail.com", count: Int = 1): ByteArray {
+        val fields = mapOf("accountId" to id, "accountName" to email).filterValues { it != null }
+        val entry = GmsStructs.decode("AccountIdentity", GmsStructs.encode("AccountIdentity", fields))
+        return MigrationProtocol.encode(MigrationControlMessage(5, MigrationAccountMessage(2, List(count) { entry })))
+    }
+
+    private fun TestScope.beginKeep(f: Fixture, account: WatchAccountMatch) = async {
+        runCatching { f.engine.transferAndAwaitReady(PEER, account) }
+    }
+
+    private fun TestScope.exchange(f: Fixture): Transport {
+        runCurrent()
+        f.transports.single().receive(connect(migrating = true))
+        runCurrent()
+        return f.retry().also { it.receive(connect(migrating = true)); runCurrent() }
+    }
+
+    @Test fun `only a fresh exact watch match plus later confirmation promotes the same transfer stream`() = runTest {
+        val f = Fixture(this)
+        val proof = WatchAccountMatch("sample-sub", "reader@gmail.com")
+        val result = beginKeep(f, proof)
+        val watch = exchange(f)
+        watch.receiveBatch(inventory() + data(73L), account(MigrationProtocol.REMOVE_ACCOUNTS_CONFIRM))
+        runCurrent()
+        assertEquals(listOf(1, 3), watch.operations())
+        assertTrue(watch.controls().last().accountMatching!!.accounts.isEmpty())
+        assertFalse(result.isCompleted)
+        assertTrue(f.ready.isEmpty())
+        watch.receive(account(MigrationProtocol.REMOVE_ACCOUNTS_CONFIRM))
+        runCurrent()
+        assertEquals(2L, result.await().getOrThrow().sessionId)
+        assertFalse(proof.isFresh())
+        assertContentEquals(data(73L), f.envelopes.single(DataProtocol::hasData))
+        assertEquals(listOf(2L), f.ready)
+        assertFalse(watch.closed)
+        for (value in listOf("reader@gmail.com", "sample-sub")) {
+            assertFalse(value in f.notes.toString())
+            assertFalse((watch.envelopes() + f.envelopes).any { value in it.decodeToString() })
+        }
+        watch.end()
+        runCurrent()
+        val reconnected = f.retry()
+        reconnected.receive(connect(migrating = true))
+        runCurrent()
+        val second = f.retry()
+        second.receive(connect(migrating = true))
+        runCurrent()
+        second.receive(inventory())
+        runCurrent()
+        assertEquals(listOf(1), second.operations())
+        assertEquals(ConnectionPhase.FAILED, f.engine.state.value.phase)
+        assertFailsWith<PairingWorkflowException> { f.engine.transferAndAwaitReady(PEER, proof) }
+        f.engine.close()
+    }
+
+    @Test fun `missing multiple different or conflicting accounts stop without a decision`() = runTest {
+        for (messages in listOf(
+            listOf(inventory(count = 0)), listOf(inventory(count = 2)), listOf(inventory(id = null)),
+            listOf(inventory(email = null)), listOf(inventory(id = "other")), listOf(inventory(email = "other@gmail.com")),
+            listOf(inventory(), inventory("changed")), listOf(inventory(), account(MigrationProtocol.CANCEL)),
+        )) {
+            val f = Fixture(this)
+            val pending = beginKeep(f, WatchAccountMatch("sample-sub", "reader@gmail.com"))
+            val watch = exchange(f)
+            watch.receiveBatch(*messages.toTypedArray())
+            runCurrent()
+            assertIs<PairingWorkflowException>(pending.await().exceptionOrNull())
+            assertTrue(watch.closed)
+            assertTrue(f.ready.isEmpty())
+            assertEquals(listOf(1), watch.operations())
+            assertFalse("reader@gmail.com" in f.notes.toString())
+            f.engine.close()
+        }
+    }
+
+    @Test fun `explicit keep cannot use a normal connection or transfer from the current phone`() = runTest {
+        for (hello in listOf(connect(), connect(true, LOCAL.nodeId), connect(true, null))) {
+            val f = Fixture(this)
+            val pending = beginKeep(f, WatchAccountMatch("sample-sub", "reader@gmail.com"))
+            runCurrent()
+            f.transports.single().receive(hello)
+            runCurrent()
+            assertEquals("transfer_mode", assertIs<PairingWorkflowException>(pending.await().exceptionOrNull()).failure.reason)
+            assertTrue(f.ready.isEmpty())
+            assertTrue(f.transports.single().operations().isEmpty())
+            f.engine.close()
+        }
+    }
+
+    @Test fun `expiry cancellation and disconnect prevent reuse before confirmation`() = runTest {
+        for (mode in listOf("expire", "cancel", "disconnect", "timeout")) {
+            val f = Fixture(this)
+            var now = 0L
+            val proof = WatchAccountMatch("sample-sub", "reader@gmail.com") { now }
+            val pending = beginKeep(f, proof)
+            val watch = exchange(f)
+            when (mode) {
+                "expire" -> { now = WatchAccountMatch.LIFETIME_MILLIS; watch.receive(inventory()) }
+                "cancel" -> { pending.cancel(); watch.receive(inventory()) }
+                "disconnect" -> watch.end()
+                "timeout" -> advanceTimeBy(1200)
+            }
+            runCurrent()
+            assertTrue(pending.isCompleted)
+            assertFalse(proof.isFresh())
+            assertTrue(watch.closed)
+            assertTrue(f.ready.isEmpty())
+            assertTrue(watch.operations().all { it == MigrationProtocol.GET_ACCOUNTS })
+            assertEquals(2, f.transports.size)
+            f.engine.close()
+        }
     }
 
     @Test fun `unreadable inventory cannot be mistaken for an empty watch account list`() = runTest {

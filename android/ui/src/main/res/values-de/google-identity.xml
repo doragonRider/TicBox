@@ -4,7 +4,7 @@
     <string name="identity_consent">Stelle eine Verbindung zu Google her, um deine Identität auf diesem Telefon zu bestätigen. Dabei wird deiner Uhr kein Konto hinzugefügt und kein Konto auf die Uhr übertragen.</string>
     <string name="identity_demo">Probiere es mit einem Beispielkonto aus. Im Demomodus stellt TicBox keine Verbindung zu Google her und speichert nichts.</string>
     <string name="identity_remember">Dieses Konto merken</string>
-    <string name="identity_remember_detail">E-Mail-Adresse, Konto-ID und Bestätigungsdatum verschlüsselt auf diesem Telefon speichern. Eventuell musst du dich erneut anmelden.</string>
+    <string name="identity_remember_detail">E-Mail-Adresse, Konto-ID und Bestätigungsdatum auf diesem Telefon speichern.</string>
     <string name="identity_saved">Auf diesem Telefon gespeichert · %1$s</string>
     <string name="identity_verified">Auf diesem Telefon bestätigt</string>
     <string name="identity_verified_saved">Auf diesem Telefon bestätigt und gespeichert</string>
@@ -24,7 +24,15 @@
     <string name="pair_check_accounts">Prüfe vor der Übertragung die Konten in den Einstellungen deiner Uhr. Lass die Uhr mit deinem alten Telefon gekoppelt.</string>
     <string name="pair_no_account">Kein Google-Konto auf der Uhr</string>
     <string name="pair_keep_account">Google-Konto behalten</string>
-    <string name="pair_keep_preview">Du kannst dein Konto auf diesem Telefon bestätigen. TicBox kann Uhren mit einem Google-Konto noch nicht übertragen. Lass die Uhr mit deinem alten Telefon gekoppelt.</string>
+    <string name="pair_keep_preview">Experimentelle Funktion · Für den Wechsel zu einem anderen Telefon mit nur einem privaten Gmail-Konto auf der Uhr. Bestätige dieses Konto jetzt. Ob du danach auf den Play Store zugreifen kannst, ist noch unklar.</string>
+    <string name="pair_keep_continue">Uhr für die Übertragung auswählen</string>
+    <string name="pair_keep_ready">Starte auf der Uhr die Übertragung auf ein neues Telefon. Bestätige den Kopplungscode auf beiden Geräten. Lass die Uhr mit dem alten Telefon gekoppelt, bis du geprüft hast, ob Google Play auf der Uhr funktioniert.</string>
+    <string name="pair_keep_unsupported">Diese experimentelle Funktion erfordert ein privates Konto mit der Endung @gmail.com. Die Übertragung wurde nicht gestartet.</string>
+    <string name="pair_keep_mismatch">Anhand von Konto-ID und E-Mail-Adresse ließ sich kein eindeutiges Konto auf der Uhr ermitteln. Lass die Uhr mit dem alten Telefon gekoppelt. TicBox hat keine Entfernung eines Kontos angefordert.</string>
+    <string name="pair_keep_mode">Verwende ein anderes Telefon, das noch nie mit dieser Uhr gekoppelt war. Starte die Übertragung auf der Uhr, bevor du sie auswählst.</string>
+    <string name="pair_keep_expired">Die Bestätigung ist abgelaufen. Bestätige dein Konto vor der Übertragung erneut.</string>
+    <string name="pair_keep_confirmed">Die Uhr hat bestätigt, dass die Konten übereinstimmen. Prüfe nach der Einrichtung dein Konto auf der Uhr und versuche, dort eine App über Google Play zu installieren. Prüfe das nach einem Neustart der Uhr erneut.</string>
+    <string name="pair_keep_failed">Die Uhr hat die Übertragung nicht bestätigt. Prüfe beide Geräte, bevor du es erneut versuchst. Behalte die bisherige Kopplung bei.</string>
     <string name="pair_sign_out">Vom Google-Konto abmelden</string>
     <string name="pair_sign_out_help">Entferne ein Konto in den Einstellungen der Uhr nur, wenn du auf Google Play auf der Uhr verzichten kannst. TicBox kann das Konto möglicherweise nicht wieder hinzufügen. Wenn keine Konten mehr vorhanden sind, kehre zurück und wähle „Kein Google-Konto auf der Uhr“.</string>
     <string name="pair_transfer_prepare">Öffne zuerst auf der Uhr die Option zur Übertragung auf ein neues Telefon. Lass die Uhr bis zum Abschluss der Übertragung mit deinem alten Telefon gekoppelt.</string>

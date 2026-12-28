@@ -67,7 +67,11 @@ import dev.ticbox.companion.ui.designsystem.StatusBanner
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 
-data class SetupUiState(val setup: SetupSnapshot, val linkReady: Boolean) {
+data class SetupUiState(
+    val setup: SetupSnapshot,
+    val linkReady: Boolean,
+    val watchAccountMatched: Boolean = false,
+) {
     val active: Boolean
         get() = setup.phase == SetupPhase.RUNNING || setup.phase == SetupPhase.WAITING_FOR_USER
 }
@@ -79,11 +83,26 @@ class SetupViewModel(dependencies: CompanionDependencies) : SessionViewModel(dep
                 SetupUiState(
                     it.services.setup.state.value,
                     it.client.state.value.connection.phase == ConnectionPhase.LINK_READY,
+                    it.services.pairing.state.value.let { pairing ->
+                        pairing.watchAccountMatched &&
+                            pairing.peer == it.client.state.value.connection.peer &&
+                            pairing.linkSessionId == it.client.state.value.connection.sessionId
+                    },
                 )
             },
             updates = { session ->
-                combine(session.services.setup.state, session.client.state) { setup, watch ->
-                    SetupUiState(setup, watch.connection.phase == ConnectionPhase.LINK_READY)
+                combine(
+                    session.services.setup.state,
+                    session.client.state,
+                    session.services.pairing.state,
+                ) { setup, watch, pairing ->
+                    SetupUiState(
+                        setup,
+                        watch.connection.phase == ConnectionPhase.LINK_READY,
+                        pairing.watchAccountMatched &&
+                            pairing.peer == watch.connection.peer &&
+                            pairing.linkSessionId == watch.connection.sessionId,
+                    )
                 }
             },
         )
@@ -141,6 +160,9 @@ fun SetupScreen(onBack: () -> Unit, onDone: () -> Unit) {
         val setup = current.setup
         PageColumn(padding) {
             Header(current)
+            Reveal(current.watchAccountMatched) {
+                StatusBanner(stringResource(R.string.pair_keep_confirmed))
+            }
             RevealValue(setup.failure) { failure ->
                 StatusBanner(
                     stringResource(failure.kind.message),
@@ -201,7 +223,9 @@ fun SetupScreen(onBack: () -> Unit, onDone: () -> Unit) {
                             ) {
                                 Text(stringResource(R.string.setup_check_status))
                             }
-                            FootnoteText(stringResource(R.string.setup_account_skipped))
+                            Reveal(!current.watchAccountMatched) {
+                                FootnoteText(stringResource(R.string.setup_account_skipped))
+                            }
                         }
                     }
                 }

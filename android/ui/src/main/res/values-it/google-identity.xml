@@ -4,7 +4,7 @@
     <string name="identity_consent">Connettiti a Google per verificare la tua identità su questo telefono. Nessun account verrà aggiunto o trasferito all’orologio.</string>
     <string name="identity_demo">Prova con un account di esempio. In modalità demo, TicBox non si connette a Google e non salva nulla.</string>
     <string name="identity_remember">Ricorda questo account</string>
-    <string name="identity_remember_detail">Cripta e salva su questo telefono l’indirizzo email, l’ID dell’account e la data di verifica. Potresti dover accedere di nuovo.</string>
+    <string name="identity_remember_detail">Salva su questo telefono l’indirizzo email, l’ID dell’account e la data di verifica.</string>
     <string name="identity_saved">Salvato su questo telefono · %1$s</string>
     <string name="identity_verified">Verificato su questo telefono</string>
     <string name="identity_verified_saved">Verificato e salvato su questo telefono</string>
@@ -24,7 +24,15 @@
     <string name="pair_check_accounts">Prima di avviare il trasferimento, controlla gli account nelle impostazioni dell’orologio. Mantieni l’orologio abbinato al vecchio telefono.</string>
     <string name="pair_no_account">Nessun account Google sull’orologio</string>
     <string name="pair_keep_account">Mantieni il tuo account Google</string>
-    <string name="pair_keep_preview">Puoi verificare il tuo account su questo telefono. TicBox non può ancora trasferire un orologio con un account Google. Mantieni l’orologio abbinato al vecchio telefono.</string>
+    <string name="pair_keep_preview">Funzione sperimentale · Per cambiare telefono se sull’orologio hai un solo account Gmail personale. Verifica ora l’account. L’accesso al Play Store dopo il trasferimento è ancora da confermare.</string>
+    <string name="pair_keep_continue">Scegli l’orologio da trasferire</string>
+    <string name="pair_keep_ready">Avvia il trasferimento a un nuovo telefono dall’orologio. Conferma il codice di abbinamento su entrambi i dispositivi. Mantieni l’orologio abbinato al vecchio telefono finché non hai verificato che Google Play funzioni sull’orologio.</string>
+    <string name="pair_keep_unsupported">Questa funzione sperimentale richiede un account personale @gmail.com. Il trasferimento non è stato avviato.</string>
+    <string name="pair_keep_mismatch">Impossibile individuare sull’orologio un unico account con lo stesso ID e indirizzo email. Mantieni l’orologio abbinato al vecchio telefono. Non è stata richiesta la rimozione di alcun account.</string>
+    <string name="pair_keep_mode">Usa un altro telefono che non sia mai stato abbinato a questo orologio. Avvia il trasferimento sull’orologio prima di selezionarlo.</string>
+    <string name="pair_keep_expired">La verifica è scaduta. Verifica di nuovo l’account prima del trasferimento.</string>
+    <string name="pair_keep_confirmed">L’orologio ha confermato che gli account corrispondono. Dopo la configurazione, controlla l’account sull’orologio e prova a installarvi un’app da Google Play. Ripeti il controllo dopo aver riavviato l’orologio.</string>
+    <string name="pair_keep_failed">L’orologio non ha confermato il trasferimento. Controlla entrambi i dispositivi prima di riprovare. Mantieni l’abbinamento precedente.</string>
     <string name="pair_sign_out">Esci dal tuo account Google</string>
     <string name="pair_sign_out_help">Rimuovi un account dalle impostazioni dell’orologio solo se accetti di perdere l’accesso a Google Play sull’orologio. TicBox potrebbe non riuscire ad aggiungerlo di nuovo. Una volta rimossi tutti gli account, torna qui e scegli “Nessun account Google sull’orologio”.</string>
     <string name="pair_transfer_prepare">Apri prima sull’orologio l’opzione per il trasferimento a un nuovo telefono. Mantieni l’orologio abbinato al vecchio telefono fino al termine del trasferimento.</string>

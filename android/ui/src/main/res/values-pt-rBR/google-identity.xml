@@ -4,7 +4,7 @@
     <string name="identity_consent">Conecte-se ao Google para confirmar sua identidade neste celular. Nenhuma conta será adicionada ou transferida para o relógio.</string>
     <string name="identity_demo">Experimente com uma conta de exemplo. O modo de demonstração não se conecta ao Google nem salva dados.</string>
     <string name="identity_remember">Lembrar desta conta</string>
-    <string name="identity_remember_detail">Criptografar e salvar neste celular o endereço de e-mail, o ID da conta e a data da verificação. Talvez seja preciso fazer login de novo.</string>
+    <string name="identity_remember_detail">Salvar neste celular o endereço de e-mail, o ID da conta e a data da verificação.</string>
     <string name="identity_saved">Salva neste celular · %1$s</string>
     <string name="identity_verified">Verificada neste celular</string>
     <string name="identity_verified_saved">Verificada e salva neste celular</string>
@@ -24,7 +24,15 @@
     <string name="pair_check_accounts">Antes de iniciar a transferência, confira as contas nas configurações do relógio. Mantenha o relógio pareado com o celular antigo.</string>
     <string name="pair_no_account">Nenhuma conta do Google no relógio</string>
     <string name="pair_keep_account">Manter sua conta do Google</string>
-    <string name="pair_keep_preview">Você pode verificar sua conta neste celular. O TicBox ainda não consegue transferir um relógio com uma conta do Google. Mantenha o relógio pareado com o celular antigo.</string>
+    <string name="pair_keep_preview">Recurso experimental · Para trocar de celular se houver apenas uma conta pessoal do Gmail no relógio. Verifique essa conta agora. Ainda não há confirmação de acesso à Play Store após a transferência.</string>
+    <string name="pair_keep_continue">Escolher o relógio a transferir</string>
+    <string name="pair_keep_ready">No relógio, inicie a transferência para um novo celular. Confirme o código de pareamento nos dois dispositivos. Mantenha o relógio pareado com o celular antigo até verificar se o Google Play funciona no relógio.</string>
+    <string name="pair_keep_unsupported">Este recurso experimental exige uma conta pessoal @gmail.com. A transferência não foi iniciada.</string>
+    <string name="pair_keep_mismatch">Não foi possível identificar uma única conta no relógio com o mesmo ID e e-mail. Mantenha o relógio pareado com o celular antigo. Nenhuma remoção de conta foi solicitada.</string>
+    <string name="pair_keep_mode">Use outro celular que nunca tenha sido pareado com este relógio. Inicie a transferência no relógio antes de selecioná-lo.</string>
+    <string name="pair_keep_expired">A verificação expirou. Verifique sua conta novamente antes da transferência.</string>
+    <string name="pair_keep_confirmed">O relógio confirmou que as contas correspondem. Após a configuração, confira sua conta no relógio e tente instalar um app do Google Play nele. Reinicie o relógio e confira novamente.</string>
+    <string name="pair_keep_failed">O relógio não confirmou a transferência. Confira os dois dispositivos antes de tentar de novo. Mantenha o pareamento anterior.</string>
     <string name="pair_sign_out">Sair da sua conta do Google</string>
     <string name="pair_sign_out_help">Só remova uma conta nas configurações do relógio se aceitar perder o acesso ao Google Play no relógio. Talvez o TicBox não consiga adicionar a conta de novo. Depois de remover todas as contas, volte aqui e escolha “Nenhuma conta do Google no relógio”.</string>
     <string name="pair_transfer_prepare">Primeiro, abra no relógio a opção de transferência para um novo celular. Mantenha o relógio pareado com o celular antigo até o fim da transferência.</string>

@@ -1,6 +1,9 @@
 package dev.ticbox.companion.ui.settings
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -16,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import dev.ticbox.companion.api.WatchAccountMatch
 import dev.ticbox.companion.ui.LocalSystemActions
 import dev.ticbox.companion.ui.PhoneAccount
 import dev.ticbox.companion.ui.PhoneVerification
@@ -33,11 +38,12 @@ import dev.ticbox.companion.ui.designsystem.ValueRow
 import java.text.DateFormat
 import java.util.Date
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Scoped to the page. Neither the result nor the opt-in survives recreation. */
 @Composable
-internal fun GoogleIdentityPanel(demo: Boolean) {
+internal fun GoogleIdentityPanel(demo: Boolean, onTransfer: ((WatchAccountMatch) -> Unit)? = null) {
     val identity = if (demo) null else LocalSystemActions.current.googleIdentity
     val scope = rememberCoroutineScope()
     var rememberAccount by remember { mutableStateOf(false) }
@@ -81,6 +87,7 @@ internal fun GoogleIdentityPanel(demo: Boolean) {
             onClick = {
                 if (!busy) {
                     busy = true
+                    (result as? PhoneVerification.Verified)?.watchAccount?.clear()
                     result = null
                     scope.launch {
                         try {
@@ -91,7 +98,11 @@ internal fun GoogleIdentityPanel(demo: Boolean) {
                                             PhoneAccount("alex@example.com", 0),
                                             false,
                                         )
-                                    identity != null -> identity.verify(rememberAccount)
+                                    identity != null ->
+                                        identity.verify(
+                                            rememberAccount,
+                                            forTransfer = onTransfer != null,
+                                        )
                                     else -> Failure.Provider
                                 }
                             if (response is PhoneVerification.Verified && response.saved) {
@@ -127,6 +138,39 @@ internal fun GoogleIdentityPanel(demo: Boolean) {
             tone = if (demo) BannerTone.Info else BannerTone.Success,
         )
     }
+    if (!demo && onTransfer != null) {
+        val verified = result as? PhoneVerification.Verified
+        val account = verified?.watchAccount
+        var expired by remember(account) { mutableStateOf(false) }
+        LaunchedEffect(account) {
+            if (account != null) {
+                delay(WatchAccountMatch.LIFETIME_MILLIS)
+                account.clear()
+                expired = true
+            }
+        }
+        Reveal(verified != null && account == null) {
+            StatusBanner(stringResource(R.string.pair_keep_unsupported), tone = BannerTone.Warning)
+        }
+        Reveal(expired) {
+            StatusBanner(stringResource(R.string.pair_keep_expired), tone = BannerTone.Warning)
+        }
+        Reveal(account != null && !expired, spacing = 12.dp) {
+            StatusBanner(stringResource(R.string.pair_keep_ready))
+            Button(
+                onClick = {
+                    if (account != null && account.isFresh()) {
+                        result = null
+                        onTransfer(account)
+                    } else expired = true
+                },
+                enabled = !busy && account != null && !expired,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            ) {
+                Text(stringResource(R.string.pair_keep_continue))
+            }
+        }
+    }
     RevealValue((result as? Failure)?.message) {
         StatusBanner(stringResource(it), tone = BannerTone.Error)
     }
@@ -150,6 +194,7 @@ internal fun GoogleIdentityPanel(demo: Boolean) {
                 onClick = {
                     if (!busy) {
                         busy = true
+                        (result as? PhoneVerification.Verified)?.watchAccount?.clear()
                         result = null
                         scope.launch { accessStorage(true) }
                     }

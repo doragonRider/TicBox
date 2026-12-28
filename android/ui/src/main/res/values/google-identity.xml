@@ -4,7 +4,7 @@
     <string name="identity_consent">Connect to Google to check your identity on this phone. This won’t add or move an account to your watch.</string>
     <string name="identity_demo">Try with a sample account. Demo mode won’t contact Google or save anything.</string>
     <string name="identity_remember">Remember this account</string>
-    <string name="identity_remember_detail">Encrypt and save the email, account ID and verification date on this phone. You may need to sign in again.</string>
+    <string name="identity_remember_detail">Save the email, account ID and verification date on this phone.</string>
     <string name="identity_saved">Saved on this phone · %1$s</string>
     <string name="identity_verified">Verified on this phone</string>
     <string name="identity_verified_saved">Verified and saved on this phone</string>
@@ -24,7 +24,15 @@
     <string name="pair_check_accounts">Check the accounts in Settings on your watch before starting a transfer. Keep your old phone paired.</string>
     <string name="pair_no_account">No Google account on the watch</string>
     <string name="pair_keep_account">Keep your Google account</string>
-    <string name="pair_keep_preview">You can verify your account on this phone. TicBox can’t yet transfer a watch with a Google account. Keep the watch paired with your old phone.</string>
+    <string name="pair_keep_preview">Experimental · For a different phone and one personal Gmail account on the watch. Verify that account now. Play Store access after transfer is unconfirmed.</string>
+    <string name="pair_keep_continue">Choose watch to transfer</string>
+    <string name="pair_keep_ready">On the watch, start the transfer to a new phone. Confirm the pairing code on both devices. Keep the old phone paired until you check Google Play on the watch.</string>
+    <string name="pair_keep_unsupported">This experiment requires a personal @gmail.com account. No transfer started.</string>
+    <string name="pair_keep_mismatch">Couldn’t match exactly one watch account by ID and email. Keep your old phone paired. No account removal was requested.</string>
+    <string name="pair_keep_mode">Use a different phone with no previous pairing to this watch. Start the transfer on the watch before choosing it.</string>
+    <string name="pair_keep_expired">Verification expired. Verify your account again before transferring.</string>
+    <string name="pair_keep_confirmed">The watch confirmed the account match. After setup, check your account and try installing an app from Google Play on the watch. Check again after restarting the watch.</string>
+    <string name="pair_keep_failed">The watch didn’t confirm the transfer. Check both devices before trying again. Keep the old pairing.</string>
     <string name="pair_sign_out">Sign out of your Google account</string>
     <string name="pair_sign_out_help">Only remove an account in the watch’s settings if you’re ready to lose access to Google Play on the watch. TicBox may be unable to add it back. Once there are no accounts left, go back and choose “No Google account on the watch”.</string>
     <string name="pair_transfer_prepare">Open the transfer to a new phone option on the watch first. Keep your old phone paired until the transfer finishes.</string>

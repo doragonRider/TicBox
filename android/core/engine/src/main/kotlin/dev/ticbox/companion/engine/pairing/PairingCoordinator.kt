@@ -18,6 +18,7 @@ class PairingCoordinator(
     private val diagnostics: DiagnosticSink = DiagnosticSink.NONE,
     private val clock: Clock = Clock.systemUTC(),
     private val config: PairingConfig = PairingConfig(),
+    private val transferLink: (suspend (PeerAddress, WatchAccountMatch) -> ConnectionState)? = null,
     /** Service-owned stop before allocating the new operation; cannot cancel that same operation. */
     private val prepareNewPairing: suspend () -> Unit = {},
 ) : PairingClient {
@@ -32,28 +33,38 @@ class PairingCoordinator(
     private var active: Operation? = null
     private var closed = false
 
-    private class Operation(val id: Long, val options: PairingOptions, parent: CoroutineScope) {
+    private class Operation(val id: Long, val options: PairingOptions, val account: WatchAccountMatch?, parent: CoroutineScope) {
         val job = SupervisorJob(parent.coroutineContext[Job])
         val scope = CoroutineScope(parent.coroutineContext + job)
         val channel = AtomicReference<WearChannel?>()
         var linkFailure: PairingFailure? = null
     }
 
-    override suspend fun start(options: PairingOptions): Long = starts.withLock {
+    override suspend fun start(options: PairingOptions): Long = begin(options, null)
+
+    override suspend fun transferWithAccount(account: WatchAccountMatch): Long =
+        begin(PairingOptions(reuseAssociation = false, syncPermissions = false, replaceExistingBond = false), account)
+
+    private suspend fun begin(options: PairingOptions, account: WatchAccountMatch?): Long = starts.withLock {
         synchronized(lock) {
             check(!closed && ownerJob.isActive) { "Pairing coordinator is closed" }
             active?.let {
-                if (it.options == options && it.job.isActive) return@withLock it.id
+                if (it.account === account && it.options == options && it.job.isActive) return@withLock it.id
                 throw PairingBusyException()
             }
         }
-        if (options.replaceExistingBond) prepareNewPairing()
+        if (account != null) {
+            check(transferLink != null && account.isFresh())
+            // A transfer never unpairs a watch or interrupts another working connection.
+            if (link.state.value.phase !in setOf(ConnectionPhase.IDLE, ConnectionPhase.FAILED)) throw PairingBusyException()
+        } else if (options.replaceExistingBond) prepareNewPairing()
         val operation = synchronized(lock) {
             check(!closed && ownerJob.isActive) { "Pairing coordinator is closed" }
-            Operation(ids.incrementAndGet(), options.copy(), owner).also { operation ->
+            Operation(ids.incrementAndGet(), options.copy(), account, owner).also { operation ->
                 active = operation
                 mutableState.value = PairingSnapshot(operationId = operation.id, phase = PairingPhase.PREPARING, peer = options.peer)
                 operation.job.invokeOnCompletion {
+                    account?.clear()
                     synchronized(lock) {
                         if (active === operation) {
                             if (mutableState.value.phase !in TERMINAL) {
@@ -84,6 +95,7 @@ class PairingCoordinator(
             active = null
             current
         }
+        operation.account?.clear()
         platform.cancel(operation.id)
         operation.channel.getAndSet(null)?.close()
         operation.job.cancel(CancellationException("pairing_cancelled"))
@@ -100,7 +112,8 @@ class PairingCoordinator(
     private suspend fun execute(operation: Operation) {
         try {
             within(config.preparationTimeoutMillis, "pairing_preparation_timeout") { platform.prepare(operation.id) }
-            val previousBonds = if (operation.options.replaceExistingBond) platform.captureBonds(operation.id) else emptySet()
+            val account = operation.account
+            val previousBonds = if (operation.options.replaceExistingBond || account != null) platform.captureBonds(operation.id) else emptySet()
             phase(operation, PairingPhase.ASSOCIATING)
             val associations = platform.associations()
             val persisted = mappings.all()
@@ -121,6 +134,12 @@ class PairingCoordinator(
             if (operation.options.requestWatchProfile && !association.watchProfile) {
                 throw PairingWorkflowException(PairingFailure(PairingFailureKind.ASSOCIATION, "watch_profile_not_granted"))
             }
+            if (account != null) {
+                if (peer in previousBonds || associations.any { it.peer == peer } || persisted.any { it.peer == peer }) {
+                    throw PairingWorkflowException(PairingFailure(PairingFailureKind.BOND, "transfer_existing_pairing"))
+                }
+                if (!account.isFresh()) throw PairingWorkflowException(PairingFailure(PairingFailureKind.LINK, "transfer_expired"))
+            }
             association = association.copy(peer = peer)
             mappings.put(AssociationMapping(association.id, peer, association.watchProfile, clock.millis()))
             update(operation) { it.copy(peer = peer, associationId = association.id, associationObserved = true,
@@ -136,11 +155,14 @@ class PairingCoordinator(
             within(config.bondTimeoutMillis, "bond_timeout") { platform.ensureBond(operation.id, peer) }
             update(operation) { it.copy(bonded = true) }
             phase(operation, PairingPhase.CONNECTING)
-            val ready = within(config.connectionTimeoutMillis, "pairing_link_timeout") { link.connectAndAwaitReady(peer) }
+            val ready = within(config.connectionTimeoutMillis, "pairing_link_timeout") {
+                if (account == null) link.connectAndAwaitReady(peer)
+                else checkNotNull(transferLink)(peer, account)
+            }
             if (ready.phase != ConnectionPhase.LINK_READY || ready.peer != peer || ready.sessionId == 0L) {
                 throw PairingWorkflowException(PairingFailure(PairingFailureKind.LINK, "pairing_link_not_ready"))
             }
-            update(operation) { it.copy(linkSessionId = ready.sessionId) }
+            update(operation) { it.copy(linkSessionId = ready.sessionId, watchAccountMatched = account != null) }
             if (operation.options.syncPermissions) transfer(operation, association, peer, ready.sessionId)
             phase(operation, PairingPhase.COMPLETED)
         } catch (cancelled: CancellationException) {
@@ -159,6 +181,7 @@ class PairingCoordinator(
             fail(operation, PairingFailure(kind,
                 "pairing_${problem.javaClass.simpleName}"))
         } finally {
+            operation.account?.clear()
             operation.channel.getAndSet(null)?.close()
             platform.cancel(operation.id)
             synchronized(lock) { if (active === operation) active = null }

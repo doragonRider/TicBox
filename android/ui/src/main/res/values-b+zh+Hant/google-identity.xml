@@ -4,7 +4,7 @@
     <string name="identity_consent">連線至 Google，在這支手機上驗證你的身分。這項操作不會在手錶上新增帳戶，也不會將帳戶轉移到手錶。</string>
     <string name="identity_demo">使用範例帳戶試用。示範模式不會連線至 Google，也不會儲存任何資料。</string>
     <string name="identity_remember">記住這個帳戶</string>
-    <string name="identity_remember_detail">將電子郵件地址、帳戶 ID 和驗證日期加密後儲存在這支手機上。你可能需要重新登入。</string>
+    <string name="identity_remember_detail">將電子郵件地址、帳戶 ID 和驗證日期儲存在這支手機上。</string>
     <string name="identity_saved">已儲存在這支手機上 · %1$s</string>
     <string name="identity_verified">已在這支手機上驗證</string>
     <string name="identity_verified_saved">已在這支手機上驗證並儲存</string>
@@ -24,7 +24,15 @@
     <string name="pair_check_accounts">開始轉移前，請先在手錶的「設定」中查看帳戶。請讓手錶與舊手機保持配對。</string>
     <string name="pair_no_account">手錶上沒有 Google 帳戶</string>
     <string name="pair_keep_account">保留 Google 帳戶</string>
-    <string name="pair_keep_preview">你可以在這支手機上驗證帳戶。TicBox 目前無法轉移已加入 Google 帳戶的手錶。請讓手錶與舊手機保持配對。</string>
+    <string name="pair_keep_preview">實驗功能 · 僅適用於換用另一支手機，且手錶上只有一個個人 Gmail 帳戶的情況。請立即驗證該帳戶。轉移後能否使用 Play 商店仍待確認。</string>
+    <string name="pair_keep_continue">選擇要轉移的手錶</string>
+    <string name="pair_keep_ready">請在手錶上開始轉移至新手機，並在兩部裝置上確認配對碼。確認手錶可正常使用 Google Play 前，請讓手錶與舊手機保持配對。</string>
+    <string name="pair_keep_unsupported">此實驗功能僅支援個人 @gmail.com 帳戶。尚未開始轉移。</string>
+    <string name="pair_keep_mismatch">無法根據帳戶 ID 和電子郵件地址，在手錶上找出唯一相符的帳戶。請讓手錶與舊手機保持配對。系統未要求移除任何帳戶。</string>
+    <string name="pair_keep_mode">請使用從未與這支手錶配對的另一支手機。先在手錶上開始轉移，再選取手錶。</string>
+    <string name="pair_keep_expired">驗證已過期。請重新驗證帳戶後再轉移。</string>
+    <string name="pair_keep_confirmed">手錶已確認帳戶相符。設定完成後，請在手錶上查看帳戶，嘗試從 Google Play 安裝應用程式，並在重新啟動手錶後再次確認。</string>
+    <string name="pair_keep_failed">手錶未確認轉移。請保留原有的配對，檢查兩部裝置後再試一次。</string>
     <string name="pair_sign_out">登出 Google 帳戶</string>
     <string name="pair_sign_out_help">移除帳戶後，你將無法在手錶上使用 Google Play。如果你能接受這項影響，再到手錶的「設定」中移除帳戶。TicBox 可能無法重新加入該帳戶。移除所有帳戶後，請返回這裡，選擇「手錶上沒有 Google 帳戶」。</string>
     <string name="pair_transfer_prepare">請先在手錶上開啟轉移至新手機的選項。轉移完成前，請讓手錶與舊手機保持配對。</string>

@@ -94,13 +94,20 @@ A reset erases everything on the watch, so keep it as the [last resort](#reset-t
 
 #### Transfer the watch to this phone
 
-**Check for Google accounts in the watch’s settings first.** TicBox currently supports transfer only when the watch has no Google accounts. If you want to keep an account, leave the watch paired with its old phone. Google may prevent you from adding it back if you remove it.
+**Check the accounts in the watch’s settings before changing phones.** The usual transfer path requires a watch with no Google accounts. If you rely on an existing sign-in, keep your current pairing. Google may prevent you from adding an account back if you remove it.
+
+**Experimental transfer with one personal Gmail account** is intended for a spare Wear OS 4 watch and a different phone that has never been paired to it. Real-device support, continued sign-in and Play Store access are unconfirmed. Transferring can end the old pairing. Do not reset the watch or remove an account to test this.
+
+1. On the new phone, select Add watch → Transfer an existing watch → Keep your Google account. Verify the watch’s Gmail account with Google. A saved profile cannot start a transfer.
+2. Start the transfer in the watch’s system settings. Tap “Choose watch to transfer” on the new phone, select that watch and confirm the matching pairing code. Leave the old phone paired.
+3. TicBox checks that both the account ID and email match. Missing or different details, several accounts, or an interrupted transfer stop the attempt. If it stops, inspect both devices before retrying. Neither account removal nor account copying is requested.
+4. After confirmation, finish setup. On the watch, check the account and try installing a free app from Google Play. Restart the watch and check again before clearing any old pairing record.
 
 You can try “Verify with Google” under Settings → Google services without changing your pairing. It contacts Google to verify your identity on this phone. It cannot authorize watch transfer or copy the account. “Remember this account” is optional. TicBox stores the email, account ID and verification date encrypted on the phone, outside backups. “Forget on this phone” deletes that record and leaves both devices signed in.
 
 Watch transfer needs Wear OS 4. Keep the watch connected to the old phone, with enough battery. Until the transfer has finished, don't unpair the watch on the old phone or forget it in the old phone's Bluetooth settings.
 
-A transfer starts from a confirmation page on the watch. TicBox's demo watch can open it from this phone: the demo's Advanced tools work on the real watch over wireless debugging.
+For a watch without a Google account, start from the transfer confirmation page on the watch. TicBox's demo watch can open it from this phone: the demo's Advanced tools work on the real watch over wireless debugging.
 
 1. Connect the watch to Wi-Fi and turn on its wireless debugging, as in [step 5](#step-5-install-local-bridge-for-health-data), items 1–3.
 2. On TicBox's first page, tap "Try the demo watch", open Watch → Manage → Advanced → Wireless debugging, and pair and connect to the watch as in [step 5](#step-5-install-local-bridge-for-health-data), items 5–6.
@@ -206,7 +213,7 @@ Under **Settings → Language**, choose English, German, Japanese, French, Spani
 
 ### Changing phones
 
-The watch needs Wear OS 4 and must have no Google accounts. TicBox on the old phone starts the transfer, and the phone's data moves with an export and an import.
+The watch needs Wear OS 4. [Check the account requirements](#transfer-the-watch-to-this-phone) first. TicBox on the old phone starts the transfer, and the phone's data moves with an export and an import.
 
 1. **Old phone**: export under Settings → Data migration, leaving "Watch pairing identity" unticked, and copy the file to the new phone.
 2. **New phone**: install TicBox ([step 1](#step-1-download-and-install-the-phone-app)), pick the file under Settings → Data migration and tap "Import and restart".

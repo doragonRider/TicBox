@@ -4,7 +4,7 @@
     <string name="identity_consent">Google に接続して、このスマートフォンで本人確認を行います。ウォッチへのアカウントの追加や転送は行いません。</string>
     <string name="identity_demo">サンプル アカウントでお試しください。デモモードでは Google に接続せず、データも保存しません。</string>
     <string name="identity_remember">このアカウントを記憶する</string>
-    <string name="identity_remember_detail">メールアドレス、アカウント ID、確認日を暗号化してこのスマートフォンに保存します。再度ログインが必要になる場合があります。</string>
+    <string name="identity_remember_detail">メールアドレス、アカウント ID、確認日をこのスマートフォンに保存します。</string>
     <string name="identity_saved">このスマートフォンに保存済み · %1$s</string>
     <string name="identity_verified">このスマートフォンで確認済み</string>
     <string name="identity_verified_saved">このスマートフォンで確認・保存済み</string>
@@ -24,7 +24,15 @@
     <string name="pair_check_accounts">移行を始める前に、ウォッチの設定でアカウントを確認してください。以前のスマートフォンとのペア設定は解除しないでください。</string>
     <string name="pair_no_account">ウォッチに Google アカウントがない</string>
     <string name="pair_keep_account">Google アカウントを残す</string>
-    <string name="pair_keep_preview">このスマートフォンでアカウントを確認できます。TicBox はまだ Google アカウントがあるウォッチの移行に対応していません。以前のスマートフォンとのペア設定は解除しないでください。</string>
+    <string name="pair_keep_preview">試験運用中 · ウォッチに個人用 Gmail アカウントが 1 つだけあり、別のスマートフォンに移行する場合に利用できます。今すぐそのアカウントを確認してください。移行後に Play ストアを利用できるかは未確認です。</string>
+    <string name="pair_keep_continue">移行するウォッチを選択</string>
+    <string name="pair_keep_ready">ウォッチで新しいスマートフォンへの移行を開始し、両方のデバイスでペア設定コードを確認してください。ウォッチで Google Play が使えることを確認するまで、以前のスマートフォンとのペア設定は解除しないでください。</string>
+    <string name="pair_keep_unsupported">この試験機能には個人用の @gmail.com アカウントが必要です。移行は開始されていません。</string>
+    <string name="pair_keep_mismatch">ID とメールアドレスが一致するウォッチのアカウントを 1 つに特定できませんでした。以前のスマートフォンとのペア設定は解除しないでください。アカウントの削除はリクエストしていません。</string>
+    <string name="pair_keep_mode">このウォッチとペア設定したことがない別のスマートフォンを使ってください。ウォッチで移行を開始してから、そのウォッチを選択してください。</string>
+    <string name="pair_keep_expired">確認の有効期限が切れました。移行前にもう一度アカウントを確認してください。</string>
+    <string name="pair_keep_confirmed">ウォッチでアカウントの一致が確認されました。設定後、ウォッチでアカウントを確認し、Google Play からアプリをインストールしてみてください。ウォッチを再起動してからもう一度確認してください。</string>
+    <string name="pair_keep_failed">ウォッチで移行を確認できませんでした。以前のペア設定を維持し、両方のデバイスを確認してからもう一度お試しください。</string>
     <string name="pair_sign_out">Google アカウントからログアウト</string>
     <string name="pair_sign_out_help">ウォッチで Google Play が使えなくなってもよい場合にのみ、ウォッチの設定からアカウントを削除してください。TicBox では再追加できない場合があります。すべてのアカウントを削除したら、ここに戻って「ウォッチに Google アカウントがない」を選択してください。</string>
     <string name="pair_transfer_prepare">まずウォッチで新しいスマートフォンに移行するオプションを開いてください。移行が終わるまで、以前のスマートフォンとのペア設定は解除しないでください。</string>

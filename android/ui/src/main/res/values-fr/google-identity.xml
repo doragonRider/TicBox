@@ -4,7 +4,7 @@
     <string name="identity_consent">Connectez-vous à Google pour confirmer votre identité sur ce téléphone. Aucun compte ne sera ajouté ni transféré à votre montre.</string>
     <string name="identity_demo">Essayez avec un compte de démonstration. Le mode démo ne contacte pas Google et n’enregistre rien.</string>
     <string name="identity_remember">Mémoriser ce compte</string>
-    <string name="identity_remember_detail">Chiffrer et enregistrer l’adresse e-mail, l’identifiant du compte et la date de vérification sur ce téléphone. Vous devrez peut-être vous reconnecter.</string>
+    <string name="identity_remember_detail">Enregistrer sur ce téléphone l’adresse e-mail, l’identifiant du compte et la date de vérification.</string>
     <string name="identity_saved">Enregistré sur ce téléphone · %1$s</string>
     <string name="identity_verified">Vérifié sur ce téléphone</string>
     <string name="identity_verified_saved">Vérifié et enregistré sur ce téléphone</string>
@@ -24,7 +24,15 @@
     <string name="pair_check_accounts">Avant le transfert, vérifiez les comptes dans les paramètres de la montre. Gardez la montre appairée à votre ancien téléphone.</string>
     <string name="pair_no_account">Aucun compte Google sur la montre</string>
     <string name="pair_keep_account">Conserver votre compte Google</string>
-    <string name="pair_keep_preview">Vous pouvez vérifier votre compte sur ce téléphone. TicBox ne peut pas encore transférer une montre avec un compte Google. Gardez la montre appairée à votre ancien téléphone.</string>
+    <string name="pair_keep_preview">Fonction expérimentale · Pour changer de téléphone avec un seul compte Gmail personnel sur la montre. Vérifiez ce compte maintenant. L’accès au Play Store après le transfert reste à confirmer.</string>
+    <string name="pair_keep_continue">Choisir la montre à transférer</string>
+    <string name="pair_keep_ready">Sur la montre, lancez le transfert vers un nouveau téléphone. Confirmez le code d’appairage sur les deux appareils. Gardez la montre appairée à l’ancien téléphone jusqu’à ce que vous ayez vérifié le fonctionnement de Google Play sur la montre.</string>
+    <string name="pair_keep_unsupported">Cette fonction expérimentale nécessite un compte personnel @gmail.com. Aucun transfert n’a été lancé.</string>
+    <string name="pair_keep_mismatch">Impossible d’identifier un seul compte sur la montre à partir de l’identifiant et de l’adresse e-mail. Gardez la montre appairée à l’ancien téléphone. Aucune suppression de compte n’a été demandée.</string>
+    <string name="pair_keep_mode">Utilisez un autre téléphone qui n’a jamais été appairé à cette montre. Lancez le transfert sur la montre avant de la sélectionner.</string>
+    <string name="pair_keep_expired">La vérification a expiré. Vérifiez à nouveau votre compte avant le transfert.</string>
+    <string name="pair_keep_confirmed">La montre a confirmé que les comptes correspondent. Après la configuration, vérifiez votre compte sur la montre et essayez d’y installer une application depuis Google Play. Vérifiez à nouveau après avoir redémarré la montre.</string>
+    <string name="pair_keep_failed">La montre n’a pas confirmé le transfert. Vérifiez les deux appareils avant de réessayer. Conservez l’ancien appairage.</string>
     <string name="pair_sign_out">Se déconnecter de votre compte Google</string>
     <string name="pair_sign_out_help">Ne retirez un compte dans les paramètres de la montre que si vous acceptez de perdre l’accès à Google Play sur la montre. TicBox ne pourra peut-être pas le rétablir. Une fois tous les comptes retirés, revenez ici et choisissez « Aucun compte Google sur la montre ».</string>
     <string name="pair_transfer_prepare">Sur la montre, ouvrez d’abord l’option de transfert vers un nouveau téléphone. Gardez la montre appairée à votre ancien téléphone jusqu’à la fin du transfert.</string>

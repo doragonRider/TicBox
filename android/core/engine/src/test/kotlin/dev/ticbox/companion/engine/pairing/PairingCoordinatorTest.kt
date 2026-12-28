@@ -234,6 +234,32 @@ class PairingCoordinatorTest {
         } finally { coordinator.close() }
     }
 
+    @Test fun keepAccountUsesOnlyTheSelectedNewBondWithoutCopyOrPermissionSync() = runTest {
+        for (alreadyPaired in listOf(false, true)) {
+            val platform = FakePlatform().apply { if (alreadyPaired) previousBonds = setOf(peer) }
+            val link = Link().apply { mutable.value = ConnectionState() }
+            val proof = WatchAccountMatch("sample-sub", "reader@gmail.com")
+            var requests = 0
+            val coordinator = PairingCoordinator(backgroundScope, platform, Store(), link, config = config,
+                transferLink = { selected, account ->
+                    assertSame(proof, account)
+                    assertEquals(peer, selected)
+                    requests++
+                    ConnectionState(ConnectionPhase.LINK_READY, peer, 42L)
+                }, prepareNewPairing = { error("must not disconnect existing peers") })
+            coordinator.transferWithAccount(proof)
+            runCurrent()
+            val result = coordinator.state.value
+            assertEquals(!alreadyPaired, result.watchAccountMatched)
+            assertEquals(if (alreadyPaired) PairingPhase.FAILED else PairingPhase.COMPLETED, result.phase)
+            assertEquals(if (alreadyPaired) 0 else 1, requests)
+            assertTrue(platform.cleared.isEmpty())
+            assertFalse("consent" in platform.calls)
+            assertFalse(proof.isFresh())
+            coordinator.close()
+        }
+    }
+
     private inner class FakePlatform : PairingPlatform {
         override val actions = MutableStateFlow<List<PairingUserAction>>(emptyList())
         val calls = mutableListOf<String>()

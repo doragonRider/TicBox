@@ -201,16 +201,18 @@ adb shell am start -W -a android.settings.WATCH_TRANSFER
 
 迁移连接先只开放控制面，等待账号处理：手表收到空的 `REMOVE_ACCOUNTS` 列表时完成等待并发送操作 4 确认，不删除账号。随后迁移流程准备 DataItem、恢复数据面、记录新手机的节点，把配置改为普通服务端并移除迁移配置；账号确认与迁移流程最终完成之间可能有间隔。
 
-本实现（[SessionEngine](../../android/core/engine/src/main/kotlin/dev/ticbox/companion/engine/SessionEngine.kt)、[AccountlessMigration](../../android/core/engine/src/main/kotlin/dev/ticbox/companion/engine/AccountlessMigration.kt)）：
+本实现（[SessionEngine](../../android/core/engine/src/main/kotlin/dev/ticbox/companion/engine/SessionEngine.kt)、[MigrationAccountNegotiation](../../android/core/engine/src/main/kotlin/dev/ticbox/companion/engine/MigrationAccountNegotiation.kt)）：
 
 1. 默认发送普通 CONNECT。只有对端 CONNECT 报告迁移状态不一致时，才关闭这条物理连接，在下一条连接上按观察到的字段 9 重试；不在同一条流上追加第二个 CONNECT，也不更换持久的 nodeId 和 networkId。
-2. 迁移连接保持 `NEGOTIATING`，暂不启动 Channel、DataApi 和电话等业务。通过 WearMessage.20 发送账号操作 1，等待操作 2；只有手表实际报告账号列表为空时，才发送操作 3 的空列表，并等待操作 4。账号列表非空或无法解读时，报告需要账号匹配，保留账号，不发送删除请求；未知的控制类型或操作值只记录并继续等待。失败、取消、远端错误和提前到达的操作 4 都不算完成。
+2. 迁移连接保持 `NEGOTIATING`，暂不启动 Channel、DataApi 和电话等业务。手机查询手表账号，普通流程要求手表明确报告空列表。实验流程另要求新手机上发起一次保留账号操作，双方各自确认蓝牙配对。手表返回的唯一账号必须同时通过 ID 和邮箱匹配。两条路径都只允许发送空的待移除列表。任何差异、损坏、取消或错误均不能产生成功确认。同批返回的操作 4 不能确认尚未发出的决定。
 3. 收到有效的操作 4 后，沿用当前的迁移连接恢复业务（与官方一致），保留原有的解码器、分片组装器和串行写入方，不主动断开后再用普通 CONNECT 验证。确认之前收到的业务帧在 CONNECT 阶段的数量和字节预算内暂存；确认所在批次的控制消息全部处理后，才进入 `LINK_READY` 并按原顺序交出这些帧。超出预算时明确失败；确认前不推进 DataApi 游标、不启动业务。之后的真实断线按普通 CONNECT 恢复，健康库和客户端身份不清除。操作 4 只确认账号处理，不代表手表的异步收尾已经完成。
 4. 本地预算：迁移交换最多 20 秒，账号查询每 3 秒重试、最多 4 次，只重发没有副作用的查询。短暂的 `LINK_READY` 后立即 EOF 不重置退避；普通连接持续 30 秒后才清零失败计数。
 
 控制类型 1（`TERMINATE_ASSOCIATION`）在 CONNECT、账号协商和业务阶段都产生 `FailureKind.ASSOCIATION_TERMINATED`，保留对端和 sessionId，停止自动重试；类型 4、6 以及账号取消或错误都不算成功。服务据此持久暂停恢复并停止在场观察，不清理身份、健康库、蓝牙配对或 CDM 关联；生命周期唤醒同样检查这一失败，过期会话的失败不会暂停之后选择或连接的会话。只有用户显式重新连接才再次尝试。
 
-协议向量见 [MigrationProtocolTest](../../android/core/protocol/src/test/kotlin/dev/ticbox/companion/protocol/MigrationProtocolTest.kt)，会话夹具见 [SessionMigrationTest](../../android/core/engine/src/test/kotlin/dev/ticbox/companion/engine/SessionMigrationTest.kt)，恢复夹具见 [RecoveryCoordinatorTest](../../android/core/engine/src/test/kotlin/dev/ticbox/companion/engine/recovery/RecoveryCoordinatorTest.kt)。非空账号列表的匹配未实现。
+协议向量见 [MigrationProtocolTest](../../android/core/protocol/src/test/kotlin/dev/ticbox/companion/protocol/MigrationProtocolTest.kt)，会话夹具见 [SessionMigrationTest](../../android/core/engine/src/test/kotlin/dev/ticbox/companion/engine/SessionMigrationTest.kt)，恢复夹具见 [RecoveryCoordinatorTest](../../android/core/engine/src/test/kotlin/dev/ticbox/companion/engine/recovery/RecoveryCoordinatorTest.kt)。
+
+实验流程只接受不同旧节点、同一手表节点、未与这台手机配对的手表。一次验证限用于这次选择。允许发现迁移模式所需的那次连接切换，确认前的其他断线终止尝试。确认后才交给常规连接恢复逻辑。账号清单不转发给业务处理器，不写入诊断。认证要求和限制见[账号与 Google 服务](cloud.md)。
 
 ### 5.6 迁移后手表不接受连接
 

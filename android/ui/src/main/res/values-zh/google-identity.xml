@@ -4,7 +4,7 @@
     <string name="identity_consent">连接 Google，在这台手机上验证身份。此操作不会向手表添加或迁移账号。</string>
     <string name="identity_demo">使用示例账号体验。演示模式不会连接 Google 或保存账号。</string>
     <string name="identity_remember">记住此账号</string>
-    <string name="identity_remember_detail">在这台手机上加密保存邮箱、账号 ID 和验证日期。以后可能仍需重新登录。</string>
+    <string name="identity_remember_detail">在本机保存邮箱、账号 ID 和验证日期。</string>
     <string name="identity_saved">已保存在本机 · %1$s</string>
     <string name="identity_verified">已在本机验证</string>
     <string name="identity_verified_saved">已在本机验证并保存</string>
@@ -24,7 +24,15 @@
     <string name="pair_check_accounts">请先在手表的设置中查看已登录的账号，暂时不要与旧手机解除配对。</string>
     <string name="pair_no_account">手表上没有 Google 账号</string>
     <string name="pair_keep_account">保留 Google 账号</string>
-    <string name="pair_keep_preview">可以先在本机验证身份。TicBox 暂时无法迁移已登录 Google 账号的手表。请保持手表与旧手机配对。</string>
+    <string name="pair_keep_preview">实验功能，仅适用于换到另一台手机，且手表上只有一个个人 Gmail 账号。请重新验证该账号。迁移后能否使用 Play 商店仍待确认。</string>
+    <string name="pair_keep_continue">选择要迁移的手表</string>
+    <string name="pair_keep_ready">请在手表上发起换机，并在两台设备上确认配对码。确认手表能正常使用 Google Play 前，请勿在旧手机上解除配对。</string>
+    <string name="pair_keep_unsupported">此实验仅支持个人 @gmail.com 账号。尚未开始迁移。</string>
+    <string name="pair_keep_mismatch">无法通过账号 ID 和邮箱匹配手表上的唯一账号。请保留旧手机的配对。未请求移除任何账号。</string>
+    <string name="pair_keep_mode">请使用未与这块手表配对过的另一台手机。先在手表上发起换机，再选择手表。</string>
+    <string name="pair_keep_expired">验证已过期。请重新验证账号后再迁移。</string>
+    <string name="pair_keep_confirmed">手表已确认账号匹配。设置完成后，请在手表上查看账号，尝试从 Google Play 安装应用，并在重启手表后再次检查。</string>
+    <string name="pair_keep_failed">手表未确认迁移，请保留旧配对，检查两台设备的状态后再重试。</string>
     <string name="pair_sign_out">退出 Google 账号</string>
     <string name="pair_sign_out_help">在手表设置中移除账号后，手表将无法使用该账号访问 Google Play，TicBox 也可能无法重新添加账号。确认手表上已没有账号后，可返回选择「手表上没有 Google 账号」。</string>
     <string name="pair_transfer_prepare">请先在手表上打开迁移到新手机的选项。迁移完成前，请保持旧手机与手表配对。</string>

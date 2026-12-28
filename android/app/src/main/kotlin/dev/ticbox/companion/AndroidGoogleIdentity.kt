@@ -8,6 +8,7 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import dev.ticbox.companion.api.WatchAccountMatch
 import dev.ticbox.companion.ui.PhoneAccount
 import dev.ticbox.companion.ui.PhoneGoogleIdentity
 import dev.ticbox.companion.ui.PhoneVerification
@@ -47,7 +48,7 @@ internal class AndroidGoogleIdentity(
 
     override suspend fun forget() = withContext(Dispatchers.IO) { store.forget() }
 
-    override suspend fun verify(rememberAccount: Boolean): PhoneVerification {
+    override suspend fun verify(rememberAccount: Boolean, forTransfer: Boolean): PhoneVerification {
         val nonce = newGoogleNonce()
         val token =
             try {
@@ -78,7 +79,20 @@ internal class AndroidGoogleIdentity(
                     return@withContext Failure.Save
                 }
             }
-            PhoneVerification.Verified(identity.display(), rememberAccount)
+            val match =
+                if (
+                    forTransfer &&
+                        identity.email.endsWith("@gmail.com") &&
+                        identity.email.indexOf('@') > 0 &&
+                        identity.email.count { it == '@' } == 1
+                ) {
+                    WatchAccountMatch(
+                        identity.subject,
+                        identity.email,
+                        android.os.SystemClock::elapsedRealtime,
+                    )
+                } else null
+            PhoneVerification.Verified(identity.display(), rememberAccount, match)
         }
     }
 }

@@ -267,7 +267,7 @@ Heartbeat 是没有字段的消息，最小的完整 WearMessage 为 `5a00`。�
 
 ControlMessage：1=enum type，2=AccountMatchingMessage。type：0 未知，1 终止关联，2 暂停数据同步，3 恢复数据同步，4 迁移失败，5 账号匹配，6 迁移取消。**1 会移除系统关联并请求删除蓝牙配对，不是普通断开**。2 只暂停数据层的监听，控制流仍在；3 恢复已有的写入方，不新建 socket。5 只用于迁移时的账号匹配，普通首次设置不需要发送。
 
-AccountMatchingMessage：1=int32 operation，2=repeated accounts，3=error string；account：1=Google 账号 ID，2=`Account.name`。operation：1 GetAccounts → 2 AccountsResponse → 可能有 3 RemoveAccounts → 4 Confirm；5 Cancel；6 RemoteError。它可能删除手表上的账号，不得用来探测普通连接。需要回复时官方等待 3000 ms，写入失败 1000 ms 后重试，最多再试 3 次；GET_ACCOUNTS 另有 5 次的计数上限。完整字段见 [Control schema](../../schemas/gms-control-reference.proto)。本实现只处理对端明确处于迁移模式且账号列表为空的情况，流程见[解除配对与迁移](pairing-unlink.md#55-迁移标志协商与无账号分支)；非空账号列表的匹配未实现。
+AccountMatchingMessage：1=int32 operation，2=repeated accounts，3=error string；account：1=Google 账号 ID，2=`Account.name`。operation：1 GetAccounts → 2 AccountsResponse → 可能有 3 RemoveAccounts → 4 Confirm；5 Cancel；6 RemoteError。它可能删除手表上的账号，不得用来探测普通连接。需要回复时官方等待 3000 ms，写入失败 1000 ms 后重试，最多再试 3 次；GET_ACCOUNTS 另有 5 次的计数上限。完整字段见 [Control schema](../../schemas/gms-control-reference.proto)。本实现只在对端明确处于迁移模式时协商。普通路径要求空账号列表，实验路径要求单个账号的 ID 与邮箱均通过验证，流程见[解除配对与迁移](pairing-unlink.md#55-迁移标志协商与无账号分支)。
 
 ## 11. 兼容与日志
 

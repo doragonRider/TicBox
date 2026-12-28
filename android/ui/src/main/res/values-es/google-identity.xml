@@ -4,7 +4,7 @@
     <string name="identity_consent">Conéctate a Google para verificar tu identidad en este teléfono. No se añadirá ni se transferirá ninguna cuenta al reloj.</string>
     <string name="identity_demo">Prueba con una cuenta de ejemplo. El modo de demostración no se conecta a Google ni guarda datos.</string>
     <string name="identity_remember">Recordar esta cuenta</string>
-    <string name="identity_remember_detail">Cifrar y guardar en este teléfono la dirección de correo, el ID de la cuenta y la fecha de verificación. Es posible que tengas que volver a iniciar sesión.</string>
+    <string name="identity_remember_detail">Guardar en este teléfono la dirección de correo, el ID de la cuenta y la fecha de verificación.</string>
     <string name="identity_saved">Guardada en este teléfono · %1$s</string>
     <string name="identity_verified">Verificada en este teléfono</string>
     <string name="identity_verified_saved">Verificada y guardada en este teléfono</string>
@@ -24,7 +24,15 @@
     <string name="pair_check_accounts">Antes de iniciar la transferencia, revisa las cuentas en los ajustes del reloj. Mantén el reloj vinculado a tu teléfono anterior.</string>
     <string name="pair_no_account">No hay cuenta de Google en el reloj</string>
     <string name="pair_keep_account">Conservar tu cuenta de Google</string>
-    <string name="pair_keep_preview">Puedes verificar tu cuenta en este teléfono. TicBox aún no puede transferir un reloj con una cuenta de Google. Mantén el reloj vinculado a tu teléfono anterior.</string>
+    <string name="pair_keep_preview">Función experimental · Para cambiar de teléfono si solo tienes una cuenta personal de Gmail en el reloj. Verifica esa cuenta ahora. Aún no se ha confirmado si podrás acceder a Play Store tras la transferencia.</string>
+    <string name="pair_keep_continue">Elegir el reloj que quieres transferir</string>
+    <string name="pair_keep_ready">En el reloj, inicia la transferencia a un teléfono nuevo. Confirma el código de vinculación en ambos dispositivos. Mantén el reloj vinculado al teléfono anterior hasta comprobar que Google Play funciona en el reloj.</string>
+    <string name="pair_keep_unsupported">Esta función experimental requiere una cuenta personal con la terminación @gmail.com. No se ha iniciado la transferencia.</string>
+    <string name="pair_keep_mismatch">No se ha podido identificar una única cuenta del reloj que coincida con el ID y la dirección de correo. Mantén el reloj vinculado al teléfono anterior. No se ha solicitado quitar ninguna cuenta.</string>
+    <string name="pair_keep_mode">Usa otro teléfono que nunca se haya vinculado a este reloj. Inicia la transferencia en el reloj antes de seleccionarlo.</string>
+    <string name="pair_keep_expired">La verificación ha caducado. Vuelve a verificar tu cuenta antes de la transferencia.</string>
+    <string name="pair_keep_confirmed">El reloj ha confirmado que las cuentas coinciden. Tras la configuración, comprueba tu cuenta en el reloj e intenta instalar una aplicación desde Google Play en él. Reinicia el reloj y vuelve a comprobarlo.</string>
+    <string name="pair_keep_failed">El reloj no ha confirmado la transferencia. Revisa ambos dispositivos antes de volver a intentarlo. Mantén la vinculación anterior.</string>
     <string name="pair_sign_out">Cerrar sesión en tu cuenta de Google</string>
     <string name="pair_sign_out_help">Quita una cuenta en los ajustes del reloj solo si aceptas perder el acceso a Google Play en el reloj. Es posible que TicBox no pueda volver a añadirla. Cuando no queden cuentas, vuelve aquí y elige «No hay cuenta de Google en el reloj».</string>
     <string name="pair_transfer_prepare">Primero abre en el reloj la opción de transferirlo a un teléfono nuevo. Mantén el reloj vinculado al teléfono anterior hasta que termine la transferencia.</string>

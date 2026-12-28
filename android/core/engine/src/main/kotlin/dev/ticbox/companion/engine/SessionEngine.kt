@@ -8,6 +8,10 @@ import dev.ticbox.companion.api.DiagnosticSeverity
 import dev.ticbox.companion.api.ProtocolDiagnostic
 import dev.ticbox.companion.api.ChannelBackend
 import dev.ticbox.companion.api.WearChannel
+import dev.ticbox.companion.api.WatchAccountMatch
+import dev.ticbox.companion.api.PairingFailure
+import dev.ticbox.companion.api.PairingFailureKind
+import dev.ticbox.companion.api.PairingWorkflowException
 import dev.ticbox.companion.api.ConnectionFailure
 import dev.ticbox.companion.api.ConnectionPhase
 import dev.ticbox.companion.api.ConnectionState
@@ -67,7 +71,7 @@ import kotlinx.coroutines.withTimeout
 
 /**
  * Main secure-RFCOMM record/CONNECT/MessageApi session. This is not the first-activation workflow:
- * normal compatible CONNECT establishes LINK_READY; migration first completes the accountless
+ * normal compatible CONNECT establishes LINK_READY; migration first completes the account matching
  * control exchange before business traffic resumes on the same stream. Channel streams are scoped to this physical
  * attempt; DataApi and domain acknowledgements remain separate layers. No native crypto, account transfer, or permission restoration runs
  * here. The injected scope belongs to the Android service/application, never to a page ViewModel.
@@ -129,14 +133,56 @@ class SessionEngine(
     override val state: StateFlow<ConnectionState> = mutableState.asStateFlow()
     override val events: SharedFlow<BackendEvent> = mutableEvents.asSharedFlow()
 
-    override suspend fun connect(peer: PeerAddress) = lifecycle.withLock {
+    override suspend fun connect(peer: PeerAddress) {
+        startConnection(peer, null)
+    }
+
+    /** Only the system-selected, newly bonded peer receives this one-shot comparison. */
+    suspend fun transferAndAwaitReady(peer: PeerAddress, account: WatchAccountMatch): ConnectionState {
+        if (!account.claim()) throw transferFailure("transfer_expired")
+        val attempt = WatchTransfer(account, currentCoroutineContext()[Job]!!)
+        try {
+            val epoch = startConnection(peer, attempt)
+            try {
+                val ready = attempt.result.await()
+                if (!isCurrent(epoch) || state.value.sessionId != ready.sessionId ||
+                    state.value.phase != ConnectionPhase.LINK_READY) throw transferFailure("transfer_interrupted")
+                return ready
+            } catch (failure: Exception) {
+                withContext(NonCancellable) {
+                    lifecycle.withLock { if (isCurrent(epoch)) stopCurrent() }
+                }
+                throw failure
+            }
+        } finally {
+            account.clear()
+        }
+    }
+
+    private class WatchTransfer(val account: WatchAccountMatch, val owner: Job) {
+        val result = CompletableDeferred<ConnectionState>()
+        var watchNode: String? = null
+        var previousNode: String? = null
+
+        fun checkActive() {
+            if (!owner.isActive || !account.isFresh()) throw MigrationProtocolException("transfer_expired")
+        }
+    }
+
+    private fun transferFailure(reason: String) =
+        PairingWorkflowException(PairingFailure(PairingFailureKind.LINK, reason))
+
+    private suspend fun startConnection(peer: PeerAddress, transfer: WatchTransfer?): Long = lifecycle.withLock {
         scope.coroutineContext.ensureActive()
         currentCoroutineContext().ensureActive()
         synchronized(stateLock) {
             if (closed) throw BackendClosedException()
+            if (transfer != null && mutableState.value.phase !in setOf(ConnectionPhase.IDLE, ConnectionPhase.FAILED)) {
+                throw transferFailure("transfer_existing_pairing")
+            }
             if (desiredPeer == peer && worker?.isActive == true &&
                 mutableState.value.phase != ConnectionPhase.FAILED
-            ) return@withLock
+            ) return@withLock generation
         }
         stopCurrent()
         currentCoroutineContext().ensureActive()
@@ -144,7 +190,7 @@ class SessionEngine(
             if (closed) throw BackendClosedException()
             ++generation
         }
-        val next = scope.launch(start = CoroutineStart.LAZY) { reconnectLoop(epoch, peer) }
+        val next = scope.launch(start = CoroutineStart.LAZY) { reconnectLoop(epoch, peer, transfer) }
         val installed = synchronized(stateLock) {
             if (closed || epoch != generation) {
                 false
@@ -160,6 +206,7 @@ class SessionEngine(
             throw BackendClosedException()
         }
         next.invokeOnCompletion { cause ->
+            if (transfer != null && !transfer.result.isCompleted) transfer.result.completeExceptionally(transferFailure("transfer_interrupted"))
             synchronized(stateLock) {
                 if (worker === next) worker = null
                 if (epoch == generation && cause is CancellationException) {
@@ -169,7 +216,7 @@ class SessionEngine(
             }
         }
         next.start()
-        Unit
+        epoch
     }
 
     override suspend fun disconnect() = lifecycle.withLock { stopCurrent() }
@@ -566,7 +613,7 @@ class SessionEngine(
             applicationRoute = ApplicationRoute(request.packageName, request.packageDigest))
     }
 
-    private suspend fun reconnectLoop(epoch: Long, peer: PeerAddress) {
+    private suspend fun reconnectLoop(epoch: Long, peer: PeerAddress, transfer: WatchTransfer?) {
         val identity = try {
             identities.loadOrCreate()
         } catch (cancelled: CancellationException) {
@@ -586,7 +633,9 @@ class SessionEngine(
             val sessionId = beginAttempt(epoch, peer, retryAttempt) ?: return
             val readiness = AttemptReadiness(nextMigrationMode = migrating)
             try {
-                runAttempt(epoch, sessionId, peer, identity, readiness)
+                val pending = transfer?.takeUnless { it.result.isCompleted }
+                pending?.checkActive()
+                runAttempt(epoch, sessionId, peer, identity, readiness, pending)
                 throw EOFException("Transport ended")
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -601,7 +650,11 @@ class SessionEngine(
                     peer, sessionId, details = mapOf("kind" to description.kind.name, "message" to description.message,
                         "exception" to failure.javaClass.simpleName, "cause" to (failure.cause?.javaClass?.simpleName ?: "none"),
                         "nextMigrationMode" to migrating.toString(), "retryAttempt" to retryAttempt.toString())))
-                val retry = isTransient(failure) &&
+                // Discovery can require exactly one fresh connection in migration mode. Any
+                // other loss before confirmation ends the explicit request, including EOF.
+                val awaitingMatch = transfer != null && !transfer.result.isCompleted
+                val retry = (!awaitingMatch || (failure is ConnectModeChangedException && migrating && retryAttempt == 1)) &&
+                    isTransient(failure) &&
                     (config.maxReconnectAttempts == null || retryAttempt <= config.maxReconnectAttempts)
                 val retryDelay = if (retry) backoffMillis(retryAttempt) else null
                 val droppedMessages = synchronized(stateLock) {
@@ -620,7 +673,16 @@ class SessionEngine(
                 // Diagnostics cannot stall reconnection behind a slow observer. StateFlow carries
                 // the latest failure even if this bounded live event stream has no room.
                 mutableEvents.tryEmit(BackendEvent.ConnectionInterrupted(peer, sessionId, description, retry))
-                if (!retry) return
+                if (!retry) {
+                    if (awaitingMatch) {
+                        val reason = when (failure.message) {
+                            "transfer_mismatch", "transfer_expired", "transfer_mode" -> failure.message!!
+                            else -> "transfer_interrupted"
+                        }
+                        transfer?.result?.completeExceptionally(transferFailure(reason))
+                    }
+                    return
+                }
                 delay(checkNotNull(retryDelay))
             }
         }
@@ -632,6 +694,7 @@ class SessionEngine(
         peer: PeerAddress,
         identity: NodeIdentity,
         readiness: AttemptReadiness,
+        transfer: WatchTransfer?,
     ) {
         var acquired: DuplexTransport? = null
         var session: ActiveSession? = null
@@ -730,6 +793,16 @@ class SessionEngine(
             ensureSession(current, requireReady = false)
             val connect = checkNotNull(current.peerConnect)
             val peerMigrating = connect.isMigrating == true
+            if (transfer != null) {
+                transfer.checkActive()
+                if (!peerMigrating || connect.previousNodeId.isNullOrBlank() || connect.previousNodeId == identity.nodeId ||
+                    (transfer.watchNode != null && transfer.watchNode != connect.nodeId) ||
+                    (transfer.previousNode != null && transfer.previousNode != connect.previousNodeId)) {
+                    throw MigrationProtocolException("transfer_mode")
+                }
+                transfer.watchNode = connect.nodeId
+                transfer.previousNode = connect.previousNodeId
+            }
             if (peerMigrating != readiness.nextMigrationMode) {
                 readiness.nextMigrationMode = peerMigrating
                 recordDiagnostic(ProtocolDiagnostic("migration", "connect_mode_observed", peer = peer, sessionId = sessionId,
@@ -744,12 +817,14 @@ class SessionEngine(
                 var initialBatch = true
                 var dataDeferred = false
                 clientTimeout(config.migrationTimeoutMillis, "Watch transfer negotiation") {
-                    AccountlessMigration(
+                    MigrationAccountNegotiation(
+                        account = transfer?.account,
                         queryIntervalMillis = config.migrationQueryIntervalMillis,
                         send = { envelope ->
                             clientTimeout(config.writeTimeoutMillis, "Migration control write") {
                                 current.writeMutex.withLock {
                                     ensureSession(current, requireReady = false)
+                                    transfer?.checkActive()
                                     for (record in encodeRecords(current, envelope)) {
                                         current.transport.write(record)
                                         outgoingBytes += record.size
@@ -767,15 +842,19 @@ class SessionEngine(
                                 incomingChunks++; incomingBytes += chunk.size
                                 decodeChunk(decoder, assembler, chunk).also { incomingMessages += it.size }
                             }
-                            val envelopes = messages.mapNotNull { message -> decodeEnvelope(current, message)?.also { envelope ->
-                                checkSessionControl(envelope)
-                                WearMessages.connectOrNull(envelope)?.let { validateConnect(it, identity, connect) }
-                                if (!dataDeferred && DataProtocol.hasData(message)) {
-                                    dataDeferred = true
-                                    recordDiagnostic(ProtocolDiagnostic("migration", "data_buffered", peer = peer, sessionId = sessionId,
-                                        details = mapOf("decision" to "retain stream order until accountless confirmation")))
+                            val envelopes = messages.mapNotNull { message ->
+                                val decoded = decodeEnvelope(current, message)
+                                if (transfer != null && decoded == null) throw MigrationProtocolException("transfer_mismatch")
+                                decoded?.also { envelope ->
+                                    checkSessionControl(envelope)
+                                    WearMessages.connectOrNull(envelope)?.let { validateConnect(it, identity, connect) }
+                                    if (!dataDeferred && DataProtocol.hasData(message)) {
+                                        dataDeferred = true
+                                        recordDiagnostic(ProtocolDiagnostic("migration", "data_buffered", peer = peer, sessionId = sessionId,
+                                            details = mapOf("decision" to "retain stream order until account confirmation")))
+                                    }
                                 }
-                            } }
+                            }
                             if (retainBatch) for (message in messages) buffer(message)
                             envelopes
                         },
@@ -811,14 +890,16 @@ class SessionEngine(
                         current.transport.closeQuietly()
                     }
                 })
-            val ready = publish(epoch, ConnectionState(
+            transfer?.checkActive()
+            val connected = ConnectionState(
                 phase = ConnectionPhase.LINK_READY,
                 peer = peer,
                 sessionId = sessionId,
                 peerName = connect.nodeName,
                 negotiatedWireVersion = negotiatedWireVersion,
-            ))
-            if (!ready) throw CancellationException("Session replaced")
+            )
+            if (!publish(epoch, connected)) throw CancellationException("Session replaced")
+            transfer?.result?.complete(connected)
             recordDiagnostic(ProtocolDiagnostic("session", "link_ready", DiagnosticSeverity.INFO, peer, sessionId, details = mapOf("peerNode" to connect.nodeId, "wireVersion" to negotiatedWireVersion.toString())))
             readiness.wasReady = true
             readiness.readyAtMillis = monotonicMillis()
@@ -866,7 +947,16 @@ class SessionEngine(
             validateConnect(connect, session.identity, session.peerConnect)
         }
         checkSessionControl(envelope)
-        notifyEnvelope(session, message)
+        // Account inventory is private to the negotiation, including replay of buffered frames.
+        val control = envelope["control"] as? DecodedStruct
+        if (control?.get("accountMatching") == null) {
+            notifyEnvelope(session, message)
+        } else if (envelope.fields.any { it.number != 20 }) {
+            // Preserve unrelated fields byte-for-byte if the peer coalesced a business message.
+            val business = java.io.ByteArrayOutputStream()
+            for (field in envelope.fields) if (field.number != 20) business.write(field.raw)
+            notifyEnvelope(session, business.toByteArray())
+        }
         val requests = WearMessages.decodeRpcs(envelope)
         for (request in requests) {
             // AppKey selects a wire dispatch route; it does not grant CDM or Android privileges.

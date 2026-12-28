@@ -28,7 +28,8 @@ API：[MobvoiAccountHealth.kt](../../android/core/api/src/main/kotlin/dev/ticbox
 - 使用 [Credential Manager](https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation) 选择账号，关闭自动选择。Android OAuth 客户端对应包名和实际签名，Web 客户端 ID 用作受众。两者是公开标识，APK 不需要客户端密钥。
 - 每次请求生成随机 nonce。手机从 Google 固定地址读取公钥并在内存中按有效期缓存。使用 Tink 检查 [Google ID token](https://developers.google.com/identity/openid-connect/openid-connect) 的签名、发行方、受众、有效期、签发时间、nonce、邮箱验证状态、账号标识和可选的 azp。系统选择器取消或验证失败时停止。
 - 未勾选「记住此账号」时，当前验证不会写入或替换已保存记录。勾选并验证成功后，邮箱、sub 和验证时间会覆盖本机唯一一条记录。数据保存在 noBackupFilesDir，使用 Android Keystore 的 AES-GCM 密钥加密。令牌和 nonce 不落盘，不导出。清除记录无需联网。记录只能用于展示，不能授权后续操作。
-- 当前没有公开依据证明 sub 对应手表迁移协议的内部账号 ID。手表账号清单非空或无法读取时，迁移仍会停止。验证结果不会交给手表或用于绕过系统授权。
+- 在「保留 Google 账号」页面，只有刚完成的个人 Gmail 验证能生成一次性的内存比对对象，有效期五分钟。用户还要主动选择手表并通过系统配对。在新手机收到真实的换机账号清单后，要求唯一记录的 ID 与 sub、账号名与验证邮箱逐字相等。没有公开契约保证这两个 ID 一定互通，字段缺失、不同或无法解析均停止。设置页登录和历史记录不会产生此对象。
+- 这是已有账号的换机实验。手机不会把 ID token 或账号发给手表，也不会调用 Google 账号复制服务。手表确认不保证 Play 商店仍能使用。Google 的 [Testing 例外](https://support.google.com/cloud/answer/15549945?hl=en)适用于当前的 Sign in with Google 基础身份验证，申请额外权限时需要重新评估。
 
 ## 2. Mobvoi 账号 REST
 

@@ -47,6 +47,7 @@ data class PairingSnapshot(
     /** A platform transfer callback confirms the request, not every remote permission grant. */
     val permissionTransfer: PairingPermissionTransfer = PairingPermissionTransfer.NOT_REQUESTED,
     val failure: PairingFailure? = null,
+    val watchAccountMatched: Boolean = false,
 )
 
 interface PairingClient : AutoCloseable {
@@ -55,6 +56,9 @@ interface PairingClient : AutoCloseable {
     val actions: StateFlow<List<PairingUserAction>>
     /** Starts a service-owned operation. Device selection and authorizations stay in system UI. */
     suspend fun start(options: PairingOptions = PairingOptions()): Long
+    /** Keep a single existing watch account. Never falls back to ordinary pairing. */
+    suspend fun transferWithAccount(account: WatchAccountMatch): Long =
+        throw UnsupportedOperationException("Watch account transfer is unavailable")
     /** Reuses or creates this app's association, establishes the link, then performs actual CDM transfer. */
     suspend fun syncPermissions(peer: PeerAddress): Long
     /**

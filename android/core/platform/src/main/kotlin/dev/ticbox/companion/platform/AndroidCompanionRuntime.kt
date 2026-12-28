@@ -230,6 +230,18 @@ class AndroidCompanionRuntime internal constructor(
                 if (connectPeer != null) connectPeer.invoke(peer)
                 else { startPeer(peer); backend.connect(peer) }
             }, open = { peer, sessionId, path -> backend.openChannel(peer, sessionId, path) }), diagnostics,
+        transferLink = { peer, account ->
+            // Only a confirmed watch transfer becomes a durable recovery target. Never persist
+            // the account comparison or make it available to background Bluetooth retries.
+            val ready = backend.transferAndAwaitReady(peer, account)
+            startPeer(peer)
+            connectPeer?.invoke(peer)
+            val current = backend.state.value
+            if (current.peer != peer || current.sessionId != ready.sessionId || current.phase != ConnectionPhase.LINK_READY) {
+                throw PairingWorkflowException(PairingFailure(PairingFailureKind.LINK, "transfer_interrupted"))
+            }
+            ready
+        },
         prepareNewPairing = {
             if (unpair.state.value.busy) throw PairingBusyException()
             if (disconnectPeer != null) disconnectPeer.invoke() else backend.disconnect()

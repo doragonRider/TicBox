@@ -14,14 +14,22 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import dev.ticbox.companion.api.PairingClient
+import dev.ticbox.companion.api.PairingFailure
+import dev.ticbox.companion.api.PairingFailureKind
+import dev.ticbox.companion.api.PairingPhase
+import dev.ticbox.companion.api.PairingSnapshot
+import dev.ticbox.companion.api.WatchAccountMatch
 import dev.ticbox.companion.ui.navigation.GoogleServicesRoute
 import dev.ticbox.companion.ui.navigation.PairingRoute
+import dev.ticbox.companion.ui.navigation.SetupRoute
 import dev.ticbox.companion.ui.session.SessionState
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,6 +49,19 @@ class GoogleIdentityRenderTest {
     private val requests = mutableListOf<Boolean>()
     private val cancelled = CompletableDeferred<Unit>()
     private var stall = false
+    private var transfers = 0
+    private val pairingClient =
+        object : PairingClient by watch.pairing {
+            override val state = MutableStateFlow(PairingSnapshot())
+
+            override suspend fun transferWithAccount(account: WatchAccountMatch): Long {
+                transfers++
+                check(account.claim() && account.matches("test-sub", "reader@gmail.com"))
+                account.clear()
+                state.value = PairingSnapshot(operationId = 57, phase = PairingPhase.CONNECTING)
+                return 57
+            }
+        }
     private val identity =
         object : PhoneGoogleIdentity {
             override suspend fun saved() = savedAccount
@@ -49,7 +70,10 @@ class GoogleIdentityRenderTest {
                 savedAccount = null
             }
 
-            override suspend fun verify(rememberAccount: Boolean): PhoneVerification {
+            override suspend fun verify(
+                rememberAccount: Boolean,
+                forTransfer: Boolean,
+            ): PhoneVerification {
                 requests.add(rememberAccount)
                 if (stall) {
                     try {
@@ -58,9 +82,17 @@ class GoogleIdentityRenderTest {
                         cancelled.complete(Unit)
                     }
                 }
-                val account = PhoneAccount("reader@example.org", 1800000000000)
+                val account =
+                    PhoneAccount(
+                        if (forTransfer) "reader@gmail.com" else "reader@example.org",
+                        1800000000000,
+                    )
                 if (rememberAccount) savedAccount = account
-                return PhoneVerification.Verified(account, rememberAccount)
+                return PhoneVerification.Verified(
+                    account,
+                    rememberAccount,
+                    if (forTransfer) WatchAccountMatch("test-sub", account.email) else null,
+                )
             }
         }
     private val actions =
@@ -72,7 +104,10 @@ class GoogleIdentityRenderTest {
     private fun show(pairing: Boolean = false, demo: Boolean = false) {
         val session =
             when {
-                pairing -> watch.session(key = "service", client = UnpairedClient())
+                pairing ->
+                    watch.session(key = "service", client = UnpairedClient()).let {
+                        it.copy(services = it.services.copy(pairing = pairingClient))
+                    }
                 demo -> watch.session()
                 else -> watch.session(key = "service")
             }
@@ -131,6 +166,7 @@ class GoogleIdentityRenderTest {
         assertNull(savedAccount)
         text(R.string.identity_verified).assertIsDisplayed()
         compose.onNodeWithTag("choose_watch").assertDoesNotExist()
+        text(R.string.pair_keep_continue).performScrollTo().assertIsDisplayed()
         capture("$prefix-verified")
         back()
         click(R.string.pair_sign_out)
@@ -145,6 +181,57 @@ class GoogleIdentityRenderTest {
         click(R.string.pair_new_watch)
         compose.onNodeWithTag("choose_watch").performScrollTo()
         assertEquals(before, watch.pairing.state.value)
+    }
+
+    @Test
+    fun setupDistinguishesWatchConfirmationFromPlayStoreAccess() {
+        val base = watch.session(key = "service")
+        val connection = base.client.state.value.connection
+        pairingClient.state.value =
+            PairingSnapshot(
+                operationId = 57,
+                phase = PairingPhase.COMPLETED,
+                peer = connection.peer,
+                linkSessionId = connection.sessionId,
+                watchAccountMatched = true,
+            )
+        val session = base.copy(services = base.services.copy(pairing = pairingClient))
+        val deps = TestDependencies(FakeSessions(SessionState.Ready(session)))
+        compose.setContent {
+            nav = rememberNavController()
+            CompanionApp(deps, actions, nav)
+        }
+        compose.runOnIdle { nav.navigate(SetupRoute) }
+        text(R.string.pair_keep_confirmed).performScrollTo().assertIsDisplayed()
+        text(R.string.setup_account_skipped).assertDoesNotExist()
+        capture("en-confirmed")
+        pairingClient.state.value =
+            pairingClient.state.value.copy(linkSessionId = connection.sessionId + 1)
+        compose.waitForIdle()
+        text(R.string.pair_keep_confirmed).assertDoesNotExist()
+    }
+
+    @Test
+    fun keepRequiresFreshLoginAndExplicitSelectionAndReportsMismatch() {
+        savedAccount = PhoneAccount("saved@example.org", 1800000000000)
+        show(pairing = true)
+        click(R.string.pair_transfer_watch)
+        click(R.string.pair_keep_account)
+        text(R.string.pair_keep_continue).assertDoesNotExist()
+        click(R.string.identity_verify)
+        assertEquals(0, transfers)
+        click(R.string.pair_keep_continue)
+        assertEquals(1, transfers)
+        pairingClient.state.value =
+            PairingSnapshot(
+                operationId = 57,
+                phase = PairingPhase.FAILED,
+                failure = PairingFailure(PairingFailureKind.LINK, "transfer_mismatch"),
+            )
+        compose.waitForIdle()
+        text(R.string.pair_keep_continue).assertDoesNotExist()
+        text(R.string.pair_keep_mismatch).performScrollTo().assertIsDisplayed()
+        capture("en-mismatch")
     }
 
     @Test

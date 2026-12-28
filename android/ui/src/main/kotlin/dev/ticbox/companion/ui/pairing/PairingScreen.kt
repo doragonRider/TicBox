@@ -44,6 +44,7 @@ import dev.ticbox.companion.api.PairingPermissionTransfer
 import dev.ticbox.companion.api.PairingPhase
 import dev.ticbox.companion.api.PairingSnapshot
 import dev.ticbox.companion.api.SetupPhase
+import dev.ticbox.companion.api.WatchAccountMatch
 import dev.ticbox.companion.ui.CompanionDependencies
 import dev.ticbox.companion.ui.R
 import dev.ticbox.companion.ui.common.SessionViewModel
@@ -121,6 +122,13 @@ class PairingViewModel(
             null
         }
 
+    fun keepAccount(account: WatchAccountMatch) =
+        command(START) { session ->
+            if (!session.isDemo)
+                saved[REQUESTED] = session.services.pairing.transferWithAccount(account)
+            null
+        }
+
     fun syncPermissions() =
         command(PERMISSIONS) { session ->
             session.client.state.value.connection.peer?.let {
@@ -170,8 +178,11 @@ fun PairingScreen(onBack: () -> Unit, onPaired: () -> Unit) {
     var step by rememberSaveable { mutableStateOf(PairStep.Start) }
     val choosingOther = current?.linkReady == true && step != PairStep.Start
     val nested = step != PairStep.Start && current?.active == false
+    val transferring =
+        step == PairStep.Keep && current?.active == true && requested == current.pairing.operationId
     fun back() {
-        if (!nested) onBack()
+        if (transferring) viewModel.cancel()
+        else if (!nested) onBack()
         else
             step =
                 when (step) {
@@ -183,7 +194,7 @@ fun PairingScreen(onBack: () -> Unit, onPaired: () -> Unit) {
                     else -> PairStep.Start
                 }
     }
-    BackHandler(nested) { back() }
+    BackHandler(nested || transferring) { back() }
     PageScaffold(stringResource(R.string.pairing_title), onBack = ::back) { padding ->
         PageColumn(padding) {
             Reveal(step != PairStep.Keep || current?.active == true) {
@@ -220,7 +231,10 @@ fun PairingScreen(onBack: () -> Unit, onPaired: () -> Unit) {
                                 viewModel.choose(reuseAssociation = !shown.linkReady)
                             }
                         }
-                        else -> PairingOptionsPage(page, shown.isDemo) { step = it }
+                        else ->
+                            PairingOptionsPage(page, shown, requested, viewModel::keepAccount) {
+                                step = it
+                            }
                     }
                 }
             }
@@ -247,7 +261,13 @@ private enum class PairStep {
 }
 
 @Composable
-private fun PairingOptionsPage(page: PairStep, demo: Boolean, open: (PairStep) -> Unit) {
+private fun PairingOptionsPage(
+    page: PairStep,
+    state: PairingUiState,
+    requested: Long?,
+    keepAccount: (WatchAccountMatch) -> Unit,
+    open: (PairStep) -> Unit,
+) {
     when (page) {
         PairStep.Start,
         PairStep.Other ->
@@ -280,7 +300,30 @@ private fun PairingOptionsPage(page: PairStep, demo: Boolean, open: (PairStep) -
                 title = stringResource(R.string.pair_keep_account),
                 tone = BannerTone.Warning,
             )
-            GoogleIdentityPanel(demo)
+            if (state.linkReady || state.setupRunning) {
+                StatusBanner(stringResource(R.string.pair_keep_mode), tone = BannerTone.Info)
+            } else {
+                RevealValue(
+                    state.pairing.failure.takeIf { requested == state.pairing.operationId }
+                ) { failure ->
+                    val message =
+                        when (failure.reason) {
+                            "transfer_mismatch" -> R.string.pair_keep_mismatch
+                            "transfer_existing_pairing",
+                            "transfer_mode" -> R.string.pair_keep_mode
+                            "transfer_expired" -> R.string.pair_keep_expired
+                            "transfer_interrupted",
+                            "pairing_link_timeout" -> R.string.pair_keep_failed
+                            else -> failure.kind.message
+                        }
+                    StatusBanner(
+                        stringResource(message),
+                        tone = BannerTone.Error,
+                        title = stringResource(R.string.pairing_failed_title),
+                    )
+                }
+                GoogleIdentityPanel(state.isDemo, onTransfer = keepAccount)
+            }
         }
         PairStep.SignOut ->
             StatusBanner(

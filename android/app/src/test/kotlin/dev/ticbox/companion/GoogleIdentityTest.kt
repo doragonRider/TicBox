@@ -189,6 +189,21 @@ class GoogleIdentityTest {
     }
 
     @Test
+    fun onlyFreshTransferLoginForPersonalGmailCanMatch() = runBlocking {
+        val gmail = service { issue(it) { put("email", "reader@gmail.com") } }
+        assertNull(assertIs<PhoneVerification.Verified>(gmail.verify(true)).watchAccount)
+        val other = service { issue(it) }
+        assertNull(assertIs<PhoneVerification.Verified>(other.verify(false, true)).watchAccount)
+        val proof = assertIs<PhoneVerification.Verified>(gmail.verify(false, true)).watchAccount!!
+        assertTrue(proof.claim())
+        assertFalse(proof.claim())
+        assertFalse(proof.matches("wrong", "reader@gmail.com"))
+        assertTrue(proof.matches("sample-12345", "reader@gmail.com"))
+        proof.clear()
+        assertFalse(proof.matches("sample-12345", "reader@gmail.com"))
+    }
+
+    @Test
     fun cancelledFailedAndInterruptedAttemptsNeverWrite() = runBlocking {
         val cancelled = service { throw GetCredentialCancellationException() }
         assertEquals(PhoneVerification.Failure.Cancelled, cancelled.verify(true))
