@@ -2,8 +2,14 @@ package dev.ticbox.companion.ui
 
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -20,6 +26,8 @@ import dev.ticbox.companion.api.PairingFailureKind
 import dev.ticbox.companion.api.PairingPhase
 import dev.ticbox.companion.api.PairingSnapshot
 import dev.ticbox.companion.api.WatchAccountMatch
+import dev.ticbox.companion.api.WatchClient
+import dev.ticbox.companion.api.WatchSnapshot
 import dev.ticbox.companion.ui.navigation.GoogleServicesRoute
 import dev.ticbox.companion.ui.navigation.PairingRoute
 import dev.ticbox.companion.ui.navigation.SetupRoute
@@ -27,6 +35,7 @@ import dev.ticbox.companion.ui.session.SessionState
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,6 +59,10 @@ class GoogleIdentityRenderTest {
     private val cancelled = CompletableDeferred<Unit>()
     private var stall = false
     private var transfers = 0
+    private val phoneClient =
+        object : WatchClient by UnpairedClient() {
+            override val state = MutableStateFlow(WatchSnapshot())
+        }
     private val pairingClient =
         object : PairingClient by watch.pairing {
             override val state = MutableStateFlow(PairingSnapshot())
@@ -105,11 +118,14 @@ class GoogleIdentityRenderTest {
         val session =
             when {
                 pairing ->
-                    watch.session(key = "service", client = UnpairedClient()).let {
+                    watch.session(key = "service", client = phoneClient).let {
                         it.copy(services = it.services.copy(pairing = pairingClient))
                     }
                 demo -> watch.session()
-                else -> watch.session(key = "service")
+                else -> {
+                    phoneClient.state.value = watch.client.state.value
+                    watch.session(key = "service", client = phoneClient)
+                }
             }
         val deps = TestDependencies(FakeSessions(SessionState.Ready(session)))
         compose.setContent {
@@ -129,13 +145,17 @@ class GoogleIdentityRenderTest {
         compose.waitForIdle()
     }
 
+    private fun rememberSwitch() =
+        text(R.string.identity_remember)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))
+
     private fun back() {
         compose.onNodeWithContentDescription(context.getString(R.string.action_back)).performClick()
         compose.waitForIdle()
     }
 
-    private fun capture(name: String) {
-        compose.mainClock.advanceTimeBy(1000)
+    private fun capture(name: String, settle: Boolean = true) {
+        if (settle) compose.mainClock.advanceTimeBy(1000)
         compose.waitForIdle()
         val file = File("build/screens/google-$name.png")
         file.parentFile?.mkdirs()
@@ -159,7 +179,7 @@ class GoogleIdentityRenderTest {
         click(R.string.pair_transfer_watch)
         capture("$prefix-transfer")
         click(R.string.pair_keep_account)
-        text(R.string.identity_remember).assertIsOff()
+        rememberSwitch().assertIsOff()
         capture("$prefix-keep")
         click(R.string.identity_verify)
         assertEquals(listOf(false), requests)
@@ -238,9 +258,13 @@ class GoogleIdentityRenderTest {
     fun rememberAndForgetFromSettings() {
         val before = watch.privacy.state.value
         show()
+        rememberSwitch().assertIsOff()
         capture("en-settings")
-        click(R.string.identity_remember)
+        click(R.string.identity_remember_detail)
+        rememberSwitch().assertIsOn()
+        capture("en-remember")
         click(R.string.identity_verify)
+        rememberSwitch().assertIsOff()
         assertEquals(listOf(true), requests)
         text(R.string.identity_verified_saved).assertIsDisplayed()
         capture("en-saved")
@@ -254,6 +278,99 @@ class GoogleIdentityRenderTest {
         compose.onNodeWithText("reader@example.org").assertDoesNotExist()
         text(R.string.google_cloud_sync_off).performScrollTo()
         capture("en-privacy")
+    }
+
+    @Test
+    fun savingAndForgettingMoveTheNextSectionGradually() {
+        show()
+        fun top() = text(R.string.google_account).fetchSemanticsNode().boundsInRoot.top
+        click(R.string.identity_remember)
+        val start = top()
+        compose.mainClock.autoAdvance = false
+        text(R.string.identity_verify).performClick()
+        compose.mainClock.advanceTimeBy(80)
+        val opening = top()
+        capture("en-saving", settle = false)
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        val end = top()
+        assertTrue(start < opening && opening < end)
+        compose.mainClock.autoAdvance = false
+        text(R.string.identity_forget).performClick()
+        compose.mainClock.advanceTimeBy(80)
+        val closing = top()
+        compose.onNodeWithText("reader@example.org").assertIsDisplayed()
+        text(R.string.identity_forget).assertIsNotEnabled()
+        capture("en-forgetting", settle = false)
+        assertTrue(start < closing && closing < end)
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(start, top())
+    }
+
+    @Test
+    fun replacingASavedAccountFadesBetweenRows() {
+        savedAccount = PhoneAccount("previous@example.org", 123)
+        show()
+        click(R.string.identity_remember)
+        compose.mainClock.autoAdvance = false
+        text(R.string.identity_verify).performClick()
+        compose.mainClock.advanceTimeBy(80)
+        compose.onNodeWithText("previous@example.org").assertExists()
+        compose.onNodeWithText("reader@example.org").assertExists()
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        compose.onNodeWithText("previous@example.org").assertDoesNotExist()
+        compose.onNodeWithText("reader@example.org").assertIsDisplayed()
+    }
+
+    @Test
+    fun reconnectResetsConsentAndFadesOutVerification() {
+        show()
+        click(R.string.identity_verify)
+        click(R.string.identity_remember)
+        compose.mainClock.autoAdvance = false
+        phoneClient.state.value = WatchSnapshot()
+        compose.mainClock.advanceTimeBy(80)
+        rememberSwitch().assertIsOff()
+        text(R.string.identity_verified).assertExists()
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        text(R.string.identity_verified).assertDoesNotExist()
+    }
+
+    @Test
+    fun newlyConnectedWatchFadesOutKeepAndBlocksOutgoingTransfer() {
+        show(pairing = true)
+        click(R.string.pair_transfer_watch)
+        click(R.string.pair_keep_account)
+        click(R.string.identity_verify)
+        text(R.string.pair_keep_continue).performScrollTo()
+        compose.mainClock.autoAdvance = false
+        phoneClient.state.value = watch.client.state.value
+        compose.mainClock.advanceTimeBy(80)
+        text(R.string.pair_keep_mode).assertExists()
+        text(R.string.pair_keep_continue).performClick()
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        text(R.string.pair_keep_continue).assertDoesNotExist()
+        assertEquals(0, transfers)
+    }
+
+    @Test
+    fun phaseLabelFadesBetweenPairingSteps() {
+        show(pairing = true)
+        pairingClient.state.value = PairingSnapshot(phase = PairingPhase.BONDING)
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        pairingClient.state.value = PairingSnapshot(phase = PairingPhase.CONNECTING)
+        compose.mainClock.advanceTimeBy(80)
+        text(R.string.pairing_phase_bonding).assertExists()
+        text(R.string.pairing_phase_connecting).assertExists()
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        text(R.string.pairing_phase_bonding).assertDoesNotExist()
+        text(R.string.pairing_phase_connecting).assertIsDisplayed()
     }
 
     @Test
@@ -275,6 +392,7 @@ class GoogleIdentityRenderTest {
         click(R.string.pair_keep_account)
         stall = true
         click(R.string.identity_verify)
+        rememberSwitch().assertIsNotEnabled()
         back()
         compose.waitUntil(5000) { cancelled.isCompleted }
         assertNull(savedAccount)

@@ -2,23 +2,18 @@ package dev.ticbox.companion.ui.settings
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.ticbox.companion.api.WatchAccountMatch
 import dev.ticbox.companion.ui.LocalSystemActions
@@ -29,11 +24,13 @@ import dev.ticbox.companion.ui.R
 import dev.ticbox.companion.ui.designsystem.AppIcons
 import dev.ticbox.companion.ui.designsystem.BannerTone
 import dev.ticbox.companion.ui.designsystem.BusyBar
+import dev.ticbox.companion.ui.designsystem.FadeSwitch
 import dev.ticbox.companion.ui.designsystem.ListGroup
 import dev.ticbox.companion.ui.designsystem.NavigationRow
 import dev.ticbox.companion.ui.designsystem.Reveal
 import dev.ticbox.companion.ui.designsystem.RevealValue
 import dev.ticbox.companion.ui.designsystem.StatusBanner
+import dev.ticbox.companion.ui.designsystem.SwitchRow
 import dev.ticbox.companion.ui.designsystem.ValueRow
 import java.text.DateFormat
 import java.util.Date
@@ -43,14 +40,19 @@ import kotlinx.coroutines.launch
 
 /** Scoped to the page. Neither the result nor the opt-in survives recreation. */
 @Composable
-internal fun GoogleIdentityPanel(demo: Boolean, onTransfer: ((WatchAccountMatch) -> Unit)? = null) {
+internal fun GoogleIdentityPanel(
+    demo: Boolean,
+    connection: Pair<Long, Boolean>? = null,
+    onTransfer: ((WatchAccountMatch) -> Unit)? = null,
+) {
     val identity = if (demo) null else LocalSystemActions.current.googleIdentity
-    val scope = rememberCoroutineScope()
-    var rememberAccount by remember { mutableStateOf(false) }
-    var busy by remember { mutableStateOf(identity != null) }
-    var saved by remember { mutableStateOf<PhoneAccount?>(null) }
-    var storageError by remember { mutableStateOf(false) }
-    var result by remember { mutableStateOf<PhoneVerification?>(null) }
+    // Reset pending work and consent on reconnect without tearing down the animated rows.
+    val scope = key(connection) { rememberCoroutineScope() }
+    var rememberAccount by remember(connection) { mutableStateOf(false) }
+    var busy by remember(connection) { mutableStateOf(identity != null) }
+    var saved by remember(connection) { mutableStateOf<PhoneAccount?>(null) }
+    var storageError by remember(connection) { mutableStateOf(false) }
+    var result by remember(connection) { mutableStateOf<PhoneVerification?>(null) }
 
     suspend fun accessStorage(forget: Boolean) {
         try {
@@ -65,21 +67,16 @@ internal fun GoogleIdentityPanel(demo: Boolean, onTransfer: ((WatchAccountMatch)
             busy = false
         }
     }
-    LaunchedEffect(identity) { accessStorage(false) }
+    LaunchedEffect(identity, connection) { accessStorage(false) }
 
     ListGroup(title = stringResource(R.string.identity_title)) {
         if (!demo) {
-            ListItem(
-                modifier =
-                    Modifier.toggleable(rememberAccount, enabled = !busy, role = Role.Checkbox) {
-                        rememberAccount = it
-                    },
-                leadingContent = {
-                    Checkbox(rememberAccount, onCheckedChange = null, enabled = !busy)
-                },
-                headlineContent = { Text(stringResource(R.string.identity_remember)) },
-                supportingContent = { Text(stringResource(R.string.identity_remember_detail)) },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            SwitchRow(
+                stringResource(R.string.identity_remember),
+                checked = rememberAccount,
+                onCheckedChange = { rememberAccount = it },
+                summary = stringResource(R.string.identity_remember_detail),
+                enabled = !busy,
             )
         }
         NavigationRow(
@@ -177,22 +174,28 @@ internal fun GoogleIdentityPanel(demo: Boolean, onTransfer: ((WatchAccountMatch)
     Reveal(storageError) {
         StatusBanner(stringResource(R.string.identity_storage_error), tone = BannerTone.Error)
     }
-    Reveal(saved != null || storageError) {
+    val showCard = saved != null || storageError
+    Reveal(showCard) {
+        // Keep the rows together until the whole card has finished collapsing.
+        var displayed by remember { mutableStateOf(saved) }
+        if (showCard) displayed = saved
         ListGroup {
-            RevealValue(saved) { account ->
-                ValueRow(
-                    account.email,
-                    stringResource(
-                        R.string.identity_saved,
-                        DateFormat.getDateInstance().format(Date(account.verifiedAtMillis)),
-                    ),
-                    icon = AppIcons.Account,
-                )
+            FadeSwitch(displayed, key = { it?.email to it?.verifiedAtMillis }) { account ->
+                if (account != null) {
+                    ValueRow(
+                        account.email,
+                        stringResource(
+                            R.string.identity_saved,
+                            DateFormat.getDateInstance().format(Date(account.verifiedAtMillis)),
+                        ),
+                        icon = AppIcons.Account,
+                    )
+                }
             }
             NavigationRow(
                 stringResource(R.string.identity_forget),
                 onClick = {
-                    if (!busy) {
+                    if (!busy && showCard) {
                         busy = true
                         (result as? PhoneVerification.Verified)?.watchAccount?.clear()
                         result = null
@@ -201,7 +204,7 @@ internal fun GoogleIdentityPanel(demo: Boolean, onTransfer: ((WatchAccountMatch)
                 },
                 summary = stringResource(R.string.identity_forget_detail),
                 icon = AppIcons.Delete,
-                enabled = !busy,
+                enabled = !busy && showCard,
                 trailingIcon = null,
             )
         }

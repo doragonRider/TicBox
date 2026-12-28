@@ -164,8 +164,11 @@ fun GoogleServicesScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
         val transferAllowed = current.privacy.allows(CloudCapability.GOOGLE_ACCOUNT_TRANSFER)
         val syncAllowed = current.privacy.allows(CloudCapability.GOOGLE_CLOUD_SYNC)
         PageColumn(padding) {
-            key(current.isDemo, current.connectionId, current.linkReady) {
-                GoogleIdentityPanel(current.isDemo)
+            key(current.isDemo) {
+                GoogleIdentityPanel(
+                    current.isDemo,
+                    connection = current.connectionId to current.linkReady,
+                )
             }
             AccountTransfer(
                 current,

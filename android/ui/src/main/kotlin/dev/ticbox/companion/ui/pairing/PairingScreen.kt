@@ -52,6 +52,7 @@ import dev.ticbox.companion.ui.companionViewModel
 import dev.ticbox.companion.ui.designsystem.AppIcons
 import dev.ticbox.companion.ui.designsystem.BannerTone
 import dev.ticbox.companion.ui.designsystem.FadeSwitch
+import dev.ticbox.companion.ui.designsystem.FadingText
 import dev.ticbox.companion.ui.designsystem.GrowingGaps
 import dev.ticbox.companion.ui.designsystem.ListGroup
 import dev.ticbox.companion.ui.designsystem.NavigationRow
@@ -71,6 +72,9 @@ data class PairingUiState(
     val setupRunning: Boolean,
     val isDemo: Boolean,
 ) {
+    val keepBlocked: Boolean
+        get() = linkReady || setupRunning
+
     val active: Boolean
         get() = pairing.phase !in IdlePhases
 }
@@ -207,6 +211,7 @@ fun PairingScreen(onBack: () -> Unit, onPaired: () -> Unit) {
                         state == null -> 0
                         state.active -> 1
                         state.linkReady && page == PairStep.Start -> 2
+                        page == PairStep.Keep && state.keepBlocked -> 3
                         else -> page
                     }
                 },
@@ -232,9 +237,25 @@ fun PairingScreen(onBack: () -> Unit, onPaired: () -> Unit) {
                             }
                         }
                         else ->
-                            PairingOptionsPage(page, shown, requested, viewModel::keepAccount) {
-                                step = it
-                            }
+                            PairingOptionsPage(
+                                page,
+                                shown,
+                                requested,
+                                keepAccount = { account ->
+                                    // An outgoing page can still receive taps during the fade.
+                                    val latest = state
+                                    if (
+                                        step == PairStep.Keep &&
+                                            latest != null &&
+                                            !latest.keepBlocked &&
+                                            !latest.active &&
+                                            !latest.isDemo
+                                    )
+                                        viewModel.keepAccount(account)
+                                    else account.clear()
+                                },
+                                open = { step = it },
+                            )
                     }
                 }
             }
@@ -300,7 +321,7 @@ private fun PairingOptionsPage(
                 title = stringResource(R.string.pair_keep_account),
                 tone = BannerTone.Warning,
             )
-            if (state.linkReady || state.setupRunning) {
+            if (state.keepBlocked) {
                 StatusBanner(stringResource(R.string.pair_keep_mode), tone = BannerTone.Info)
             } else {
                 RevealValue(
@@ -403,7 +424,7 @@ private fun InProgress(phase: PairingPhase, onCancel: () -> Unit) {
             Modifier.fillMaxWidth().padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(
+            FadingText(
                 stringResource(phase.message),
                 Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 style = MaterialTheme.typography.titleMedium,
