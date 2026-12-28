@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pairing_existing_bond_notice">При повторном сопряжении с телефона удаляются старые данные сопряжения с этими часами по Bluetooth. Если откроются настройки Bluetooth, удалите из списка выбранные часы и вернитесь в приложение. Данные о здоровье на телефоне сохранятся.</string>
+    <string name="pairing_phase_clearing_old_bond">Удаление прежнего сопряжения по Bluetooth. Если откроются системные настройки, удалите часы из списка и вернитесь в приложение.</string>
+</resources>

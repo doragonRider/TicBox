@@ -112,6 +112,24 @@ class LocaleHostTest {
     }
 
     @Test
+    @Config(qualifiers = "ru-rRU")
+    fun russianUsesLocalizedControlsAndStepCounts() {
+        assertEquals("Здоровье", text(healthTab))
+        assertEquals("Выберите дату", text(datePickerTitle))
+        val resources = RuntimeEnvironment.getApplication().resources
+        val steps = dev.ticbox.companion.ui.R.plurals.value_steps
+        fun count(n: Int) = resources.getQuantityString(steps, n, n.toString())
+        assertEquals("0 шагов", count(0))
+        assertEquals("1 шаг", count(1))
+        assertEquals("2 шага", count(2))
+        assertEquals("5 шагов", count(5))
+        assertEquals("11 шагов", count(11))
+        assertEquals("14 шагов", count(14))
+        assertEquals("21 шаг", count(21))
+        assertEquals("22 шага", count(22))
+    }
+
+    @Test
     @Config(qualifiers = "zh-rCN")
     fun simplifiedChineseIsUsedForAppAndLibraryText() {
         assertEquals("健康", text(healthTab))

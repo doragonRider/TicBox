@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_watch_title">Поиск часов</string>
+    <string name="find_watch_preparing">Включение мелодии и вибрации…</string>
+    <string name="find_watch_ringing">Телефон ищет эти часы. Звучит мелодия.</string>
+    <string name="find_watch_vibrating">Телефон ищет эти часы. Вибрация включена, но мелодия может быть недоступна.</string>
+    <string name="find_watch_failed">Не удалось включить мелодию и вибрацию. Эту страницу можно закрыть.</string>
+    <string name="find_watch_invalid_request">Запрос на поиск неполный. Повторите попытку на телефоне.</string>
+    <string name="find_watch_stop">Остановить</string>
+</resources>

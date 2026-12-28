@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_checkin_option_title">Проверить регистрацию в Google (необязательно)</string>
+    <string name="setup_checkin_option_body">По умолчанию проверка пропускается. Для регистрации устройства в Google часы могут подключиться к интернету. Проверку можно в любой момент пропустить и продолжить локальную настройку.</string>
+    <string name="setup_checkin_action_title">Регистрация устройства в Google</string>
+    <string name="setup_checkin_step">Регистрация устройства в Google</string>
+    <string name="setup_checkin_wait_body">Проверяем регистрацию часов в Google. Проверку можно пропустить, не дожидаясь ответа.</string>
+    <string name="setup_checkin_failed_body">Не удалось подтвердить регистрацию устройства в Google. Повторите попытку или пропустите проверку и продолжите локальную настройку.</string>
+    <string name="setup_checkin_skip">Пропустить проверку</string>
+</resources>

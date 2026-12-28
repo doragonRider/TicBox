@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_transfer_title">Сменить телефон</string>
+    <string name="phone_transfer_intro">Перенос выполняется на часах и новом телефоне. С этого телефона вы только запускаете перенос, а в самом конце удаляете старые данные сопряжения.</string>
+    <string name="phone_transfer_warning">Пока часы не завершат сопряжение с новым телефоном, не разрывайте пару на этом телефоне и не удаляйте часы из настроек Bluetooth. Иначе перенос может прерваться или на телефоне останется запись Bluetooth.</string>
+    <string name="phone_transfer_disconnected">Часы не подключены. Для шагов 1 и 2 подключите их к этому телефону.</string>
+    <string name="phone_transfer_step_check">Сначала проверьте часы</string>
+    <string name="phone_transfer_step_check_body">Версия службы на часах сравнивается с версией, на которой тестировалось приложение. На часах ничего не изменится.</string>
+    <string name="unpair_check_support">Проверить совместимость часов</string>
+    <string name="unpair_support_observed">На часах проверенная версия</string>
+    <string name="unpair_unsupported">Версия на часах не проверена</string>
+    <string name="phone_transfer_unsupported">На Wear OS 3.5 нельзя подключиться к новому телефону с сохранением данных.</string>
+    <string name="unpair_check_interrupted">Во время проверки подключение к часам изменилось. Повторите проверку, когда соединение стабилизируется.</string>
+    <string name="unpair_check_timed_out">Часы не успели сообщить версию службы. Повторите попытку позже.</string>
+    <string name="unpair_check_version_unavailable">Не удалось узнать версию службы на часах. Повторите попытку позже.</string>
+    <string name="phone_transfer_step_transfer">Завершите перенос на часах и новом телефоне</string>
+    <string name="phone_transfer_step_transfer_body">Когда откроется экран переноса, выполните на часах и новом телефоне все шаги, включая подтверждение кода сопряжения. Убедитесь, что на часах снова виден циферблат, соединение с новым телефоном стабильно и синхронизация данных о здоровье возобновилась.</string>
+    <string name="watch_transfer_action">Открыть перенос на часах</string>
+    <string name="watch_transfer_opened">На часах открыт экран переноса. Выполните все оставшиеся действия на часах и новом телефоне.</string>
+    <string name="phone_transfer_step_clear">Затем удалите сопряжение на этом телефоне</string>
+    <string name="phone_transfer_step_clear_body">Когда часы разорвут связь, телефон перестанет подключаться к ним, но запись Bluetooth может остаться. Удалите её здесь. На часы ничего не отправляется.</string>
+    <string name="phone_transfer_clear_action">Удалить сопряжение на этом телефоне</string>
+    <string name="phone_transfer_clear_linked">Часы ещё подключены к этому телефону. Возможно, перенос не завершён. Удалить сопряжение можно после отключения часов.</string>
+    <string name="phone_transfer_association_ended">Часы разорвали связь с этим телефоном. Теперь можно удалить сопряжение.</string>
+    <string name="phone_transfer_clear_confirm_offline">Часы не подключены к этому телефону, поэтому на них ничего не отправляется. Если продолжить, телефон перестанет подключаться к часам и удалит привязку и сопряжение по Bluetooth. Данные о здоровье на телефоне сохранятся.\n\nУбедитесь, что сопряжение с новым телефоном полностью завершено, иначе перенос может прерваться.</string>
+    <string name="phone_transfer_clear_confirm_ended">Часы разорвали связь с этим телефоном. Если продолжить, телефон перестанет подключаться к часам и удалит привязку и сопряжение по Bluetooth. На часы ничего не отправляется. Данные о здоровье на телефоне сохранятся.</string>
+    <string name="phone_transfer_cleared">Сопряжение на этом телефоне удалено.</string>
+    <string name="phone_transfer_clear_refused">Не удалось удалить сопряжение на этом телефоне. Возможно, часы снова подключились. Повторите попытку позже.</string>
+    <string name="unpair_local_cleanup_failed">Очистка на телефоне не завершена. Удалите часы из списка устройств в системных настройках Bluetooth и проверьте их состояние перед повторным сопряжением.</string>
+</resources>

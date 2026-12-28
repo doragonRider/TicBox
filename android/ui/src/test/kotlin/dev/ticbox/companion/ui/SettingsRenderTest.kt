@@ -42,6 +42,7 @@ import dev.ticbox.companion.api.NotificationAlertPatchState
 import dev.ticbox.companion.api.WhitelistStatus
 import dev.ticbox.companion.ui.navigation.DndRoute
 import dev.ticbox.companion.ui.navigation.HealthConnectRoute
+import dev.ticbox.companion.ui.navigation.LanguageRoute
 import dev.ticbox.companion.ui.navigation.WatchPreferencesRoute
 import dev.ticbox.companion.ui.session.SessionState
 import java.io.File
@@ -180,6 +181,8 @@ class SettingsRenderTest {
     @Config(qualifiers = "ko-rKR-w320dp-h640dp-xhdpi")
     fun ko() = render("ko", languageOnly = true)
 
+    @Test @Config(qualifiers = "ru-rRU-w360dp-h800dp-xhdpi") fun russian() = render("ru")
+
     @Test
     @Config(qualifiers = "fr-rFR-w320dp-h640dp-xhdpi")
     fun fr() = render("fr", languageOnly = true)
@@ -264,6 +267,12 @@ class SettingsRenderTest {
             compose.onNodeWithText("中文（繁體，台灣）").assertIsDisplayed()
         }
         if (languageOnly) return languages()
+        open(LanguageRoute)
+        val language = AppLanguage.fromTag(prefix)
+        text(language.label).performScrollTo().assertIsDisplayed().performClick()
+        compose.waitForIdle()
+        assertEquals(language, deps.preferences.language.value)
+        save("app-language")
         open(HealthConnectRoute)
         save("health")
         text(R.string.health_connect_enabled).assertIsDisplayed()

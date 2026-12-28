@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_assistance_channel">Связь с экстренными контактами</string>
+    <string name="sos_assistance_title">Связь с экстренными контактами включена</string>
+    <string name="sos_assistance_text">Идёт отправка SMS экстренным контактам. Её можно остановить в любой момент.</string>
+    <string name="sos_assistance_stop">Остановить</string>
+    <string name="sos_assistance_initial">На моих часах TicWatch сработал сигнал SOS. Возможно, мне нужна помощь. Пожалуйста, свяжитесь со мной.</string>
+    <string name="sos_assistance_location">Сигнал SOS с TicWatch. Моё местоположение обновлено.</string>
+    <string name="sos_assistance_finished">Прошло 24 часа. TicWatch завершил отправку сообщений экстренным контактам.</string>
+    <string name="sos_assistance_battery">Заряд телефона: %1$d%%.</string>
+</resources>

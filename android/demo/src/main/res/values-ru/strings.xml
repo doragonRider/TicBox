@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demo_watch_name">Демочасы</string>
+    <string name="demo_watch_model">TicWatch Pro 5 Enduro (демо)</string>
+    <string name="demo_face_essential">Классика</string>
+    <string name="demo_face_sport">Спорт</string>
+    <string name="demo_face_daylight">Дневной свет</string>
+    <string name="demo_face_field">Поход</string>
+    <string name="demo_media_app">Демоплеер</string>
+    <string name="demo_media_title">Утренняя прогулка</string>
+    <string name="demo_media_artist">Пример исполнителя</string>
+    <string name="demo_app_weather">Погода</string>
+    <string name="demo_app_timer">Таймер</string>
+    <string name="demo_app_compass">Компас</string>
+    <string name="demo_face_photo">Фото</string>
+    <string name="demo_account_nickname">Демопользователь</string>
+    <string name="demo_audio_earpiece">Разговорный динамик</string>
+    <string name="demo_audio_speaker">Громкая связь</string>
+    <string name="demo_sos_contact">Сэм Ривера</string>
+</resources>

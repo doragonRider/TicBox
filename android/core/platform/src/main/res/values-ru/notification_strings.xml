@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_notification_listener">Синхронизация уведомлений TicBox</string>
+    <string name="service_channel_name">Подключение к часам</string>
+    <string name="service_waiting_bluetooth">Ожидание включения Bluetooth</string>
+    <string name="service_permission_required">Нужен доступ к Bluetooth</string>
+    <string name="service_pairing_attention">Проверьте сопряжение с часами</string>
+    <string name="service_preparing">Подготовка к подключению часов</string>
+    <string name="service_connecting">Подключение к часам</string>
+    <string name="service_connected">Часы подключены</string>
+    <string name="service_reconnecting">Повторное подключение к часам</string>
+    <string name="service_attention">Проверьте подключение к часам</string>
+    <string name="service_find_phone_ringing">Поиск телефона · звучит сигнал</string>
+    <string name="service_action_stop_ringing">Остановить сигнал</string>
+</resources>

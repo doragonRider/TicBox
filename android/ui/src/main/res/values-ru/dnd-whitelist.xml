@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dnd_page">Не беспокоить</string>
+    <string name="dnd_page_summary">Синхронизация с телефоном и выбор приложений, которые могут оповещать вас в режиме «Не беспокоить»</string>
+    <string name="dnd_whitelist">Исключения для режима «Не беспокоить»</string>
+    <string name="dnd_whitelist_note">В режиме «Не беспокоить» эти настройки заменяют обычные настройки оповещений каждого приложения. Если в разделе «Уведомления» звук или вибрация отключены для всех приложений, здесь они тоже отключены.</string>
+    <string name="dnd_whitelist_setup">Обновите Local Bridge и модуль часов, затем включите управление звуком и вибрацией уведомлений на часах.</string>
+    <string name="dnd_whitelist_sync">Обновление списка исключений на часах…</string>
+    <string name="dnd_whitelist_failed">Часы не подтвердили изменение. Возможно, ещё действуют прежние настройки.</string>
+    <string name="dnd_whitelist_notifications_off">Включите синхронизацию уведомлений, чтобы выбрать приложения для списка исключений.</string>
+    <string name="dnd_whitelist_sound_off">Звук отключён в разделе «Уведомления». Включите его там, чтобы восстановить выбранную настройку.</string>
+    <string name="dnd_whitelist_vibration_off">Вибрация отключена в разделе «Уведомления». Включите её там, чтобы восстановить выбранную настройку.</string>
+    <string name="dnd_whitelist_both_off">Звук и вибрация отключены в разделе «Уведомления». Ваши настройки сохранены.</string>
+    <string name="dnd_whitelist_apps">Разрешённые приложения · выбрано: %1$d</string>
+    <string name="dnd_whitelist_none">Без звука и вибрации</string>
+    <string name="dnd_whitelist_limit">Список исключений заполнен. Удалите одно приложение, чтобы добавить другое.</string>
+</resources>

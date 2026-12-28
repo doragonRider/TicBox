@@ -34,6 +34,7 @@ class StringResourcesTest {
                 "pt-BR",
                 "it-IT",
                 "ko-KR",
+                "ru-RU",
                 "zh-CN",
                 "zh-TW",
             )
@@ -41,6 +42,7 @@ class StringResourcesTest {
                 val regional = Locale.forLanguageTag(tag)
                 assertEquals(regional, contentLocale(regional))
             }
+        assertEquals(AppLanguage.RUSSIAN, AppLanguage.fromTag("ru-KZ"))
         assertEquals(AppLanguage.GERMAN, AppLanguage.fromTag("de-AT"))
         assertEquals(AppLanguage.TRADITIONAL_CHINESE, AppLanguage.fromTag("zh-HK"))
         assertEquals(AppLanguage.SIMPLIFIED_CHINESE, AppLanguage.fromTag("zh-Hans-TW"))
@@ -64,6 +66,7 @@ class StringResourcesTest {
                 "zh-Hant",
                 "ja",
                 "ko" -> setOf("other")
+                "ru" -> setOf("one", "few", "many", "other")
                 "fr",
                 "es",
                 "pt-BR",

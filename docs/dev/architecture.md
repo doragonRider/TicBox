@@ -178,7 +178,7 @@ interface WatchClient : AutoCloseable {
 
 ### 5.4 多语言
 
-手机和手表 Local Bridge 支持英语（默认）、德语、日语、法语、西班牙语、巴西葡萄牙语、意大利语、韩语、简体中文和繁体中文。手机应用语言与手表系统语言彼此独立。手机通过 `LocaleManager.applicationLocales` 设置应用语言，`CompanionActivity` 在配置变化时原地更新。选择“与手机相同”时发送手机系统的语言列表。手表语言的英语、简体中文快捷项和“更多语言”弹窗都通过 `setLanguageTags` 写入具体地区标签（如 `en-US`、`zh-CN`、`ja-JP`）。手机上的“更多语言”列表独立于应用翻译，使用语言原名和界面语言显示地区。单选圆点对应保存的偏好，带手表图标的高亮行对应桥接读回值。进入手表偏好设置或手动刷新时异步读取，打开语言列表时只根据已有结果定位一次。迟到的回复只更新高亮，不移动列表。Local Bridge 跟随手表系统语言。
+手机和手表 Local Bridge 支持英语（默认）、德语、日语、法语、西班牙语、巴西葡萄牙语、意大利语、韩语、俄语、简体中文和繁体中文。手机应用语言与手表系统语言彼此独立。手机通过 `LocaleManager.applicationLocales` 设置应用语言，`CompanionActivity` 在配置变化时原地更新。选择“与手机相同”时发送手机系统的语言列表。手表语言的英语、简体中文快捷项和“更多语言”弹窗都通过 `setLanguageTags` 写入具体地区标签（如 `en-US`、`zh-CN`、`ja-JP`）。手机上的“更多语言”列表独立于应用翻译，使用语言原名和界面语言显示地区。单选圆点对应保存的偏好，带手表图标的高亮行对应桥接读回值。进入手表偏好设置或手动刷新时异步读取，打开语言列表时只根据已有结果定位一次。迟到的回复只更新高亮，不移动列表。Local Bridge 跟随手表系统语言。
 
 新增语言时，在 `app/src/main/res/xml/locales_config.xml` 添加 BCP 47 标签，在 `AppLanguage` 登记应用语言标签，在 `ui/src/main/res/values/languages.xml` 用该语言自身的写法标注名称。根构建脚本从 XML 生成两个 APK 的 `localeFilters`，包括依赖库的资源。巴西葡萄牙语使用 `pt-BR` 和 `values-pt-rBR`，中文使用 `values-zh` 和 `values-b+zh+Hant`。没有匹配语言时回退到英文。目前 `supportsRtl="false"`。
 

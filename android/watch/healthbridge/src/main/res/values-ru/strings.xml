@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Local Bridge</string>
+    <string name="bridge_enable">Разрешить чтение с телефона</string>
+    <string name="bridge_enable_summary">Данные о здоровье по Bluetooth</string>
+    <string name="bridge_permission">Разрешить Bluetooth</string>
+    <string name="bridge_explanation">Сопряжённый телефон сможет читать данные о здоровье в фоновом режиме только по Bluetooth. Каждый раз открывать эту страницу не нужно. Поиск часов работает при любом значении настройки. Приложение не входит в аккаунты и не подключается к облаку производителя.</string>
+    <string name="bridge_root_enable">Читать все данные тренировок (root)</string>
+    <string name="bridge_root_off">Нужен root-доступ</string>
+    <string name="bridge_root_requesting">Подтвердите в Magisk…</string>
+    <string name="bridge_root_granted">Включено. Запустите синхронизацию на телефоне.</string>
+    <string name="bridge_root_denied">Нет root-доступа</string>
+    <string name="bridge_root_explanation">Дополнительно считываются тренировки, GPS-маршруты и сведения о каждой точке. При включении разрешите доступ в Magisk. Временная копия базы данных создаётся в закрытой папке приложения и удаляется после чтения. Исходные записи тренировок не меняются. Отключение этой функции не влияет на чтение обычных данных о здоровье.</string>
+    <string name="export_open">Экспорт данных о здоровье в JSON</string>
+    <string name="export_intro">Файл сохраняется в Download/TicBox и никуда не отправляется. В нём есть показатели здоровья, идентификаторы записей и время. Точки тренировок содержат GPS-координаты и по умолчанию исключены. Прежде чем делиться файлом, проверьте, какие маршруты в нём видны. Для доступа к источникам с правами root включите их на предыдущей странице.</string>
+    <string name="export_sources">Источники</string>
+    <string name="export_table_point">Измерения (POINT)</string>
+    <string name="export_table_session">Сеансы (SESSION)</string>
+    <string name="export_table_sport">Сводки тренировок (SPORT)</string>
+    <string name="export_table_fitness_record">Полные тренировки (root RECORD)</string>
+    <string name="export_table_fitness_point">Точки тренировок и GPS (root POINT)</string>
+    <string name="export_types">ID типов</string>
+    <string name="export_types_all">Все</string>
+    <string name="export_point_types">Кислород в крови — 28, фазы сна — 2</string>
+    <string name="export_session_types">Сон — 100</string>
+    <string name="export_sport_types">Используются собственные ID тренировок</string>
+    <string name="export_sleep_oxygen_preset">Выбрать пример для сна и кислорода в крови</string>
+    <string name="export_range">Период</string>
+    <string name="export_from">С</string>
+    <string name="export_to">По</string>
+    <string name="export_range_any">Любая дата</string>
+    <string name="export_range_note" tools:ignore="TypographyDashes">Введите дату, дату и время или число миллисекунд с начала эпохи Unix. Примеры: 2026-11-03 или 2026-11-03 08:30. Используется часовой пояс часов. Конечная дата включает весь день.</string>
+    <string name="export_options">Параметры</string>
+    <string name="export_maximum">Строк из каждого источника</string>
+    <string name="export_maximum_range">От 1 до 5000</string>
+    <string name="export_redact">Обезличить ID аккаунта и устройства</string>
+    <string name="export_redact_summary">Замены едины в пределах одного экспорта</string>
+    <string name="export_notes">Строки считываются в порядке, заданном источником, поэтому среди них могут быть не самые новые. Отмена, ограничения числа строк и отклонённые запросы отмечаются в статусе в файле. Можно заранее отключить Wi-Fi и Bluetooth и забрать файл только по USB.</string>
+    <string name="export_start">Экспортировать</string>
+    <string name="export_cancel">Отмена</string>
+    <string name="export_invalid_selection" tools:ignore="TypographyDashes">Выберите хотя бы один источник и проверьте ID типов, даты и число строк. Формат даты: 2026-11-03, даты и времени: 2026-11-03 08:30. Начало не может быть позже конца.</string>
+    <string name="export_running">Экспорт… При отмене уже прочитанные данные сохранятся.</string>
+    <string name="export_progress">%1$s\nПроверено: %2$d\nЭкспортировано: %3$d</string>
+    <string name="export_done">Сохранено строк: %1$d\nСтатус: %2$s\nrunId: %3$s\nПуть: %4$s</string>
+    <string name="export_failed">Ошибка экспорта: %1$s. Ранее скачанные файлы сохранены.</string>
+    <string name="export_busy">Предыдущий экспорт ещё завершается. Повторите попытку чуть позже.</string>
+</resources>

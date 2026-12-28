@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="health_connect_title">Health Connect</string>
+    <string name="health_connect_settings_summary">Обмен данными о здоровье с другими приложениями на телефоне</string>
+    <string name="health_connect_intro">Выбранные данные о здоровье с часов записываются в Health Connect на этом телефоне. Облачный аккаунт не нужен. TicBox не отправляет эти данные в облако.</string>
+    <string name="health_connect_not_installed">Health Connect недоступен на этом устройстве. Проверьте наличие обновлений системы.</string>
+    <string name="health_connect_update_required">Чтобы пользоваться Health Connect, обновите его.</string>
+    <string name="health_connect_unavailable">Health Connect сейчас недоступен.</string>
+    <string name="health_connect_enabled">Экспорт в Health Connect</string>
+    <string name="health_connect_enabled_summary">По умолчанию выключен. Включает историю со всех часов, сохранённую в TicBox. Экспорт запускается после синхронизации с часами или при нажатии «Синхронизировать сейчас».</string>
+    <string name="health_connect_grant">Предоставить доступ к Health Connect</string>
+    <string name="health_connect_categories">Данные для экспорта</string>
+    <string name="health_connect_activity">Активность</string>
+    <string name="health_connect_activity_summary">Шаги, расстояние, калории и этажи</string>
+    <string name="health_connect_vitals">Показатели здоровья</string>
+    <string name="health_connect_vitals_summary">Пульс, кислород в крови, частота дыхания, VO₂max и температура тела</string>
+    <string name="health_connect_sleep">Сон</string>
+    <string name="health_connect_sleep_summary">Периоды сна и распознанные фазы сна</string>
+    <string name="health_connect_workouts">Тренировки</string>
+    <string name="health_connect_workouts_summary">Тренировки без повторного учёта показателей активности</string>
+    <string name="health_connect_routes">Включить GPS-маршруты</string>
+    <string name="health_connect_routes_summary">Также записывать координаты во время тренировок. Для этого нужно отдельное разрешение Health Connect.</string>
+    <string name="health_connect_sync">Синхронизировать сейчас</string>
+    <string name="health_connect_result">Добавлено: %1$d · Обновлено: %2$d · Без изменений: %3$d</string>
+    <string name="health_connect_last_sync">Последняя синхронизация: %1$s</string>
+    <string name="health_connect_failed">Ошибка синхронизации с Health Connect (%1$s).</string>
+    <string name="health_connect_note">Другим приложениям нужно ваше разрешение для чтения данных из Health Connect. В Health Connect можно отозвать доступ и удалить экспортированные данные.</string>
+    <string name="health_connect_privacy">Как TicBox использует Health Connect</string>
+    <string name="health_connect_storage">TicBox запрашивает доступ только на запись. Чтобы не экспортировать данные повторно, приложение хранит индекс на телефоне. Экспорт GPS-маршрутов по умолчанию выключен и требует отдельного разрешения.</string>
+    <string name="health_connect_choose_category">Выберите хотя бы одну категорию для экспорта.</string>
+    <string name="health_connect_sync_active">Идёт синхронизация</string>
+    <string name="health_connect_disable_export">Если продолжить, экспорт отключится по завершении текущей синхронизации. Если остановить её сейчас, уже записанные данные сохранятся.</string>
+    <string name="health_connect_disable_routes">Если продолжить, текущая синхронизация включит GPS-маршруты. Чтобы сразу отключить их экспорт, остановите синхронизацию. Ранее записанные маршруты сохранятся.</string>
+    <string name="health_connect_continue_sync">Продолжить синхронизацию</string>
+    <string name="health_connect_stop_sync">Остановить сейчас</string>
+    <string name="health_connect_pending_change">Синхронизация идёт с прежними настройками. Изменения вступят в силу при следующей синхронизации.</string>
+    <string name="health_connect_rejected">Отклонено записей в Health Connect: %1$d</string>
+</resources>

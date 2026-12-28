@@ -39,6 +39,7 @@ enum class AppLanguage(val languageTag: String, @param:StringRes val label: Int)
     BRAZILIAN_PORTUGUESE("pt-BR", R.string.language_brazilian_portuguese),
     ITALIAN("it", R.string.language_italian),
     KOREAN("ko", R.string.language_korean),
+    RUSSIAN("ru", R.string.language_russian),
     SIMPLIFIED_CHINESE("zh-Hans", R.string.language_simplified_chinese),
     TRADITIONAL_CHINESE("zh-Hant", R.string.language_traditional_chinese);
 

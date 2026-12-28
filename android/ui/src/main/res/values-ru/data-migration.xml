@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_data_group">Данные</string>
+    <string name="settings_migration_summary">Экспорт в файл или импорт из файла</string>
+    <string name="migration_title">Перенос данных</string>
+    <string name="migration_export_group">Экспорт</string>
+    <string name="migration_section_health">Данные о здоровье</string>
+    <string name="migration_section_health_summary">Записи с часов, сохранённые на телефоне данные о здоровье из облака, история заряда батареи и шагов</string>
+    <string name="migration_section_settings">Настройки приложения</string>
+    <string name="migration_section_settings_summary">Оформление, язык, профили удалённого экрана, настройки уведомлений, мультимедиа, звонков, режима «Не беспокоить», экрана и поиска устройств</string>
+    <string name="migration_section_sos">Контакты SOS</string>
+    <string name="migration_section_sos_summary">Контакты и настройка отправки SMS</string>
+    <string name="migration_section_adb">Ключ беспроводной отладки</string>
+    <string name="migration_section_adb_summary">Ключ, одобренный на часах, и последнее подключённое устройство</string>
+    <string name="migration_section_pairing">Данные сопряжения с часами</string>
+    <string name="migration_section_pairing_summary">Идентификатор этого телефона на часах и состояние синхронизации для переноса в другую копию приложения на этом же телефоне. При импорте данные сопряжения в той копии будут заменены.</string>
+    <string name="migration_password">Пароль файла (необязательно)</string>
+    <string name="migration_password_supporting">Оставьте поле пустым, чтобы создать обычный ZIP-архив. Если задать пароль, при импорте потребуется ввести его снова.</string>
+    <string name="migration_export_action">Экспортировать…</string>
+    <string name="migration_exported">Данные экспортированы</string>
+    <string name="migration_import_group">Импорт</string>
+    <string name="migration_choose_file">Выбрать файл</string>
+    <string name="migration_choose_file_summary">Файл, экспортированный из этого приложения</string>
+    <string name="migration_import_password">Пароль</string>
+    <string name="migration_file_group">В этом файле</string>
+    <string name="migration_file_created">Дата экспорта</string>
+    <string name="migration_file_version">Версия приложения</string>
+    <string name="migration_import_note">На время импорта часы отключатся, а по его завершении приложение перезапустится. Данные о здоровье будут объединены с сохранением самой новой копии каждой записи. Настройки и контакты будут заменены данными из файла.</string>
+    <string name="migration_import_action">Импортировать и перезапустить</string>
+    <string name="migration_imported">Данные импортированы</string>
+    <string name="migration_error_unavailable">Служба приложения ещё не готова. Повторите попытку через несколько секунд.</string>
+    <string name="migration_error_password_required">Для этого файла нужен пароль</string>
+    <string name="migration_error_wrong_password">Неверный пароль</string>
+    <string name="migration_error_not_a_backup">Файл не был экспортирован из этого приложения</string>
+    <string name="migration_error_damaged">Файл повреждён или неполон</string>
+    <string name="migration_error_newer">Файл создан в более новой версии приложения. Сначала обновите приложение.</string>
+    <string name="migration_error_older">Файл создан в слишком старой версии приложения и не поддерживается</string>
+    <string name="migration_error_section_missing">В файле есть не все выбранные данные</string>
+    <string name="migration_error_storage_full">Недостаточно места на телефоне или заполнена база данных приложения</string>
+    <string name="migration_error_nothing_selected">Выберите хотя бы один тип данных</string>
+    <string name="migration_error_io">Не удалось прочитать или записать файл</string>
+    <string name="migration_error_failed">Не удалось перенести данные</string>
+</resources>
