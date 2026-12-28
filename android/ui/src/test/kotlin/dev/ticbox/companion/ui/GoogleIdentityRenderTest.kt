@@ -29,6 +29,14 @@ import dev.ticbox.companion.api.PairingFailure
 import dev.ticbox.companion.api.PairingFailureKind
 import dev.ticbox.companion.api.PairingPhase
 import dev.ticbox.companion.api.PairingSnapshot
+import dev.ticbox.companion.api.SetupClient
+import dev.ticbox.companion.api.SetupFailure
+import dev.ticbox.companion.api.SetupFailureKind
+import dev.ticbox.companion.api.SetupPhase
+import dev.ticbox.companion.api.SetupSnapshot
+import dev.ticbox.companion.api.SetupStep
+import dev.ticbox.companion.api.SetupStepProgress
+import dev.ticbox.companion.api.SetupStepState
 import dev.ticbox.companion.api.WatchAccountMatch
 import dev.ticbox.companion.api.WatchClient
 import dev.ticbox.companion.api.WatchSnapshot
@@ -211,6 +219,89 @@ class GoogleIdentityRenderTest {
         click(R.string.pair_new_watch)
         compose.onNodeWithTag("choose_watch").performScrollTo()
         assertEquals(before, watch.pairing.state.value)
+    }
+
+    @Test fun phoneSwitchAwaitsWatch() = renderSwitch("en")
+
+    @Config(qualifiers = "zh-rCN-w360dp-h780dp-xhdpi")
+    @Test
+    fun phoneSwitchAwaitsWatchChinese() = renderSwitch("zh")
+
+    private fun renderSwitch(prefix: String) {
+        val original = watch.client.state.value
+        val link = original.connection.copy(phoneSwitch = true)
+        phoneClient.state.value = original.copy(connection = link)
+        val base = watch.session(key = "service", client = phoneClient)
+        val setup =
+            object : SetupClient by base.services.setup {
+                override val state =
+                    MutableStateFlow(
+                        SetupSnapshot(
+                            peer = link.peer,
+                            sessionId = link.sessionId,
+                            phase = SetupPhase.COMPLETED,
+                            watchCompleteObserved = true,
+                        )
+                    )
+            }
+        pairingClient.state.value =
+            PairingSnapshot(
+                operationId = 7,
+                phase = PairingPhase.COMPLETED,
+                peer = link.peer,
+                linkSessionId = link.sessionId,
+                watchAccountMatched = true,
+            )
+        val session =
+            base.copy(services = base.services.copy(setup = setup, pairing = pairingClient))
+        val deps = TestDependencies(FakeSessions(SessionState.Ready(session)))
+        compose.setContent {
+            nav = rememberNavController()
+            CompanionApp(deps, actions, nav)
+        }
+        compose.runOnIdle { nav.navigate(SetupRoute) }
+        text(R.string.setup_complete_title).assertDoesNotExist()
+        text(R.string.setup_checkin_option_title).assertDoesNotExist()
+        text(R.string.setup_check_status).assertDoesNotExist()
+        fun progress(completion: SetupStepState) =
+            listOf(
+                SetupStepProgress(SetupStep.INITIAL_DATA_PREPARATION, SetupStepState.SUCCEEDED),
+                SetupStepProgress(SetupStep.COMPLETE, completion),
+            )
+        val running =
+            SetupSnapshot(
+                peer = link.peer,
+                sessionId = link.sessionId,
+                phase = SetupPhase.RUNNING,
+                currentStep = SetupStep.COMPLETE,
+                progress = progress(SetupStepState.RUNNING),
+            )
+        setup.state.value = running
+        capture("$prefix-switch-wait")
+        text(R.string.setup_step_watch_finish).assertIsDisplayed()
+        setup.state.value =
+            running.copy(
+                phase = SetupPhase.FAILED,
+                progress = progress(SetupStepState.FAILED),
+                failure = SetupFailure(SetupFailureKind.TIMEOUT, "phone_switch_not_confirmed"),
+            )
+        capture("$prefix-switch-timeout")
+        text(R.string.setup_failure_timeout).assertIsDisplayed()
+        text(R.string.pair_transfer_watch).assertIsDisplayed()
+        text(R.string.action_try_again).performScrollTo().assertIsDisplayed()
+        text(R.string.setup_complete_title).assertDoesNotExist()
+        setup.state.value =
+            running.copy(
+                phase = SetupPhase.COMPLETED,
+                progress = progress(SetupStepState.SUCCEEDED),
+                phoneSwitchConfirmed = true,
+            )
+        capture("$prefix-switch-done")
+        text(R.string.setup_complete_body).assertIsDisplayed()
+        phoneClient.state.value =
+            original.copy(connection = link.copy(sessionId = link.sessionId + 1))
+        compose.waitForIdle()
+        text(R.string.setup_complete_title).assertDoesNotExist()
     }
 
     @Test

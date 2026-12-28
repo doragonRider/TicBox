@@ -13,7 +13,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Service-owned first-setup workflow. A run owns one Channel and one physical session identity.
+ * Service-owned setup. A run owns one physical session. Only first setup and probes open a Channel.
  * Channel ACKs, RPC responses, watch COMPLETE and watch OOBE_DONE are separate observations.
  */
 class SetupEngine(
@@ -49,7 +49,7 @@ class SetupEngine(
     private data class Query(val kind: SetupQuery, val id: Long?)
     private class Run(
         val id: Long, val peer: PeerAddress, val session: Long,
-        val options: SetupOptions?, parent: CoroutineScope,
+        val options: SetupOptions?, val phoneSwitch: Boolean, parent: CoroutineScope,
     ) {
         val job = SupervisorJob(parent.coroutineContext[Job])
         val scope = CoroutineScope(parent.coroutineContext + job)
@@ -93,7 +93,7 @@ class SetupEngine(
         if (link.phase != ConnectionPhase.LINK_READY || peer == null || link.sessionId == 0L) {
             throw SetupWorkflowException(SetupFailure(SetupFailureKind.LINK_LOST, "setup_requires_ready_link"))
         }
-        Run(ids.incrementAndGet(), peer, link.sessionId, options, owner).also {
+        Run(ids.incrementAndGet(), peer, link.sessionId, options, link.phoneSwitch, owner).also {
             active = it
             mutableState.value = SetupSnapshot(runId = it.id, peer = peer, sessionId = it.session, phase = SetupPhase.RUNNING)
             val run = it
@@ -161,6 +161,10 @@ class SetupEngine(
                             }
                         }
                     }
+                    if (run.phoneSwitch && run.options != null) {
+                        try { finishPhoneSwitch(run, run.options) } finally { watcher.cancel() }
+                        return@coroutineScope
+                    }
                     step(run, SetupStep.CHANNEL)
                     val channel = withTimeout(config.queryTimeoutMillis) { backend.openChannel(SetupProtocol.CHANNEL_PATH) }
                     run.channel.set(channel)
@@ -202,6 +206,7 @@ class SetupEngine(
             } catch (e: Exception) {
                 val failure = when (e) {
                     is SetupWorkflowException -> e.failure
+                    is NotConnectedException -> SetupFailure(SetupFailureKind.LINK_LOST, "setup_session_ended")
                     is ProtocolException -> SetupFailure(SetupFailureKind.PROTOCOL, "setup_framing_invalid")
                     is ChannelClosedException -> channelFailure(run, "setup_channel_closed_${e.reason.name.lowercase()}", e.reason)
                     else -> SetupFailure(SetupFailureKind.UNEXPECTED, "setup_operation_failed_${e.javaClass.simpleName}")
@@ -215,6 +220,28 @@ class SetupEngine(
                 run.job.cancel()
             }
         }
+    }
+
+    // PhoneSwitchMigrationController waits for a companion event. First-setup status and
+    // OOBE_DONE may already be set on a provisioned watch and cannot confirm this switch.
+    private suspend fun finishPhoneSwitch(run: Run, options: SetupOptions) {
+        val context = SetupContext(run.peer, run.session, SetupSystemInfo(), phoneSwitch = true)
+        prepareData(run, context, emptyList(), options.requireInitialDataPreparation)
+        if (options.awaitDataSyncCompletion) awaitDataSync(run, context, options)
+        step(run, SetupStep.COMPLETE)
+        log(run, "phone_switch_waiting_for_watch", DiagnosticSeverity.INFO)
+        val confirmed = withTimeoutOrNull(config.completionWaitMillis * config.completionAttempts) {
+            rpc.finishPhoneSwitch(run.peer, run.session)
+        } ?: throw SetupWorkflowException(SetupFailure(SetupFailureKind.TIMEOUT, "phone_switch_not_confirmed"))
+        if (!confirmed) throw SetupWorkflowException(SetupFailure(SetupFailureKind.REMOTE_REJECTED, "phone_switch_cancelled"))
+        val link = backend.state.value
+        if (link.peer != run.peer || link.sessionId != run.session || link.phase != ConnectionPhase.LINK_READY) {
+            throw SetupWorkflowException(SetupFailure(SetupFailureKind.LINK_LOST, "phone_switch_session_ended"))
+        }
+        currentCoroutineContext().ensureActive()
+        stepDone(run, SetupStep.COMPLETE)
+        log(run, "phone_switch_confirmed", DiagnosticSeverity.INFO)
+        publish(run) { it.copy(phase = SetupPhase.COMPLETED, phoneSwitchConfirmed = true, currentStep = null, action = null) }
     }
 
     private suspend fun queryProbe(run: Run): SetupProbe {
@@ -281,6 +308,12 @@ class SetupEngine(
             if (!completed && optional == SetupOptionalStep.RESTORE && 1 in info.effectiveSetupCapabilities) notifyRestoreSkipped(run)
             stepDone(run, SetupStep.OPTIONAL, if (completed) SetupStepState.SUCCEEDED else SetupStepState.SKIPPED)
         }
+        awaitDataSync(run, context, options)
+        complete(run)
+        waitOobe(run, info, options)
+    }
+
+    private suspend fun awaitDataSync(run: Run, context: SetupContext, options: SetupOptions) {
         if (options.awaitDataSyncCompletion) {
             step(run, SetupStep.DATA_SYNC_COMPLETION)
             dependency(run, SetupActionKind.DATA_SYNC_COMPLETION, "data_sync_completion_required", allowSkip = false) {
@@ -292,8 +325,6 @@ class SetupEngine(
             log(run, "data_sync_completion_not_requested", DiagnosticSeverity.INFO)
             stepDone(run, SetupStep.DATA_SYNC_COMPLETION, SetupStepState.SKIPPED)
         }
-        complete(run)
-        waitOobe(run, info, options)
     }
 
     private suspend fun configureTether(run: Run, context: SetupContext, mode: SetupTetherMode) {

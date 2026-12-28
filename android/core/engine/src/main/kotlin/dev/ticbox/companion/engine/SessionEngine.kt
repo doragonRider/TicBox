@@ -32,6 +32,7 @@ import dev.ticbox.companion.protocol.MessageAssembler
 import dev.ticbox.companion.protocol.MessagePieces
 import dev.ticbox.companion.protocol.RpcMessage
 import dev.ticbox.companion.protocol.RpcKind
+import dev.ticbox.companion.protocol.SetupProtocol
 import dev.ticbox.companion.protocol.WearMessages
 import dev.ticbox.companion.protocol.DecodedStruct
 import dev.ticbox.companion.protocol.DataProtocol
@@ -93,6 +94,7 @@ class SessionEngine(
      * that rely on its thread keep their ordering; only the pure parsing work moves.
      */
     private val parseContext: CoroutineContext = EmptyCoroutineContext,
+    private val phoneSwitches: PhoneSwitchJournal = PhoneSwitchJournal(),
     private val monotonicMillis: () -> Long = { System.nanoTime() / 1_000_000 },
 ) : ChannelBackend, RoutedMessageSource {
     private val extensions = extensions.toList()
@@ -267,6 +269,20 @@ class SessionEngine(
                 ?: throw NotConnectedException()
         }
         return checkNotNull(sendRpc(session, RpcKind.MESSAGE, path, body, applicationRoute = route))
+    }
+
+    /** SetupWizard uses two one-way MessageApi events, independently of the account handshake. */
+    suspend fun finishPhoneSwitch(peer: PeerAddress, sessionId: Long): Boolean {
+        val session = synchronized(stateLock) {
+            active?.takeIf { it.peer == peer && it.sessionId == sessionId } ?: throw NotConnectedException()
+        }
+        ensureSession(session, requireReady = true)
+        val pending = checkNotNull(session.phoneSwitch)
+        val confirmed = pending.finish { arm ->
+            sendRpc(session, RpcKind.MESSAGE, SetupProtocol.COMPANION_SETUP_COMPLETE, prepared = { arm() })
+        }
+        ensureSession(session, requireReady = true)
+        return confirmed
     }
 
     override suspend fun openChannel(path: String, allowOverMetered: Boolean): WearChannel =
@@ -519,6 +535,7 @@ class SessionEngine(
     }
 
     private fun endRequests(session: ActiveSession) {
+        session.phoneSwitch?.disconnected()
         messages.end(session.sessionId)
         val pending = synchronized(stateLock) {
             val old = session.pendingRpcs.values.toList()
@@ -868,6 +885,7 @@ class SessionEngine(
                 // checked for cancellation or termination before any business callback starts.
                 readiness.nextMigrationMode = false
             }
+            current.phoneSwitch = phoneSwitches.open(peer, identity.nodeId, connect.nodeId, starting = peerMigrating)
             current.channelScope = CoroutineScope(currentCoroutineContext())
             current.channels = ChannelMultiplexer(
                 scope = checkNotNull(current.channelScope),
@@ -897,6 +915,7 @@ class SessionEngine(
                 sessionId = sessionId,
                 peerName = connect.nodeName,
                 negotiatedWireVersion = negotiatedWireVersion,
+                phoneSwitch = current.phoneSwitch != null,
             )
             if (!publish(epoch, connected)) throw CancellationException("Session replaced")
             transfer?.result?.complete(connected)
@@ -906,7 +925,7 @@ class SessionEngine(
             stage = "ready"
             notifyExtensions(current, "ready") { extension, context -> extension.onReady(context) }
             messages.begin(checkNotNull(current.channelScope), peer, sessionId)
-            for (message in buffered) handleInbound(current, message)
+            for (message in buffered) handleInbound(current, message, decodeEnvelope(current, message), buffered = true)
             buffered.clear()
             while (true) {
                 ensureSession(current, requireReady = true)
@@ -930,10 +949,7 @@ class SessionEngine(
         }
     }
 
-    private suspend fun handleInbound(session: ActiveSession, message: ByteArray) =
-        handleInbound(session, message, decodeEnvelope(session, message))
-
-    private suspend fun handleInbound(session: ActiveSession, message: ByteArray, decoded: DecodedStruct?) {
+    private suspend fun handleInbound(session: ActiveSession, message: ByteArray, decoded: DecodedStruct?, buffered: Boolean = false) {
         ensureSession(session, requireReady = true)
         val envelope = decoded ?: run {
             // A malformed DataApi child still needs its recovery handler. Silently skipping it
@@ -1012,6 +1028,11 @@ class SessionEngine(
                 continue
             }
             ensureSession(session, requireReady = true)
+            // Forwarded messages from other nodes must never complete this watch's setup.
+            if (request.kind == RpcKind.MESSAGE && applicationRoute == route && source == session.peerConnect?.nodeId &&
+                request.responseCorrelationToken == null && (!buffered || request.path == SetupProtocol.SETUP_CANCELLED)) {
+                session.phoneSwitch?.observe(request.path, request.payload)
+            }
             val event = BackendEvent.MessageReceived(
                 peer = session.peer,
                 sessionId = session.sessionId,
@@ -1189,6 +1210,7 @@ class SessionEngine(
     ) {
         val writeMutex = Mutex()
         var peerConnect: ConnectMessage? = null
+        var phoneSwitch: PhoneSwitch? = null
         var channels: ChannelMultiplexer? = null
         var channelScope: CoroutineScope? = null
         val additionalChannels = linkedMapOf<ApplicationRoute, ChannelMultiplexer>()

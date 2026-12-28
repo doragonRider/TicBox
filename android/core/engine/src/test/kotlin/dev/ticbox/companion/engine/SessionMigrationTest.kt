@@ -14,6 +14,97 @@ import kotlinx.coroutines.test.*
 
 /** Synthetic framed peers exercise physical reconnects; these are not device observations. */
 class SessionMigrationTest {
+    private fun switchEvent(path: String = SetupProtocol.WATCH_SETUP_COMPLETE, source: String = "watch-node",
+        payload: ByteArray = byteArrayOf(), packageName: String = "test.app") = WearMessages.encodeRpc(
+        RpcMessage(51, packageName, "test-digest", LOCAL.nodeId, path, payload, sourceNodeId = source),
+    )
+
+    @Test fun `switch completion needs a distinct watch message from the current session`() = runTest {
+        val f = Fixture(this)
+        val result = beginKeep(f, WatchAccountMatch("sample-sub", "reader@gmail.com"))
+        val watch = exchange(f)
+        watch.receive(inventory())
+        runCurrent()
+        watch.receive(account(MigrationProtocol.REMOVE_ACCOUNTS_CONFIRM))
+        runCurrent()
+        val link = result.await().getOrThrow()
+        assertTrue(link.phoneSwitch)
+        watch.receive(switchEvent()) // Preceded the companion message.
+        runCurrent()
+        val done = async { f.engine.finishPhoneSwitch(PEER, link.sessionId) }
+        runCurrent()
+        val request = watch.envelopes().flatMap { WearMessages.decodeRpcs(it) }.single()
+        assertEquals("/end_of_setup/rpc/companion_setup_complete", request.path)
+        assertEquals(RpcKind.MESSAGE, request.kind)
+        assertTrue(request.payload.isEmpty())
+        assertFalse(request.expectsResponse == true)
+        assertEquals("watch-node", request.targetNodeId)
+        watch.receiveBatch(switchEvent(source = "other"), switchEvent(packageName = "other.app"),
+            switchEvent(payload = byteArrayOf(1)), switchEvent(SetupProtocol.COMPANION_SETUP_COMPLETE))
+        runCurrent()
+        assertFalse(done.isCompleted)
+        watch.receive(switchEvent("/end_of_setup/rpc/watch_setup_complete"))
+        runCurrent()
+        assertTrue(done.await())
+        watch.end()
+        runCurrent()
+        f.retry().receive(connect())
+        runCurrent()
+        assertFalse(f.engine.state.value.phoneSwitch)
+        f.engine.close()
+    }
+
+    @Test fun `accountless switch stays pending across normal reconnect and honors watch cancellation`() = runTest {
+        val f = Fixture(this)
+        val watch = f.enterTransfer()
+        watch.receive(account(MigrationProtocol.ACCOUNTS_RESPONSE))
+        runCurrent()
+        watch.receive(account(MigrationProtocol.REMOVE_ACCOUNTS_CONFIRM))
+        runCurrent()
+        assertTrue(f.engine.state.value.phoneSwitch)
+        val old = f.engine.state.value.sessionId
+        val interrupted = async { runCatching { f.engine.finishPhoneSwitch(PEER, old) } }
+        runCurrent()
+        watch.end()
+        runCurrent()
+        assertIs<NotConnectedException>(interrupted.await().exceptionOrNull())
+        val reconnect = f.retry()
+        reconnect.receive(connect())
+        runCurrent()
+        val link = f.engine.state.value
+        assertTrue(link.phoneSwitch)
+        assertNotEquals(old, link.sessionId)
+        assertFailsWith<NotConnectedException> { f.engine.finishPhoneSwitch(PEER, old) }
+        val done = async { f.engine.finishPhoneSwitch(PEER, link.sessionId) }
+        runCurrent()
+        reconnect.receiveBatch(switchEvent("/end_of_setup/rpc/setup_cancelled", payload = byteArrayOf(1)), switchEvent())
+        runCurrent()
+        assertFalse(done.await())
+        f.engine.close()
+    }
+
+    @Test fun `pending marker survives restart for the same pair only and stores no payload`() = runTest {
+        val directory = kotlin.io.path.createTempDirectory().toFile()
+        try {
+            val journal = PhoneSwitchJournal(directory)
+            assertNull(journal.open(PEER, "local", "remote", false))
+            assertNotNull(journal.open(PEER, "local", "remote", true))
+            val file = directory.listFiles()!!.single()
+            assertEquals(0L, file.length())
+            assertTrue(file.name.matches(Regex("[0-9a-f]{64}")))
+            val recovered = PhoneSwitchJournal(directory)
+            assertNull(recovered.open(PEER, "other", "remote", false))
+            assertNull(recovered.open(PEER, "local", "other", false))
+            assertNull(recovered.open(PeerAddress("AA:BB:CC:DD:EE:FF"), "local", "remote", false))
+            val pending = assertNotNull(recovered.open(PEER, "local", "remote", false))
+            assertTrue(pending.finish { arm ->
+                arm()
+                pending.observe(SetupProtocol.WATCH_SETUP_COMPLETE, byteArrayOf())
+            })
+            assertNull(journal.open(PEER, "local", "remote", false))
+        } finally { directory.deleteRecursively() }
+    }
+
     @Test fun `migration resumes the same physical connection only after empty accounts confirmation`() = runTest {
         val f = Fixture(this)
         val first = f.start()

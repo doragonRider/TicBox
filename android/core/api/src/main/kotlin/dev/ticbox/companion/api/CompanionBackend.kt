@@ -115,6 +115,8 @@ data class ConnectionState(
     /** Failed business deliveries in this physical attempt, independent of raw observation drops. */
     val failedBusinessMessages: Long = 0,
     val lastMessageDeliveryFailure: MessageDeliveryFailure? = null,
+    /** This session was established for an unfinished phone switch, including recovery CONNECTs. */
+    val phoneSwitch: Boolean = false,
 )
 
 /**

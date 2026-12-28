@@ -169,7 +169,7 @@ check-in 状态：0 unknown、1 started、2 started non-blocking、3 finished su
 
 手表的 `/setup/oem_setup_info` 是建立连接后的 DataMap，不是配对前的 GATT：string `product_name`、`internal_name`、`manufacturer_name`，可选 map `oem_companion_colors.watch_hardware_color`，bool `has_oem_info`、`is_china_edition`，可选 long `system_android_wear_version`、IntegerArrayList `system_capabilities`、Asset `product_image`；`wear_platform_versions` 是**以 bytes 形式存放的序列化 DataMap**（内含 int `platform_version`、`maintenance_release_version`），不是独立的 protobuf。
 
-`/end_of_setup/rpc/companion_setup_complete` 只在换手机流程中使用，普通首次设置不必发送。`user_setup_complete`、`device_provisioned` 等由手表的设置向导在本地修改，手机不得直接写手表的 Settings 来冒充激活。
+普通首次设置使用上面的 Channel 流程。换机时由手机发送 `/end_of_setup/rpc/companion_setup_complete`，收到当前手表的 `/end_of_setup/rpc/watch_setup_complete` 后才报告成功。详见[换机向导确认与重连](phone-transfer.md#41-新手机如何确认向导结束)。`user_setup_complete`、`device_provisioned` 等由手表的设置向导在本地修改，手机不得直接写手表的 Settings 来冒充激活。
 
 ## 7. CDM 权限传输（Android 14+）
 

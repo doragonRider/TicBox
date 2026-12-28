@@ -101,6 +101,8 @@ data class SetupSnapshot(
     /** Exact observations, not a claim that phone-side return completed watch provisioning. */
     val watchCompleteObserved: Boolean = false,
     val watchOobeDoneObserved: Boolean = false,
+    /** Dedicated watch_setup_complete notification from the switching watch. */
+    val phoneSwitchConfirmed: Boolean = false,
     /** Local locale/settings preparation, independent from wire data synchronization. */
     val dataPreparationCompleted: Boolean = false,
     val dataSyncCompletionObserved: Boolean = false,

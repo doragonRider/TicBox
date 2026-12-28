@@ -152,6 +152,7 @@ class AndroidCompanionRuntime internal constructor(
     val backend: SessionEngine = SessionEngine(worker, BluetoothRfcommTransportFactory(this.context), identities,
         route, config, senderSdkVersion = Build.VERSION.SDK_INT, diagnostics = diagnostics,
         parseContext = Dispatchers.Default,
+        phoneSwitches = PhoneSwitchJournal(this.context.noBackupFilesDir.resolve("companion/phone-switch")),
         extensions = listOf(object : SessionExtension {
             override fun onReady(session: EstablishedSession) {
                 data.attach(DataSyncSession(session.peer, session.sessionId, session.localIdentity.nodeId, session.remoteNodeId,
@@ -265,6 +266,7 @@ class AndroidCompanionRuntime internal constructor(
         is24HourFormat = { deviceSettings.state.value.preferences.is24HourFormat ?: phonePreferences.is24Hour }, phoneSdkVersion = Build.VERSION.SDK_INT,
         diagnostics = diagnostics, settingsWriter = deviceSettings::publishSharedSetting)
     private val setup = SetupEngine(worker, backend, object : SetupRpcTransport {
+        override suspend fun finishPhoneSwitch(peer: PeerAddress, sessionId: Long) = backend.finishPhoneSwitch(peer, sessionId)
         override suspend fun request(peer: PeerAddress, sessionId: Long, path: String, payload: ByteArray, timeoutMillis: Long) =
             backend.request(peer, sessionId, path, payload, timeoutMillis)
         override fun registerRequestHandler(path: String, handler: suspend (SetupRpcRequest) -> ByteArray): AutoCloseable =
@@ -292,11 +294,11 @@ class AndroidCompanionRuntime internal constructor(
                 val selected = data.state.value
                 if (selected.sessionId != context.sessionId || selected.scope?.peer != context.peer) throw NotConnectedException()
                 deviceSettings.awaitReady()
-                initializer.prepare(context.sessionId, termsAccepted = true, consents = consents)
+                initializer.prepare(context.sessionId, termsAccepted = !context.phoneSwitch, consents = consents)
             }
             // Consent effects retain their own callback results. Their unavailability does not
             // erase successful locale/settings preparation or fabricate Google opt-in success.
-            google.applyConsents(context.peer, context.sessionId, consents)
+            if (!context.phoneSwitch) google.applyConsents(context.peer, context.sessionId, consents)
             SetupDependencyResult.complete()
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (problem: Exception) { SetupDependencyResult(SetupDependencyState.RETRYABLE_FAILURE, "initial_data_${problem.javaClass.simpleName}") }

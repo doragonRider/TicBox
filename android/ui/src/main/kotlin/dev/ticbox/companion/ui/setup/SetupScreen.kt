@@ -33,6 +33,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ticbox.companion.api.ConnectionPhase
+import dev.ticbox.companion.api.ConnectionState
+import dev.ticbox.companion.api.PairingSnapshot
 import dev.ticbox.companion.api.SetupAccountChoice
 import dev.ticbox.companion.api.SetupActionKind
 import dev.ticbox.companion.api.SetupCheckinChoice
@@ -71,23 +73,41 @@ data class SetupUiState(
     val setup: SetupSnapshot,
     val linkReady: Boolean,
     val watchAccountMatched: Boolean = false,
+    val phoneSwitch: Boolean = false,
 ) {
     val active: Boolean
         get() = setup.phase == SetupPhase.RUNNING || setup.phase == SetupPhase.WAITING_FOR_USER
 }
 
 class SetupViewModel(dependencies: CompanionDependencies) : SessionViewModel(dependencies) {
+    private fun snapshot(
+        setup: SetupSnapshot,
+        link: ConnectionState,
+        pairing: PairingSnapshot,
+    ): SetupUiState {
+        val ready = link.phase == ConnectionPhase.LINK_READY
+        val matched =
+            ready &&
+                pairing.watchAccountMatched &&
+                pairing.peer == link.peer &&
+                pairing.linkSessionId == link.sessionId
+        val switching = link.phoneSwitch || matched
+        // An old Setup run can outlive its watch. Never reuse its success for a new transfer.
+        val stale =
+            setup.phase == SetupPhase.COMPLETED &&
+                (setup.peer != link.peer ||
+                    setup.sessionId != link.sessionId ||
+                    (switching && !setup.phoneSwitchConfirmed))
+        return SetupUiState(if (stale) SetupSnapshot() else setup, ready, matched, switching)
+    }
+
     val state: StateFlow<SetupUiState?> =
         sessionState(
             current = {
-                SetupUiState(
+                snapshot(
                     it.services.setup.state.value,
-                    it.client.state.value.connection.phase == ConnectionPhase.LINK_READY,
-                    it.services.pairing.state.value.let { pairing ->
-                        pairing.watchAccountMatched &&
-                            pairing.peer == it.client.state.value.connection.peer &&
-                            pairing.linkSessionId == it.client.state.value.connection.sessionId
-                    },
+                    it.client.state.value.connection,
+                    it.services.pairing.state.value,
                 )
             },
             updates = { session ->
@@ -96,13 +116,7 @@ class SetupViewModel(dependencies: CompanionDependencies) : SessionViewModel(dep
                     session.client.state,
                     session.services.pairing.state,
                 ) { setup, watch, pairing ->
-                    SetupUiState(
-                        setup,
-                        watch.connection.phase == ConnectionPhase.LINK_READY,
-                        pairing.watchAccountMatched &&
-                            pairing.peer == watch.connection.peer &&
-                            pairing.linkSessionId == watch.connection.sessionId,
-                    )
+                    snapshot(setup, watch.connection, pairing)
                 }
             },
         )
@@ -165,7 +179,11 @@ fun SetupScreen(onBack: () -> Unit, onDone: () -> Unit) {
             }
             RevealValue(setup.failure) { failure ->
                 StatusBanner(
-                    stringResource(failure.kind.message),
+                    stringResource(
+                        if (current.phoneSwitch && failure.kind == SetupFailureKind.REMOTE_REJECTED)
+                            R.string.setup_failure_closed
+                        else failure.kind.message
+                    ),
                     tone = BannerTone.Error,
                     title = stringResource(R.string.setup_failed_title),
                 )
@@ -173,7 +191,7 @@ fun SetupScreen(onBack: () -> Unit, onDone: () -> Unit) {
             RevealValue(setup.action) { action ->
                 ActionCard(setup.runId, action, pending, viewModel)
             }
-            Reveal(setup.progress.isNotEmpty()) { StepList(setup) }
+            Reveal(setup.progress.isNotEmpty()) { StepList(setup, current.phoneSwitch) }
             val stage =
                 when {
                     setup.phase == SetupPhase.COMPLETED -> SetupStage.DONE
@@ -203,27 +221,39 @@ fun SetupScreen(onBack: () -> Unit, onDone: () -> Unit) {
                                 }
                             }
                         SetupStage.READY -> {
-                            CheckinChoice(attemptCheckin) { attemptCheckin = it }
+                            Reveal(!current.phoneSwitch) {
+                                CheckinChoice(attemptCheckin) { attemptCheckin = it }
+                            }
                             Button(
                                 onClick = {
                                     viewModel.start(
-                                        if (attemptCheckin) SetupCheckinChoice.ATTEMPT
+                                        if (!current.phoneSwitch && attemptCheckin)
+                                            SetupCheckinChoice.ATTEMPT
                                         else SetupCheckinChoice.SKIP
                                     )
                                 },
                                 enabled = current.linkReady && SetupViewModel.START !in pending,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                             ) {
-                                Text(stringResource(R.string.setup_start))
+                                Text(
+                                    stringResource(
+                                        if (
+                                            current.phoneSwitch &&
+                                                setup.failure?.kind == SetupFailureKind.TIMEOUT
+                                        )
+                                            R.string.action_try_again
+                                        else R.string.setup_start
+                                    )
+                                )
                             }
-                            OutlinedButton(
-                                onClick = viewModel::checkStatus,
-                                enabled = current.linkReady && SetupViewModel.PROBE !in pending,
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Text(stringResource(R.string.setup_check_status))
-                            }
-                            Reveal(!current.watchAccountMatched) {
+                            Reveal(!current.phoneSwitch, spacing = 20.dp) {
+                                OutlinedButton(
+                                    onClick = viewModel::checkStatus,
+                                    enabled = current.linkReady && SetupViewModel.PROBE !in pending,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(stringResource(R.string.setup_check_status))
+                                }
                                 FootnoteText(stringResource(R.string.setup_account_skipped))
                             }
                         }
@@ -271,6 +301,8 @@ private fun Header(state: SetupUiState) {
             stringResource(
                 when {
                     setup.phase == SetupPhase.COMPLETED -> R.string.setup_complete_title
+                    state.phoneSwitch && state.active && setup.currentStep == SetupStep.COMPLETE ->
+                        R.string.setup_step_watch_finish
                     state.active -> setup.currentStep?.label ?: R.string.setup_title
                     else -> R.string.setup_intro_title
                 }
@@ -281,12 +313,14 @@ private fun Header(state: SetupUiState) {
             stringResource(
                 when (setup.phase) {
                     SetupPhase.COMPLETED ->
-                        if (setup.watchCompleteObserved) R.string.setup_complete_body
+                        if (setup.watchCompleteObserved || setup.phoneSwitchConfirmed)
+                            R.string.setup_complete_body
                         else R.string.setup_complete_local_body
                     SetupPhase.WAITING_FOR_USER -> R.string.setup_waiting_body
                     SetupPhase.RUNNING -> R.string.setup_running_body
                     else ->
-                        if (state.linkReady) R.string.setup_intro_body
+                        if (state.phoneSwitch && state.linkReady) R.string.setup_running_body
+                        else if (state.linkReady) R.string.setup_intro_body
                         else R.string.setup_needs_link
                 }
             ),
@@ -298,10 +332,15 @@ private fun Header(state: SetupUiState) {
 }
 
 @Composable
-private fun StepList(setup: SetupSnapshot) {
+private fun StepList(setup: SetupSnapshot, phoneSwitch: Boolean) {
     // Several protocol steps share one user-facing label; show each label once, latest state.
     val rows =
-        setup.progress.groupBy { it.step.label }.mapValues { (_, steps) -> steps.last().state }
+        setup.progress
+            .groupBy {
+                if (phoneSwitch && it.step == SetupStep.COMPLETE) R.string.pair_transfer_watch
+                else it.step.label
+            }
+            .mapValues { (_, steps) -> steps.last().state }
     ListGroup(title = stringResource(R.string.setup_progress)) {
         rows.forEach { (label, state) ->
             ListItem(

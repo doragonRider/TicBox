@@ -21,6 +21,62 @@ class SetupEngineTest {
     private val checkinOptions = options.copy(checkinChoice = SetupCheckinChoice.ATTEMPT)
     private val clock = Clock.fixed(Instant.ofEpochMilli(1_700_000_000_000), ZoneOffset.UTC)
 
+    @Test fun migrationWaitsForWatchEventWithoutReplayingFirstSetup() = runTest {
+        val backend = FakeBackend().apply { link.value = link.value.copy(phoneSwitch = true); initialStatus = 5 }
+        val rpc = FakeRpc()
+        val engine = SetupEngine(backgroundScope, backend, rpc, config = config)
+        try {
+            engine.probe()
+            runCurrent()
+            assertEquals(SetupPhase.PROBED, engine.state.value.phase)
+            assertEquals(0, rpc.switchAttempts)
+            engine.start()
+            runCurrent()
+            assertEquals(1, backend.channels.size) // Probe only
+            assertTrue(rpc.requests.isEmpty())
+            assertEquals(1, rpc.switchAttempts)
+            assertEquals(SetupPhase.RUNNING, engine.state.value.phase)
+            assertFalse(engine.state.value.phoneSwitchConfirmed)
+            rpc.switchReply.complete(true)
+            runCurrent()
+            assertEquals(SetupPhase.COMPLETED, engine.state.value.phase)
+            assertTrue(engine.state.value.phoneSwitchConfirmed)
+            assertFalse(engine.state.value.watchCompleteObserved)
+            assertFalse(engine.state.value.watchOobeDoneObserved)
+        } finally { engine.close() }
+    }
+
+    @Test fun migrationNeverSucceedsOnTimeoutRejectionCancellationOrReplacedSession() = runTest {
+        for (cause in listOf("timeout", "reject", "cancel", "replace")) {
+            val backend = FakeBackend().apply { link.value = link.value.copy(phoneSwitch = true) }
+            val rpc = FakeRpc()
+            val engine = SetupEngine(backgroundScope, backend, rpc, config = config)
+            try {
+                engine.start()
+                runCurrent()
+                assertTrue(backend.channels.isEmpty())
+                when (cause) {
+                    "timeout" -> advanceTimeBy(301)
+                    "reject" -> rpc.switchReply.complete(false)
+                    "cancel" -> engine.cancel()
+                    "replace" -> backend.link.value = backend.link.value.copy(sessionId = 8)
+                }
+                runCurrent()
+                rpc.switchReply.complete(true)
+                runCurrent()
+                val result = engine.state.value
+                assertFalse(result.phoneSwitchConfirmed, cause)
+                assertEquals(if (cause == "cancel") SetupPhase.CANCELLED else SetupPhase.FAILED, result.phase, cause)
+                assertEquals(when (cause) {
+                    "timeout" -> SetupFailureKind.TIMEOUT
+                    "reject" -> SetupFailureKind.REMOTE_REJECTED
+                    "replace" -> SetupFailureKind.LINK_LOST
+                    else -> null
+                }, result.failure?.kind, cause)
+            } finally { engine.close() }
+        }
+    }
+
     @Test fun fragmentedProbeQueriesWithoutChangingWatchSetup() = runTest {
         val backend = FakeBackend()
         backend.fragment = true
@@ -542,6 +598,12 @@ class SetupEngineTest {
     }
 
     private class FakeRpc : SetupRpcTransport {
+        val switchReply = CompletableDeferred<Boolean>()
+        var switchAttempts = 0
+        override suspend fun finishPhoneSwitch(peer: PeerAddress, sessionId: Long): Boolean {
+            switchAttempts++
+            return switchReply.await()
+        }
         val requests = mutableListOf<Pair<String, ByteArray>>()
         var checkin = 3
         var factoryReset: Boolean? = null

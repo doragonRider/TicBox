@@ -6,6 +6,9 @@ enum class SetupQuery(val wireValue: Int) {
 
 /** Setup framing belongs INSIDE a Wear Channel. It is not a raw RFCOMM framing replacement. */
 object SetupProtocol {
+    const val COMPANION_SETUP_COMPLETE = "/end_of_setup/rpc/companion_setup_complete"
+    const val WATCH_SETUP_COMPLETE = "/end_of_setup/rpc/watch_setup_complete"
+    const val SETUP_CANCELLED = "/end_of_setup/rpc/setup_cancelled"
     const val CHANNEL_PATH = "/setup/channel"
     const val TETHER_CONFIG_PATH = "/clockworkSetupWizard/set_tether_config_request"
     const val RESTORE_STATUS_PATH = "/clockworkSetupWizard/watch_restore_status_request"

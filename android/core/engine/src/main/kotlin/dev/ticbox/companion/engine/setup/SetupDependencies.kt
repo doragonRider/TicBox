@@ -4,6 +4,8 @@ import dev.ticbox.companion.api.*
 
 /** Bridge to the session's correlated MessageApi request/response implementation. */
 interface SetupRpcTransport {
+    /** Wait for watch_setup_complete (true) or setup_cancelled (false) on the selected physical link. */
+    suspend fun finishPhoneSwitch(peer: PeerAddress, sessionId: Long): Boolean
     suspend fun request(peer: PeerAddress, sessionId: Long, path: String, payload: ByteArray, timeoutMillis: Long): ByteArray
     /** Handler receives only requests already authenticated/routed by the owning session. */
     fun registerRequestHandler(path: String, handler: suspend (SetupRpcRequest) -> ByteArray): AutoCloseable
@@ -14,7 +16,7 @@ class SetupRpcRequest(val peer: PeerAddress, val sessionId: Long, payload: ByteA
     val payload: ByteArray get() = body.copyOf()
 }
 
-data class SetupContext(val peer: PeerAddress, val sessionId: Long, val systemInfo: SetupSystemInfo)
+data class SetupContext(val peer: PeerAddress, val sessionId: Long, val systemInfo: SetupSystemInfo, val phoneSwitch: Boolean = false)
 enum class SetupDependencyState { COMPLETE, UNAVAILABLE, RETRYABLE_FAILURE }
 data class SetupDependencyResult(val state: SetupDependencyState, val reason: String) {
     companion object {
