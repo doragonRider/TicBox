@@ -12,6 +12,9 @@
     <string name="identity_forget">Oublier sur ce téléphone</string>
     <string name="identity_forget_detail">Les informations enregistrées dans TicBox seront supprimées. Vos sessions resteront ouvertes sur vos appareils.</string>
     <string name="identity_none">Google n’a fourni aucun identifiant de connexion. Vérifiez que vous êtes bien connecté sur ce téléphone et réessayez.</string>
+    <string name="identity_incomplete">La connexion à Google a pris fin avant la vérification. Si vous ne l’avez pas annulée, vérifiez votre connexion Internet et réessayez.</string>
+    <string name="identity_timeout">Le délai de connexion à Google a expiré. Réessayez.</string>
+    <string name="identity_interrupted">La connexion à Google a été interrompue. Réessayez.</string>
     <string name="identity_provider_error">Impossible d’ouvrir la page de connexion à Google. Vérifiez les services Google Play et réessayez.</string>
     <string name="identity_network_error">Impossible de joindre Google pour vérifier votre compte. Vérifiez votre connexion et réessayez.</string>
     <string name="identity_invalid">Impossible de vérifier le compte Google. Vérifiez la date et l’heure de ce téléphone et réessayez.</string>

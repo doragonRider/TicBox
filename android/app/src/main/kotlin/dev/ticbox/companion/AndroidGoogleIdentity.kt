@@ -5,6 +5,7 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialInterruptedException
 import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -16,6 +17,7 @@ import dev.ticbox.companion.ui.PhoneVerification.Failure
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -51,11 +53,16 @@ internal class AndroidGoogleIdentity(
         val nonce = newGoogleNonce()
         val token =
             try {
-                withTimeoutOrNull(120_000) { requestToken(nonce) } ?: return Failure.Cancelled
-            } catch (e: CancellationException) {
-                throw e
+                withTimeoutOrNull(120_000) { requestToken(nonce) } ?: return Failure.TimedOut
+            } catch (_: CancellationException) {
+                // Preserve structured cancellation when the page was closed.
+                currentCoroutineContext().ensureActive()
+                return Failure.Interrupted
             } catch (_: GetCredentialCancellationException) {
+                // Android also reports this when authorization could not be completed.
                 return Failure.Cancelled
+            } catch (_: GetCredentialInterruptedException) {
+                return Failure.Interrupted
             } catch (_: NoCredentialException) {
                 return Failure.NoCredential
             } catch (_: Exception) {

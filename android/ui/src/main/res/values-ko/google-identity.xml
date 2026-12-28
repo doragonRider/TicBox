@@ -12,6 +12,9 @@
     <string name="identity_forget">이 휴대전화에서 저장된 정보 삭제</string>
     <string name="identity_forget_detail">TicBox에 저장된 정보를 삭제합니다. 기기에서 로그인 상태는 유지됩니다.</string>
     <string name="identity_none">Google에서 로그인 인증 정보를 받지 못했습니다. 이 휴대전화에서 로그인했는지 확인한 후 다시 시도하세요.</string>
+    <string name="identity_incomplete">본인 확인이 완료되기 전에 Google 로그인이 종료되었습니다. 직접 취소하지 않았다면 네트워크 연결을 확인한 후 다시 시도하세요.</string>
+    <string name="identity_timeout">Google 로그인 시간이 초과되었습니다. 다시 시도하세요.</string>
+    <string name="identity_interrupted">Google 로그인이 중단되었습니다. 다시 시도하세요.</string>
     <string name="identity_provider_error">Google 로그인 화면을 열 수 없습니다. Google Play 서비스를 확인한 후 다시 시도하세요.</string>
     <string name="identity_network_error">Google에 연결할 수 없어 계정을 확인하지 못했습니다. 네트워크 연결을 확인한 후 다시 시도하세요.</string>
     <string name="identity_invalid">Google 계정을 확인하지 못했습니다. 이 휴대전화의 날짜와 시간을 확인한 후 다시 시도하세요.</string>

@@ -12,6 +12,9 @@
     <string name="identity_forget">このスマートフォンの保存情報を削除</string>
     <string name="identity_forget_detail">TicBox に保存した情報を削除します。各デバイスではログインしたままになります。</string>
     <string name="identity_none">Google からログイン用の認証情報を取得できませんでした。このスマートフォンでログインしていることを確認して、もう一度お試しください。</string>
+    <string name="identity_incomplete">本人確認が完了する前に Google へのログインが終了しました。キャンセルしていない場合は、通信状況を確認して、もう一度お試しください。</string>
+    <string name="identity_timeout">Google へのログインがタイムアウトしました。もう一度お試しください。</string>
+    <string name="identity_interrupted">Google へのログインが中断されました。もう一度お試しください。</string>
     <string name="identity_provider_error">Google のログイン画面を開けませんでした。Google Play 開発者サービスを確認して、もう一度お試しください。</string>
     <string name="identity_network_error">Google に接続できず、アカウントを確認できませんでした。通信状況を確認して、もう一度お試しください。</string>
     <string name="identity_invalid">Google アカウントを確認できませんでした。このスマートフォンの日時を確認して、もう一度お試しください。</string>

@@ -12,6 +12,9 @@
     <string name="identity_forget">Esquecer neste celular</string>
     <string name="identity_forget_detail">Os dados salvos no TicBox serão excluídos. Você continuará conectado nos seus dispositivos.</string>
     <string name="identity_none">O Google não forneceu credenciais de login. Confira se você fez login neste celular e tente de novo.</string>
+    <string name="identity_incomplete">O login do Google foi encerrado antes da verificação. Se você não cancelou o login, confira sua conexão e tente de novo.</string>
+    <string name="identity_timeout">O tempo para fazer login no Google se esgotou. Tente de novo.</string>
+    <string name="identity_interrupted">O login do Google foi interrompido. Tente de novo.</string>
     <string name="identity_provider_error">Não foi possível abrir a tela de login do Google. Confira o Google Play Services e tente de novo.</string>
     <string name="identity_network_error">Não foi possível estabelecer conexão com o Google para verificar sua conta. Confira sua conexão e tente de novo.</string>
     <string name="identity_invalid">Não foi possível verificar a conta do Google. Confira a data e a hora deste celular e tente de novo.</string>

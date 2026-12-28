@@ -22,6 +22,8 @@ sealed interface PhoneVerification {
 
     enum class Failure : PhoneVerification {
         Cancelled,
+        TimedOut,
+        Interrupted,
         NoCredential,
         Provider,
         Network,

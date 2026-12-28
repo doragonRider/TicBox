@@ -1,6 +1,8 @@
 package dev.ticbox.companion.ui
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -11,6 +13,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -32,6 +35,7 @@ import dev.ticbox.companion.ui.navigation.GoogleServicesRoute
 import dev.ticbox.companion.ui.navigation.PairingRoute
 import dev.ticbox.companion.ui.navigation.SetupRoute
 import dev.ticbox.companion.ui.session.SessionState
+import dev.ticbox.companion.ui.settings.GoogleIdentityPanel
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -58,7 +62,8 @@ class GoogleIdentityRenderTest {
     private val requests = mutableListOf<Boolean>()
     private val cancelled = CompletableDeferred<Unit>()
     private var stall = false
-    private var noCredential = false
+    private var failure: PhoneVerification.Failure? = null
+    private var picker: CompletableDeferred<Unit>? = null
     private var transfers = 0
     private val phoneClient =
         object : WatchClient by UnpairedClient() {
@@ -89,7 +94,10 @@ class GoogleIdentityRenderTest {
                 forTransfer: Boolean,
             ): PhoneVerification {
                 requests.add(rememberAccount)
-                if (noCredential) return PhoneVerification.Failure.NoCredential
+                picker?.await()
+                failure?.let {
+                    return it
+                }
                 if (stall) {
                     try {
                         awaitCancellation()
@@ -259,11 +267,11 @@ class GoogleIdentityRenderTest {
     @Test
     fun missingCredentialAllowsExplicitRetry() {
         show()
-        noCredential = true
+        failure = PhoneVerification.Failure.NoCredential
         click(R.string.identity_verify)
         text(R.string.identity_none).assertIsDisplayed()
         capture("en-no-credential")
-        noCredential = false
+        failure = null
         click(R.string.identity_verify)
         text(R.string.identity_none).assertDoesNotExist()
         text(R.string.identity_verified).assertIsDisplayed()
@@ -341,18 +349,62 @@ class GoogleIdentityRenderTest {
     }
 
     @Test
-    fun reconnectResetsConsentAndFadesOutVerification() {
+    fun watchReconnectDoesNotCancelThePhonePickerOrDiscardItsResult() {
         show()
-        click(R.string.identity_verify)
+        val connected = phoneClient.state.value
+        val pending = CompletableDeferred<Unit>()
+        picker = pending
         click(R.string.identity_remember)
-        compose.mainClock.autoAdvance = false
+        click(R.string.identity_verify)
         phoneClient.state.value = WatchSnapshot()
-        compose.mainClock.advanceTimeBy(80)
-        rememberSwitch().assertIsOff()
-        text(R.string.identity_verified).assertExists()
-        compose.mainClock.autoAdvance = true
         compose.waitForIdle()
-        text(R.string.identity_verified).assertDoesNotExist()
+        rememberSwitch().assertIsOn().assertIsNotEnabled()
+        pending.complete(Unit)
+        compose.waitForIdle()
+        text(R.string.identity_verified_saved).assertIsDisplayed()
+        phoneClient.state.value = connected
+        compose.waitForIdle()
+        text(R.string.identity_verified_saved).assertIsDisplayed()
+        rememberSwitch().assertIsOff()
+        assertEquals(listOf(true), requests)
+        assertEquals("reader@example.org", savedAccount?.email)
+    }
+
+    @Test
+    fun providerCancellationAndTimeoutAreVisibleWithoutAutomaticRetry() {
+        show()
+        click(R.string.identity_remember)
+        failure = PhoneVerification.Failure.Cancelled
+        click(R.string.identity_verify)
+        text(R.string.identity_incomplete).assertIsDisplayed()
+        rememberSwitch().assertIsOn()
+        capture("en-incomplete")
+        failure = PhoneVerification.Failure.TimedOut
+        click(R.string.identity_verify)
+        text(R.string.identity_timeout).assertIsDisplayed()
+        text(R.string.identity_incomplete).assertDoesNotExist()
+        assertEquals(listOf(true, true), requests)
+        assertNull(savedAccount)
+    }
+
+    @Test
+    fun restoringAnInterruptedPickerOnlyRestoresTheNotice() {
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent {
+            CompositionLocalProvider(LocalSystemActions provides actions) {
+                Column { GoogleIdentityPanel(demo = false) }
+            }
+        }
+        stall = true
+        text(R.string.identity_remember).performClick()
+        text(R.string.identity_verify).performClick()
+        compose.waitForIdle()
+        restoration.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        text(R.string.identity_interrupted).assertIsDisplayed()
+        rememberSwitch().assertIsOff()
+        assertEquals(listOf(true), requests)
+        assertNull(savedAccount)
     }
 
     @Test

@@ -7,10 +7,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -42,17 +42,19 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun GoogleIdentityPanel(
     demo: Boolean,
-    connection: Pair<Long, Boolean>? = null,
     onTransfer: ((WatchAccountMatch) -> Unit)? = null,
 ) {
     val identity = if (demo) null else LocalSystemActions.current.googleIdentity
-    // Reset pending work and consent on reconnect without tearing down the animated rows.
-    val scope = key(connection) { rememberCoroutineScope() }
-    var rememberAccount by remember(connection) { mutableStateOf(false) }
-    var busy by remember(connection) { mutableStateOf(identity != null) }
-    var saved by remember(connection) { mutableStateOf<PhoneAccount?>(null) }
-    var storageError by remember(connection) { mutableStateOf(false) }
-    var result by remember(connection) { mutableStateOf<PhoneVerification?>(null) }
+    val scope = rememberCoroutineScope()
+    var rememberAccount by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(identity != null) }
+    var saved by remember { mutableStateOf<PhoneAccount?>(null) }
+    var storageError by remember { mutableStateOf(false) }
+    // Only restore the fact that a request was interrupted, never credentials or consent.
+    var signingIn by rememberSaveable { mutableStateOf(false) }
+    var result by remember {
+        mutableStateOf<PhoneVerification?>(if (signingIn && !demo) Failure.Interrupted else null)
+    }
 
     suspend fun accessStorage(forget: Boolean) {
         try {
@@ -67,7 +69,10 @@ internal fun GoogleIdentityPanel(
             busy = false
         }
     }
-    LaunchedEffect(identity, connection) { accessStorage(false) }
+    LaunchedEffect(identity) {
+        signingIn = false
+        accessStorage(false)
+    }
 
     ListGroup(title = stringResource(R.string.identity_title)) {
         if (!demo) {
@@ -84,6 +89,7 @@ internal fun GoogleIdentityPanel(
             onClick = {
                 if (!busy) {
                     busy = true
+                    signingIn = !demo
                     (result as? PhoneVerification.Verified)?.watchAccount?.clear()
                     result = null
                     scope.launch {
@@ -109,6 +115,7 @@ internal fun GoogleIdentityPanel(
                             }
                             result = response
                         } finally {
+                            signingIn = false
                             busy = false
                         }
                     }
@@ -168,8 +175,11 @@ internal fun GoogleIdentityPanel(
             }
         }
     }
-    RevealValue((result as? Failure)?.message) {
-        StatusBanner(stringResource(it), tone = BannerTone.Error)
+    RevealValue(result as? Failure) {
+        StatusBanner(
+            stringResource(it.message),
+            tone = if (it == Failure.Cancelled) BannerTone.Info else BannerTone.Error,
+        )
     }
     Reveal(storageError) {
         StatusBanner(stringResource(R.string.identity_storage_error), tone = BannerTone.Error)
@@ -211,10 +221,12 @@ internal fun GoogleIdentityPanel(
     }
 }
 
-private val Failure.message: Int?
+private val Failure.message: Int
     get() =
         when (this) {
-            Failure.Cancelled -> null
+            Failure.Cancelled -> R.string.identity_incomplete
+            Failure.TimedOut -> R.string.identity_timeout
+            Failure.Interrupted -> R.string.identity_interrupted
             Failure.NoCredential -> R.string.identity_none
             Failure.Provider -> R.string.identity_provider_error
             Failure.Network -> R.string.identity_network_error

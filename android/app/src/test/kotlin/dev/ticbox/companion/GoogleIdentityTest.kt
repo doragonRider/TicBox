@@ -2,6 +2,7 @@ package dev.ticbox.companion
 
 import android.app.Activity
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialInterruptedException
 import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -28,6 +29,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -234,6 +236,17 @@ class GoogleIdentityTest {
         assertEquals(PhoneVerification.Failure.NoCredential, unavailable.verify(true, true))
         assertEquals(1, attempts)
         assertEquals("reader@example.org", unavailable.saved()?.email)
+    }
+
+    @Test
+    fun timeoutAndInterruptionAreDistinctFromPickerCancellation() = runTest {
+        val waiting = service { kotlinx.coroutines.awaitCancellation() }
+        assertEquals(PhoneVerification.Failure.TimedOut, waiting.verify(true))
+        val interrupted = service { throw GetCredentialInterruptedException() }
+        assertEquals(PhoneVerification.Failure.Interrupted, interrupted.verify(true))
+        val stopped = service { throw kotlinx.coroutines.CancellationException() }
+        assertEquals(PhoneVerification.Failure.Interrupted, stopped.verify(true))
+        assertFalse(dir.exists())
     }
 
     @Test

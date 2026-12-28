@@ -12,6 +12,9 @@
     <string name="identity_forget">Olvidar en este teléfono</string>
     <string name="identity_forget_detail">Se borrarán los datos guardados en TicBox. Tu sesión seguirá abierta en tus dispositivos.</string>
     <string name="identity_none">Google no proporcionó credenciales de inicio de sesión. Comprueba que has iniciado sesión en este teléfono y vuelve a intentarlo.</string>
+    <string name="identity_incomplete">El inicio de sesión de Google finalizó antes de la verificación. Si no lo cancelaste, comprueba la conexión y vuelve a intentarlo.</string>
+    <string name="identity_timeout">Se agotó el tiempo para iniciar sesión en Google. Vuelve a intentarlo.</string>
+    <string name="identity_interrupted">Se interrumpió el inicio de sesión de Google. Vuelve a intentarlo.</string>
     <string name="identity_provider_error">No se pudo abrir la pantalla de inicio de sesión de Google. Revisa los Servicios de Google Play y vuelve a intentarlo.</string>
     <string name="identity_network_error">No se pudo conectar con Google para verificar tu cuenta. Comprueba la conexión y vuelve a intentarlo.</string>
     <string name="identity_invalid">No se pudo verificar la cuenta de Google. Comprueba la fecha y la hora de este teléfono y vuelve a intentarlo.</string>

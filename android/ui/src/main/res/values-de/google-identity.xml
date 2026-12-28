@@ -12,6 +12,9 @@
     <string name="identity_forget">Auf diesem Telefon vergessen</string>
     <string name="identity_forget_detail">Die in TicBox gespeicherten Angaben werden gelöscht. Auf deinen Geräten bleibst du angemeldet.</string>
     <string name="identity_none">Google hat keine Anmeldedaten übermittelt. Prüfe, ob du auf diesem Telefon angemeldet bist, und versuche es erneut.</string>
+    <string name="identity_incomplete">Die Google-Anmeldung wurde beendet, bevor deine Identität bestätigt werden konnte. Falls du sie nicht abgebrochen hast, prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="identity_timeout">Die Zeit für die Google-Anmeldung ist abgelaufen. Versuche es erneut.</string>
+    <string name="identity_interrupted">Die Google-Anmeldung wurde unterbrochen. Versuche es erneut.</string>
     <string name="identity_provider_error">Die Google-Anmeldung konnte nicht geöffnet werden. Prüfe die Google Play-Dienste und versuche es erneut.</string>
     <string name="identity_network_error">Google war zur Bestätigung deines Kontos nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="identity_invalid">Das Google-Konto konnte nicht bestätigt werden. Prüfe Datum und Uhrzeit auf diesem Telefon und versuche es erneut.</string>

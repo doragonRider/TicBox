@@ -44,7 +44,6 @@ data class GoogleUiState(
     val google: GoogleServicesState,
     val linkReady: Boolean,
     val isDemo: Boolean,
-    val connectionId: Long,
 )
 
 class GoogleServicesViewModel(dependencies: CompanionDependencies) :
@@ -57,7 +56,6 @@ class GoogleServicesViewModel(dependencies: CompanionDependencies) :
                     it.services.google.state.value,
                     it.client.state.value.connection.phase == ConnectionPhase.LINK_READY,
                     it.isDemo,
-                    it.client.state.value.connection.sessionId,
                 )
             },
             updates = { session ->
@@ -71,7 +69,6 @@ class GoogleServicesViewModel(dependencies: CompanionDependencies) :
                         google,
                         watch.connection.phase == ConnectionPhase.LINK_READY,
                         session.isDemo,
-                        watch.connection.sessionId,
                     )
                 }
             },
@@ -164,12 +161,8 @@ fun GoogleServicesScreen(onBack: () -> Unit, navigate: (Any) -> Unit) {
         val transferAllowed = current.privacy.allows(CloudCapability.GOOGLE_ACCOUNT_TRANSFER)
         val syncAllowed = current.privacy.allows(CloudCapability.GOOGLE_CLOUD_SYNC)
         PageColumn(padding) {
-            key(current.isDemo) {
-                GoogleIdentityPanel(
-                    current.isDemo,
-                    connection = current.connectionId to current.linkReady,
-                )
-            }
+            // Phone sign-in is independent of watch reconnects. Keep demo data isolated.
+            key(current.isDemo) { GoogleIdentityPanel(current.isDemo) }
             AccountTransfer(
                 current,
                 enabled =
