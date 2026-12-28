@@ -22,11 +22,13 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -66,16 +68,12 @@ internal fun WatchLanguageOptions(
     val selected = watchLanguageTag(current)
     val other = selected?.takeUnless { tag -> shortcuts.any { it.first == tag } }
     var showMore by rememberSaveable { mutableStateOf(false) }
-    fun choose(tag: String?) {
-        showMore = false
-        onSelect(tag)
-    }
     ListGroup(Modifier.selectableGroup(), title = stringResource(R.string.preferences_language)) {
         shortcuts.forEach { (tag, label) ->
             RadioRow(
                 stringResource(label),
                 selected = selected == tag,
-                onClick = { choose(tag) },
+                onClick = { onSelect(tag) },
                 enabled = enabled,
             )
         }
@@ -90,7 +88,7 @@ internal fun WatchLanguageOptions(
         )
     }
     if (showMore) {
-        LanguageSheet(languages, selected, applied, enabled, ::choose) { showMore = false }
+        LanguageSheet(languages, selected, applied, enabled, onSelect) { showMore = false }
     }
 }
 
@@ -122,7 +120,21 @@ private fun LanguageSheet(
                 )
             }
             .orEmpty()
-    AppBottomSheet(onDismiss) {
+    var closing by remember { mutableStateOf(false) }
+    // A swipe or fling that reaches the top belongs to the list until it settles.
+    // Only a new drag, starting at rest at the top, can move the sheet.
+    var allowDrag by remember(list) { mutableStateOf(false) }
+    LaunchedEffect(list) {
+        snapshotFlow {
+            when {
+                list.canScrollBackward -> false
+                list.isScrollInProgress -> null
+                else -> true
+            }
+        }
+            .collect { if (it != null) allowDrag = it }
+    }
+    AppBottomSheet(onDismiss, closing = closing, gesturesEnabled = allowDrag) {
         Column(Modifier.fillMaxHeight(0.92f).fillMaxWidth()) {
             Row(
                 Modifier.padding(start = 24.dp, end = 8.dp),
@@ -133,7 +145,11 @@ private fun LanguageSheet(
                     Modifier.weight(1f),
                     style = MaterialTheme.typography.titleLarge,
                 )
-                ActionIcon(AppIcons.Close, stringResource(R.string.action_cancel), onDismiss)
+                ActionIcon(
+                    AppIcons.Close,
+                    stringResource(R.string.action_cancel),
+                    { closing = true },
+                )
             }
             FadeSwitch(status, Modifier.padding(horizontal = 24.dp).fillMaxWidth()) {
                 Text(
@@ -195,7 +211,12 @@ private fun LanguageSheet(
                         applied == language.tag,
                         enabled,
                         Modifier.animateItem(),
-                        onSelect,
+                        { tag ->
+                            if (!closing) {
+                                closing = true
+                                onSelect(tag)
+                            }
+                        },
                     )
                 }
             }

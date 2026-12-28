@@ -236,8 +236,8 @@
     <string name="preferences_search_languages">Buscar idiomas</string>
     <string name="preferences_current_language">En el reloj · %1$s</string>
     <string name="preferences_language_unconfirmed">No se pudo confirmar el cambio de idioma del reloj</string>
-    <string name="preferences_language_applied">Idioma aplicado · %1$s</string>
-    <string name="preferences_language_not_applied">No se aplicó · El idioma actual es %1$s</string>
+    <string name="preferences_language_applied">Se aplicó %1$s</string>
+    <string name="preferences_language_not_applied">No se aplicó. El idioma actual es %1$s</string>
     <string name="preferences_language_no_match">No se encontraron idiomas</string>
     <string name="preferences_apply_note">Los cambios se aplicarán la próxima vez que su reloj se conecte, si no está conectado ahora.</string>
     <string name="preferences_open_on_watch">Abrir en el reloj</string>

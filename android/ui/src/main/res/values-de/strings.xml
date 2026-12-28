@@ -236,8 +236,8 @@
     <string name="preferences_search_languages">Sprachen suchen</string>
     <string name="preferences_current_language">Auf der Uhr · %1$s</string>
     <string name="preferences_language_unconfirmed">Änderung der Uhrensprache konnte nicht bestätigt werden</string>
-    <string name="preferences_language_applied">Sprache übernommen · %1$s</string>
-    <string name="preferences_language_not_applied">Nicht übernommen · Aktuelle Sprache ist %1$s</string>
+    <string name="preferences_language_applied">%1$s übernommen</string>
+    <string name="preferences_language_not_applied">Nicht übernommen. Aktuell ist %1$s eingestellt</string>
     <string name="preferences_language_no_match">Keine passenden Sprachen</string>
     <string name="preferences_apply_note">Änderungen werden bei der nächsten Verbindung deiner Uhr angewendet, falls sie gerade nicht verbunden ist.</string>
     <string name="preferences_open_on_watch">Auf der Uhr öffnen</string>

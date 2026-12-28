@@ -236,8 +236,8 @@
     <string name="preferences_search_languages">搜索语言</string>
     <string name="preferences_current_language">手表当前语言 · %1$s</string>
     <string name="preferences_language_unconfirmed">无法确认手表语言是否已更改</string>
-    <string name="preferences_language_applied">已应用 · 当前语言为%1$s</string>
-    <string name="preferences_language_not_applied">应用失败 · 当前语言为%1$s</string>
+    <string name="preferences_language_applied">已应用 %1$s</string>
+    <string name="preferences_language_not_applied">应用失败 当前语言为%1$s</string>
     <string name="preferences_language_no_match">没有匹配的语言</string>
     <string name="preferences_apply_note">如果手表当前未连接，更改将在下次连接时生效。</string>
     <string name="preferences_open_on_watch">在手表上打开</string>

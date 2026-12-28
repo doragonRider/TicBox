@@ -236,8 +236,8 @@
     <string name="preferences_search_languages">언어 검색</string>
     <string name="preferences_current_language">현재 워치 언어 · %1$s</string>
     <string name="preferences_language_unconfirmed">워치 언어가 변경되었는지 확인할 수 없습니다</string>
-    <string name="preferences_language_applied">적용됨 · 현재 언어는 %1$s입니다</string>
-    <string name="preferences_language_not_applied">적용 실패 · 현재 언어는 %1$s입니다</string>
+    <string name="preferences_language_applied">%1$s 적용됨</string>
+    <string name="preferences_language_not_applied">적용 실패. 현재 언어는 %1$s입니다</string>
     <string name="preferences_language_no_match">일치하는 언어가 없습니다</string>
     <string name="preferences_apply_note">변경 사항은 현재 워치가 연결되어 있지 않다면 다음에 워치가 연결될 때 적용됩니다.</string>
     <string name="preferences_open_on_watch">워치에서 열기</string>

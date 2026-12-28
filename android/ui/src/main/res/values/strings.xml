@@ -236,8 +236,8 @@
     <string name="preferences_search_languages">Search languages</string>
     <string name="preferences_current_language">On watch · %1$s</string>
     <string name="preferences_language_unconfirmed">Couldn’t confirm the watch language change</string>
-    <string name="preferences_language_applied">Language applied · %1$s</string>
-    <string name="preferences_language_not_applied">Not applied · Current language is %1$s</string>
+    <string name="preferences_language_applied">Applied %1$s</string>
+    <string name="preferences_language_not_applied">Not applied. Current language is %1$s</string>
     <string name="preferences_language_no_match">No matching languages</string>
     <string name="preferences_apply_note">Changes apply the next time your watch connects, if it isn\'t connected now.</string>
     <string name="preferences_open_on_watch">Open on watch</string>

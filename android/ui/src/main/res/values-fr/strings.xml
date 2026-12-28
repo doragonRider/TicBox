@@ -236,8 +236,8 @@
     <string name="preferences_search_languages">Rechercher une langue</string>
     <string name="preferences_current_language">Sur la montre · %1$s</string>
     <string name="preferences_language_unconfirmed">Impossible de confirmer le changement de langue de la montre</string>
-    <string name="preferences_language_applied">Langue appliquée · %1$s</string>
-    <string name="preferences_language_not_applied">Échec · Langue actuelle (%1$s)</string>
+    <string name="preferences_language_applied">Langue définie sur %1$s</string>
+    <string name="preferences_language_not_applied">Échec. La langue actuelle est %1$s</string>
     <string name="preferences_language_no_match">Aucune langue ne correspond</string>
     <string name="preferences_apply_note">Les modifications s’appliqueront la prochaine fois que votre montre sera connectée, si elle n’est pas connectée maintenant.</string>
     <string name="preferences_open_on_watch">Ouvrir sur la montre</string>

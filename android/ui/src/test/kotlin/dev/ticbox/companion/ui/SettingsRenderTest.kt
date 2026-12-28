@@ -161,7 +161,7 @@ class SettingsRenderTest {
             compose.waitForIdle()
             ShadowToast.shownToastCount() > 0
         }
-        assertEquals("Language applied · Portuguese (Portugal)", ShadowToast.getTextOfLatestToast())
+        assertEquals("Applied Portuguese (Portugal)", ShadowToast.getTextOfLatestToast())
         assertEquals(Toast.LENGTH_SHORT, ShadowToast.getLatestToast().duration)
         assertEquals(2, calls)
     }
